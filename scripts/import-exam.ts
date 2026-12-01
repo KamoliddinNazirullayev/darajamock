@@ -7,12 +7,12 @@ import postgres from "postgres";
 import { drizzle } from "drizzle-orm/postgres-js";
 import { prepareExam } from "../src/lib/exam-import";
 import { importExam } from "../src/db/import";
+import { migrationDbUrl } from "../src/db/url";
 
 async function main() {
   const [file, status = "pilot"] = process.argv.slice(2);
   if (!file) throw new Error("Fayl yo'li kerak: npm run import:exam -- data/exams/v07.json");
-  const url = process.env.DATABASE_URL_UNPOOLED ?? process.env.DATABASE_URL; // Neon: migratsiya/import pooler'siz
-  if (!url) throw new Error("DATABASE_URL o'rnatilmagan");
+  const { url } = migrationDbUrl(); // Neon: migratsiya/import pooler'siz
 
   const prepared = prepareExam(JSON.parse(readFileSync(file, "utf-8")));
   const unverified = prepared.questions.filter((q) => !q.verified).length;
