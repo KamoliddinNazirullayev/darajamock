@@ -1,6 +1,7 @@
 import { verifyInitData, type TelegramUser } from "@/lib/telegram";
 import { ApiError, upsertUser, type Db } from "./attempts";
 import { accessMode, adminIds } from "./access";
+import { botToken } from "@/bot/secret";
 
 export const NO_ACCESS_MESSAGE =
   "DARAJA hozir yopiq pilot rejimida. Kirish uchun botga taklif havolasi orqali kiring yoki taklif kodini yuboring.";
@@ -16,7 +17,7 @@ export async function authenticate(db: Db, req: Request) {
   let dev = false;
 
   if (header.startsWith("tma ")) {
-    const token = process.env.TELEGRAM_BOT_TOKEN;
+    const token = botToken();
     if (!token) throw new ApiError(500, "Server sozlanmagan");
     tg = verifyInitData(header.slice(4), token);
   } else if (process.env.NODE_ENV !== "production" && process.env.DEV_TELEGRAM_ID) {
