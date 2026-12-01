@@ -8,12 +8,13 @@
  */
 import { Api } from "grammy";
 import { appUrlFromEnv } from "../src/bot/bot";
-import { webhookSecret } from "../src/bot/secret";
+import { botToken, webhookSecret } from "../src/bot/secret";
+import { describeTelegramError } from "../src/bot/errors";
 
 const soft = process.argv.includes("--if-production");
 
 async function main() {
-  const token = process.env.TELEGRAM_BOT_TOKEN;
+  const token = botToken();
   if (soft && (process.env.VERCEL_ENV !== "production" || !token)) {
     console.log(`Webhook o'tkazib yuborildi (VERCEL_ENV=${process.env.VERCEL_ENV ?? "-"}, token ${token ? "bor" : "yo'q"}).`);
     return;
@@ -48,7 +49,7 @@ async function main() {
 }
 
 main().catch((e) => {
-  const msg = e instanceof Error ? e.message : String(e);
+  const msg = describeTelegramError(e);
   if (soft) {
     console.warn(`OGOHLANTIRISH: webhook o'rnatilmadi: ${msg}. Keyin qo'lda: npm run bot:webhook`);
     return;

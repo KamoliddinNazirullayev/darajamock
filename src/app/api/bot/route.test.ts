@@ -34,7 +34,7 @@ describe("POST /api/bot (webhook)", () => {
   it("maxfiy kalitsiz so'rovni 401 bilan rad etadi", async () => {
     const res = await post(messageUpdate("/start"));
     expect(res.status).toBe(401);
-    expect(calls).not.toContain("sendMessage"); // getMe (bot.init) bo'lishi mumkin, javob yuborilmaydi
+    expect(calls).toEqual([]); // kalit getMe dan oldin tekshiriladi: Telegram'ga umuman murojaat yo'q
   });
 
   it("noto'g'ri maxfiy kalitni rad etadi", async () => {
