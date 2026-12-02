@@ -2,6 +2,8 @@
 import { useEffect, useRef, useState } from "react";
 import type { QuestionDto } from "@/lib/api-client";
 import { sortedEntries } from "@/lib/order";
+import { haptic } from "@/lib/tg";
+import { IconCheck } from "./icons";
 
 type Props = {
   q: QuestionDto;
@@ -13,11 +15,12 @@ const LETTERS = ["A", "B", "C", "D"];
 
 function ChoiceList({ options, value, onPick }: { options: Record<string, string>; value?: string; onPick: (v: string) => void }) {
   return (
-    <div className="options" role="radiogroup">
+    <div className="options group" role="radiogroup">
       {Object.entries(options).map(([k, text]) => (
-        <button key={k} type="button" role="radio" aria-checked={value === k} className={`option${value === k ? " selected" : ""}`} onClick={() => onPick(value === k ? "" : k)}>
+        <button key={k} type="button" role="radio" aria-checked={value === k} className="row option" onClick={() => { haptic.select(); onPick(value === k ? "" : k); }}>
           <span className="letter">{k}</span>
-          <span>{text}</span>
+          <span className="text">{text}</span>
+          <IconCheck className="check" size={20} />
         </button>
       ))}
     </div>
@@ -79,9 +82,10 @@ function OpenInput({ k, part, value, onChange }: { k: string; part: any; value: 
   useEffect(() => setText(value), [value]);
   useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
   return (
-    <div className="open-part">
-      <label htmlFor={`in-${k}`}><b>{part.label})</b> {part.prompt} <span className="pts">[{part.points}]</span></label>
+    <div className="row open-part">
+      <label className="prompt" htmlFor={`in-${k}`}><b>{part.label})</b> {part.prompt} <span className="pts">· {part.points} ball</span></label>
       <input
+        className="field"
         id={`in-${k}`}
         type="text"
         inputMode={part.kind === "text" ? "text" : "numeric"}
@@ -100,18 +104,24 @@ function OpenInput({ k, part, value, onChange }: { k: string; part: any; value: 
   );
 }
 
+function Meta({ label, kind }: { label: string; kind: string }) {
+  return <div className="q-meta"><span>{label}</span><span className="badge">{kind}</span></div>;
+}
+
 export function QuestionView({ q, answers, onChange }: Props) {
   const p = q.payload;
 
   if (q.type === "open") {
     return (
       <article className="question">
-        <h2>{q.label}-topshiriq</h2>
-        <Stem text={p.stem} />
-        {p.parts.map((part: any) => {
-          const k = `${q.label}${part.label}`;
-          return <OpenInput key={k} k={k} part={part} value={answers[k] ?? ""} onChange={onChange} />;
-        })}
+        <Meta label={`${q.label}-topshiriq`} kind="Ochiq javob" />
+        <div className="card"><Stem text={p.stem} /></div>
+        <div className="group" style={{ marginTop: 12 }}>
+          {p.parts.map((part: any) => {
+            const k = `${q.label}${part.label}`;
+            return <OpenInput key={k} k={k} part={part} value={answers[k] ?? ""} onChange={onChange} />;
+          })}
+        </div>
       </article>
     );
   }
@@ -120,19 +130,24 @@ export function QuestionView({ q, answers, onChange }: Props) {
     const opts = Object.fromEntries(Object.entries(p.shared_options).map(([k, v]: any) => [k, v.text]));
     return (
       <article className="question">
-        <h2>{q.label}-topshiriqlar</h2>
-        <Stem text={p.stem} />
-        <dl className="shared">{Object.entries(opts).map(([k, t]) => <div key={k}><dt>{k}</dt><dd>{t as string}</dd></div>)}</dl>
-        {p.questions.map((s: any) => (
-          <div key={s.no} className="sub">
-            <h3>{s.no}. {s.stem} <span className="pts">[{s.points}]</span></h3>
-            <div className="letters-row">
-              {Object.keys(opts).map((k) => (
-                <button key={k} type="button" role="radio" aria-checked={answers[String(s.no)] === k} className={`chip${answers[String(s.no)] === k ? " selected" : ""}`} onClick={() => onChange(String(s.no), answers[String(s.no)] === k ? "" : k, true)}>{k}</button>
-              ))}
+        <Meta label={`${q.label}-topshiriqlar`} kind="Moslashtirish" />
+        <div className="card">
+          <Stem text={p.stem} />
+          <dl className="shared">{Object.entries(opts).map(([k, t]) => <div key={k}><dt>{k}</dt><dd>{t as string}</dd></div>)}</dl>
+        </div>
+        {p.questions.map((s: any) => {
+          const key = String(s.no);
+          return (
+            <div key={s.no} className="card sub">
+              <h3 className="sub-h"><span className="no">{s.no}.</span><span>{s.stem} <span className="pts">· {s.points} ball</span></span></h3>
+              <div className="segmented" role="radiogroup" aria-label={`${s.no}-savol`}>
+                {Object.keys(opts).map((k) => (
+                  <button key={k} type="button" role="radio" aria-checked={answers[key] === k} onClick={() => { haptic.select(); onChange(key, answers[key] === k ? "" : k, true); }}>{k}</button>
+                ))}
+              </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
       </article>
     );
   }
@@ -141,13 +156,15 @@ export function QuestionView({ q, answers, onChange }: Props) {
   const options = Object.fromEntries(LETTERS.map((k) => [k, p.options[k]]));
   return (
     <article className="question">
-      <h2>{q.label}-topshiriq <span className="pts">[{p.points}]</span></h2>
-      <Stem text={p.stem} />
-      {p.image && <img className="figure" src={p.image} alt="Topshiriq rasmi" />}
-      {p.table && <DataTable table={p.table} />}
-      {p.left && p.right && <PairTable left={p.left} right={p.right} />}
-      <Items items={p.items} />
-      {p.facts?.length ? <ol className="items facts" type="1">{p.facts.map((f: string, i: number) => <li key={i}>{f}</li>)}</ol> : null}
+      <Meta label={`${q.label}-topshiriq`} kind={`${p.points} ball`} />
+      <div className="card">
+        <Stem text={p.stem} />
+        {p.image && <img className="figure" src={p.image} alt="Topshiriq rasmi" />}
+        {p.table && <DataTable table={p.table} />}
+        {p.left && p.right && <PairTable left={p.left} right={p.right} />}
+        <Items items={p.items} />
+        {p.facts?.length ? <ol className="items facts" type="1">{p.facts.map((f: string, i: number) => <li key={i}>{f}</li>)}</ol> : null}
+      </div>
       <ChoiceList options={options} value={answers[q.label]} onPick={(v) => onChange(q.label, v, true)} />
     </article>
   );
