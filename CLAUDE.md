@@ -20,7 +20,9 @@ Pilot: yopiq, ~20–50 foydalanuvchi, bepul. Kontent: faqat v07 (data/exams/v07.
 - `src/db/schema.ts` — exams, questions (payload=talabaga ko'rinadi; answer_key=kalit), users, attempts, answers
 - `src/server/attempts.ts` — start/state/saveAnswer/submit/result; deadline faqat serverda, 5 s grace
 - `src/app/api/attempts/**` — HTTP route'lar. Auth: `Authorization: tma <initData>`; lokal devda `DEV_TELEGRAM_ID`
-- `src/app/exam/ExamApp.tsx`, `src/components/QuestionView.tsx` — Mini App UI
+- `src/app/exam/ExamApp.tsx` — Mini App oqimi: tanishtiruv (1-marta, localStorage) → bosh sahifa → imtihon → natija
+- `src/components/` — `Onboarding`, `Home`, `QuestionView`, `ResultView`, `icons`; dizayn iOS 18 uslubida (`globals.css` tokenlar, light/dark `<html data-theme>`)
+- `src/lib/tg.ts` — Telegram WebApp: tema sinxroni (faqat Telegram ichida colorScheme), haptik, prefs
 - `src/bot/bot.ts` — grammY bot: faqat shaxsiy chatda /start, /help → "Imtihonni ochish" web_app tugmasi. Xatolar `errorBoundary` da (webhook'da `bot.catch` ishlamaydi)
 - `src/server/access.ts` — yopiq pilot: `invites` jadvali, `redeemInvite` (limit UPDATE ichida, atomik), `hasAccess`. `ACCESS_MODE=invite|open`, `ADMIN_TELEGRAM_IDS`. Ruxsatsiz API so'rovi 403 (dev kirishda tekshirilmaydi)
 - Bot buyruqlari: `/start KOD` (deep link `t.me/<bot>?start=KOD`) yoki kodni oddiy xabar bilan; `/id`; admin: `/invite [joylar] [izoh]`, `/invites`, `/disable KOD`

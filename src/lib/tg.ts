@@ -1,0 +1,73 @@
+"use client";
+
+/** Telegram WebApp ning biz ishlatadigan qismi (https://core.telegram.org/bots/webapps). */
+export type TgWebApp = {
+  initData: string;
+  colorScheme?: "light" | "dark";
+  ready(): void;
+  expand(): void;
+  close(): void;
+  setHeaderColor?(color: string): void;
+  setBackgroundColor?(color: string): void;
+  setBottomBarColor?(color: string): void;
+  onEvent?(event: string, cb: () => void): void;
+  offEvent?(event: string, cb: () => void): void;
+  isVersionAtLeast?(v: string): boolean;
+  HapticFeedback?: {
+    impactOccurred(style: "light" | "medium" | "heavy" | "rigid" | "soft"): void;
+    notificationOccurred(type: "error" | "success" | "warning"): void;
+    selectionChanged(): void;
+  };
+};
+
+declare global {
+  interface Window {
+    Telegram?: { WebApp?: TgWebApp };
+  }
+}
+
+export const tg = (): TgWebApp | undefined => (typeof window === "undefined" ? undefined : window.Telegram?.WebApp);
+
+/** Haptik javob: Telegram tashqarisida jim ishlamaydi. */
+export const haptic = {
+  select: () => { try { tg()?.HapticFeedback?.selectionChanged(); } catch {} },
+  tap: (s: "light" | "medium" | "soft" = "light") => { try { tg()?.HapticFeedback?.impactOccurred(s); } catch {} },
+  success: () => { try { tg()?.HapticFeedback?.notificationOccurred("success"); } catch {} },
+  warn: () => { try { tg()?.HapticFeedback?.notificationOccurred("warning"); } catch {} },
+};
+
+// iOS tizim fonlari (systemGroupedBackground)
+const BG = { light: "#F2F2F7", dark: "#000000" } as const;
+
+/**
+ * Yorug'/qorong'i rejimni Telegram'dan (yo'q bo'lsa tizimdan) olib <html data-theme> ga yozadi
+ * va Telegram sarlavha/fon rangini ilova foniga moslaydi. Tozalash funksiyasini qaytaradi.
+ */
+export function syncTheme(): () => void {
+  const app = tg();
+  const mq = window.matchMedia?.("(prefers-color-scheme: dark)");
+  const apply = () => {
+    // telegram-web-app.js Telegram tashqarisida ham colorScheme="light" beradi: faqat Telegram ichida ishonamiz
+    const inTelegram = !!app?.initData;
+    const scheme: "light" | "dark" = inTelegram && app?.colorScheme ? app.colorScheme : mq?.matches ? "dark" : "light";
+    document.documentElement.dataset.theme = scheme;
+    try {
+      app?.setHeaderColor?.(BG[scheme]);
+      app?.setBackgroundColor?.(BG[scheme]);
+      app?.setBottomBarColor?.(BG[scheme]);
+    } catch {}
+  };
+  apply();
+  app?.onEvent?.("themeChanged", apply);
+  mq?.addEventListener?.("change", apply);
+  return () => {
+    app?.offEvent?.("themeChanged", apply);
+    mq?.removeEventListener?.("change", apply);
+  };
+}
+
+/** Bir martalik sozlamalar (masalan, tanishtiruv ko'rilganmi). Saqlab bo'lmasa ham ilova ishlaydi. */
+export const prefs = {
+  get(key: string): string | null { try { return localStorage.getItem(`daraja.${key}`); } catch { return null; } },
+  set(key: string, v: string) { try { localStorage.setItem(`daraja.${key}`, v); } catch {} },
+};

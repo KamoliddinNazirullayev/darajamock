@@ -1,15 +1,22 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api, unitKeys, type AttemptState, type ResultDto } from "@/lib/api-client";
+import { haptic, prefs, syncTheme, tg } from "@/lib/tg";
 import { QuestionView } from "@/components/QuestionView";
+import { Onboarding } from "@/components/Onboarding";
+import { Home } from "@/components/Home";
+import { ResultView } from "@/components/ResultView";
+import { IconChevronLeft, IconChevronRight, IconGrid, IconLock, IconTimer, IconInfo } from "@/components/icons";
 
-type Phase = "loading" | "intro" | "exam" | "result" | "error" | "closed";
+type Phase = "loading" | "welcome" | "home" | "exam" | "result" | "error" | "closed";
 type SaveStatus = "idle" | "saving" | "saved" | "failed";
 
 function fmt(sec: number) {
   const m = Math.floor(sec / 60), s = sec % 60;
   return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
 }
+
+const SAVE_TEXT: Record<SaveStatus, string> = { idle: "", saving: "Saqlanmoqda…", saved: "Saqlandi", failed: "Saqlanmadi, qayta uriniladi" };
 
 export default function ExamApp() {
   const [phase, setPhase] = useState<Phase>("loading");
@@ -28,14 +35,17 @@ export default function ExamApp() {
   const submitting = useRef(false);
 
   useEffect(() => {
-    const tg = window.Telegram?.WebApp;
-    tg?.ready();
-    tg?.expand();
-    setPhase("intro");
+    const app = tg();
+    app?.ready();
+    app?.expand();
+    const off = syncTheme();
+    setPhase(prefs.get("onboarded") ? "home" : "welcome");
+    return off;
   }, []);
 
   const begin = useCallback(async () => {
     setBusy(true);
+    haptic.tap("medium");
     try {
       const { attemptId } = await api.start();
       const s = await api.state(attemptId);
@@ -46,9 +56,12 @@ export default function ExamApp() {
       }
       setState(s);
       setAnswers(s.answers);
+      pending.current.clear();
+      submitting.current = false;
       deadline.current = Date.now() + s.secondsLeft * 1000;
       setLeft(s.secondsLeft);
       setIdx(0);
+      setSaveStatus("idle");
       setPhase("exam");
     } catch (e: any) {
       setError(e instanceof Error ? e.message : "Xatolik");
@@ -69,7 +82,9 @@ export default function ExamApp() {
         if (e?.status !== 409) throw e; // 409: vaqt tugagan, baribir yakunlaymiz
       }
       setResult(await api.submit(state.attemptId));
+      haptic.success();
       setPhase("result");
+      window.scrollTo(0, 0);
     } catch (e) {
       submitting.current = false;
       setError(e instanceof Error ? e.message : "Yakunlashda xatolik");
@@ -138,111 +153,113 @@ export default function ExamApp() {
     if (phase === "exam") window.scrollTo(0, 0);
   }, [idx, phase]);
 
-  if (phase === "loading") return <main className="center">Yuklanmoqda…</main>;
+  const go = (i: number) => { haptic.select(); setIdx(i); };
+
+  if (phase === "loading")
+    return <main className="state"><div className="spinner" /></main>;
+
+  if (phase === "welcome")
+    return <Onboarding onDone={() => { prefs.set("onboarded", "1"); setPhase("home"); window.scrollTo(0, 0); }} />;
 
   // 403: yopiq pilot, taklif kodi yo'q. Qayta urinish foyda bermaydi, kodni botga yuborish kerak
   if (phase === "closed")
     return (
-      <main className="intro">
-        <h1>DARAJA</h1>
-        <p>{error}</p>
-        <button className="btn primary" onClick={() => window.Telegram?.WebApp?.close()}>Botga qaytish</button>
+      <main className="state enter">
+        <div className="glyph"><IconLock /></div>
+        <h1 className="t-title2">Yopiq pilot</h1>
+        <p className="t-sub muted">{error}</p>
+        <button className="btn filled" onClick={() => tg()?.close()}>Botga qaytish</button>
       </main>
     );
 
   if (phase === "error")
     return (
-      <main className="center">
-        <p className="err">{error}</p>
-        <button className="btn" onClick={() => { setError(""); setPhase("intro"); }}>Qaytadan</button>
+      <main className="state enter">
+        <div className="glyph"><IconInfo /></div>
+        <h1 className="t-title2">Nimadir xato ketdi</h1>
+        <p className="t-sub muted">{error}</p>
+        <button className="btn filled" onClick={() => { setError(""); setPhase("home"); }}>Qaytadan urinish</button>
       </main>
     );
 
-  if (phase === "intro")
-    return (
-      <main className="intro">
-        <h1>DARAJA</h1>
-        <p>Tarix fanidan milliy sertifikat mock imtihoni</p>
-        <ul>
-          <li>45 ta topshiriq, 90 daqiqa</li>
-          <li>Noto&apos;g&apos;ri javob uchun jarima yo&apos;q: bo&apos;sh qoldirmang</li>
-          <li>Javoblar avtomatik saqlanadi. Ilovani yopsangiz, qaytib kirib davom ettirasiz</li>
-          <li>Natija taxminiy: rasmiy Rasch hisobi emas</li>
-        </ul>
-        <button className="btn primary" onClick={begin} disabled={busy}>{busy ? "…" : "Imtihonni boshlash"}</button>
-      </main>
-    );
+  if (phase === "home")
+    return <Home busy={busy} onStart={begin} onReplayIntro={() => setPhase("welcome")} />;
 
-  if (phase === "result" && result) return <Result r={result} />;
+  if (phase === "result" && result)
+    return <ResultView r={result} onHome={() => { setResult(null); setState(null); setPhase("home"); window.scrollTo(0, 0); }} />;
 
   const q = questions[idx];
+  const progress = questions.length ? (answeredLabels.size / questions.length) * 100 : 0;
   return (
-    <main className="exam">
-      <header className="bar">
-        <span className={`timer${left < 300 ? " warn" : ""}`} aria-live="off">{fmt(left)}</span>
-        <span className="status" data-s={saveStatus}>{saveStatus === "saving" ? "Saqlanmoqda…" : saveStatus === "failed" ? "Saqlanmadi, qayta uriniladi" : saveStatus === "saved" ? "Saqlandi" : ""}</span>
-        <button className="btn small" onClick={() => setConfirming(true)}>Yakunlash</button>
+    <>
+      <header className="navbar">
+        <div className="navbar-row">
+          <button className="btn plain" onClick={() => { haptic.warn(); setConfirming(true); }}>Yakunlash</button>
+          <div className="nav-title">
+            <span className="t-headline">{idx + 1} / {questions.length}</span>
+            <span className="t-cap" data-s={saveStatus} aria-live="polite">{SAVE_TEXT[saveStatus]}</span>
+          </div>
+          <span className={`pill${left < 300 ? " warn" : ""}`} aria-label={`Qolgan vaqt ${fmt(left)}`}><IconTimer />{fmt(left)}</span>
+        </div>
+        <div className="progress" aria-hidden="true"><i style={{ width: `${progress}%` }} /></div>
+        <div style={{ height: 8 }} />
       </header>
 
-      <button type="button" className="map-toggle" aria-expanded={mapOpen} aria-controls="qmap" onClick={() => setMapOpen((o) => !o)}>
-        <span>Topshiriq <b>{idx + 1}</b> / {questions.length}</span>
-        <span className="hint">Javoblangan: {answeredLabels.size}</span>
-        <span aria-hidden="true">{mapOpen ? "▲" : "▼"}</span>
-      </button>
+      <main className="exam-body">
+        {q && <div key={q.label} className="enter"><QuestionView q={q} answers={answers} onChange={onChange} /></div>}
+      </main>
+
+      <div className="dock">
+        <div className="toolbar">
+          <button className="btn" disabled={idx === 0} onClick={() => go(idx - 1)}><IconChevronLeft size={20} />Oldingi</button>
+          <button className="btn icon-btn" onClick={() => { haptic.tap(); setMapOpen(true); }} aria-label="Savollar xaritasi" aria-haspopup="dialog"><IconGrid /></button>
+          <button className="btn filled" disabled={idx === questions.length - 1} onClick={() => go(idx + 1)}>Keyingi<IconChevronRight size={20} /></button>
+        </div>
+      </div>
+
       {mapOpen && (
-        <nav id="qmap" className="map" aria-label="Savollar xaritasi">
-          {questions.map((x, i) => (
-            <button key={x.label} className={`dot${i === idx ? " current" : ""}${answeredLabels.has(x.label) ? " done" : ""}`} onClick={() => { setIdx(i); setMapOpen(false); }} aria-label={`${x.label}-topshiriq`} aria-current={i === idx ? "step" : undefined}>{x.label}</button>
-          ))}
-        </nav>
+        <>
+          <div className="scrim" onClick={() => setMapOpen(false)} />
+          <div className="sheet" role="dialog" aria-modal="true" aria-label="Savollar xaritasi">
+            <div className="grabber" />
+            <div className="sheet-head">
+              <h2 className="t-title3">Topshiriqlar</h2>
+              <button className="btn small" onClick={() => setMapOpen(false)}>Tayyor</button>
+            </div>
+            <div className="legend t-foot muted">
+              <span><i className="done" />Javob berilgan · {answeredLabels.size}</span>
+              <span><i />Qolgan · {questions.length - answeredLabels.size}</span>
+            </div>
+            <nav className="qgrid">
+              {questions.map((x, i) => (
+                <button
+                  key={x.label}
+                  className={`qcell${x.label.includes("-") ? " wide" : ""}${i === idx ? " current" : ""}${answeredLabels.has(x.label) ? " done" : ""}`}
+                  onClick={() => { go(i); setMapOpen(false); }}
+                  aria-label={`${x.label}-topshiriq`}
+                  aria-current={i === idx ? "step" : undefined}
+                >{x.label}</button>
+              ))}
+            </nav>
+          </div>
+        </>
       )}
 
-      {q && <QuestionView key={q.label} q={q} answers={answers} onChange={onChange} />}
-
-      <footer className="nav">
-        <button className="btn" disabled={idx === 0} onClick={() => setIdx(idx - 1)}>← Oldingi</button>
-        <button className="btn primary" disabled={idx === questions.length - 1} onClick={() => setIdx(idx + 1)}>Keyingi →</button>
-      </footer>
-
       {confirming && (
-        <div className="modal" role="dialog" aria-modal="true">
-          <div className="sheet">
-            <h3>Imtihonni yakunlaysizmi?</h3>
-            <p>{fullyAnswered} / {questions.length} topshiriq to&apos;liq javoblangan. Qolgan vaqt: {fmt(left)}.</p>
-            {error && <p className="err">{error}</p>}
-            <div className="row">
-              <button className="btn" onClick={() => setConfirming(false)} disabled={busy}>Davom etish</button>
-              <button className="btn primary" onClick={finish} disabled={busy}>{busy ? "…" : "Yakunlash"}</button>
+        <div className="alert-wrap" role="alertdialog" aria-modal="true" aria-labelledby="fin-t">
+          <div className="alert">
+            <div className="alert-body">
+              <h3 id="fin-t">Imtihonni yakunlaysizmi?</h3>
+              <p>{fullyAnswered} / {questions.length} topshiriq to&apos;liq javoblangan. Qolgan vaqt: {fmt(left)}.</p>
+              {error && <p className="err">{error}</p>}
+            </div>
+            <div className="alert-actions">
+              <button onClick={() => setConfirming(false)} disabled={busy}>Davom etish</button>
+              <button onClick={finish} disabled={busy}>{busy ? "…" : "Yakunlash"}</button>
             </div>
           </div>
         </div>
       )}
-    </main>
-  );
-}
-
-function Result({ r }: { r: ResultDto }) {
-  const wrong = r.units.filter((u) => !u.correct);
-  return (
-    <main className="result">
-      <h1>Natija</h1>
-      <div className="score">
-        <div className="big">{r.scaledScore}<small> / 75</small></div>
-        <div className="level">Daraja: <b>{r.level}</b></div>
-        <div className="raw">Xom ball: {r.rawScore} / {r.maxRaw}</div>
-      </div>
-      <p className="disclaimer">{r.disclaimer} Daraja chegaralari rasmiy tasdiqlanmagan.</p>
-      {r.status === "expired" && <p className="err">Vaqt tugadi, javoblaringiz avtomatik baholandi.</p>}
-      <h2>Xatolar va javobsizlar ({wrong.length})</h2>
-      <table className="review">
-        <thead><tr><th>№</th><th>Sizning javob</th><th>To&apos;g&apos;ri javob</th></tr></thead>
-        <tbody>
-          {wrong.map((u) => (
-            <tr key={u.key}><td>{u.key}</td><td>{u.given ?? "—"}</td><td>{u.expected}</td></tr>
-          ))}
-        </tbody>
-      </table>
-      <p className="note">Ochiq savollarda boshqa to&apos;g&apos;ri yozilishlar ham qabul qilinishi mumkin: ko&apos;rsatilgani asosiy variant.</p>
-    </main>
+    </>
   );
 }

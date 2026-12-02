@@ -1,4 +1,5 @@
 "use client";
+import { tg } from "./tg";
 
 export type QuestionDto = { position: number; label: string; type: string; payload: any };
 export type AttemptState = {
@@ -21,14 +22,8 @@ export type ResultDto = {
   units: Array<{ key: string; no: number; points: number; given: string | null; correct: boolean; awarded: number; expected: string }>;
 };
 
-declare global {
-  interface Window {
-    Telegram?: { WebApp?: { initData: string; ready(): void; expand(): void; close(): void } };
-  }
-}
-
 function headers(): HeadersInit {
-  const initData = typeof window !== "undefined" ? window.Telegram?.WebApp?.initData : "";
+  const initData = tg()?.initData ?? "";
   const h: Record<string, string> = { "content-type": "application/json" };
   if (initData) h.authorization = `tma ${initData}`; // lokal devda server DEV_TELEGRAM_ID dan foydalanadi
   return h;
