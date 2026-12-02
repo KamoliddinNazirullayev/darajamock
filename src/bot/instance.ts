@@ -1,6 +1,11 @@
 import { getDb } from "@/db/client";
 import { accessMode, adminIds, createInvite, disableInvite, hasAccess, listInvites, redeemInvite } from "@/server/access";
-import { appUrlFromEnv, createBot, type AccessPort } from "./bot";
+import { appUrlFromEnv, createBot, type AccessPort, type ReportsPort } from "./bot";
+import { eq } from "drizzle-orm";
+import { invites } from "@/db/schema";
+import { examStats, groupsText, statsText, teacherGroups } from "@/server/stats";
+import { listReports, REPORT_REASONS, resolveReport, type ReportReason } from "@/server/reports";
+import { normalizeCode } from "@/server/access";
 import { botToken } from "./secret";
 
 let cached: ReturnType<typeof createBot> | null = null;
@@ -18,6 +23,30 @@ function dbAccess(): AccessPort {
   };
 }
 
+function dbReports(): ReportsPort {
+  return {
+    stats: async () => {
+      const s = await examStats(getDb());
+      return s ? statsText(s) : "Variant topilmadi.";
+    },
+    reports: async () => {
+      const rows = await listReports(getDb(), { openOnly: true });
+      if (!rows.length) return "Ochiq xato xabarlari yo'q ✅";
+      return "Ochiq xato xabarlari:\n\n" + rows
+        .map((r) => `#${r.id} · ${r.label}-topshiriq · ${REPORT_REASONS[r.reason as ReportReason] ?? r.reason}${r.message ? `\n   «${r.message}»` : ""}\n   ${r.user}`)
+        .join("\n") + "\n\nHal qilingach: /resolve ID";
+    },
+    resolve: (id) => resolveReport(getDb(), id),
+    setTeacher: async (raw, teacherId) => {
+      const code = normalizeCode(raw);
+      if (!code) return false;
+      const rows = await getDb().update(invites).set({ teacherId }).where(eq(invites.code, code)).returning({ code: invites.code });
+      return rows.length > 0;
+    },
+    groups: async (teacherId) => groupsText(await teacherGroups(getDb(), teacherId)),
+  };
+}
+
 /** Serverless muhitda bitta bot nusxasi; getMe faqat birinchi update'da bir marta chaqiriladi. */
 export function getBot() {
   if (cached) return cached;
@@ -25,6 +54,6 @@ export function getBot() {
   const appUrl = appUrlFromEnv();
   if (!token) throw new Error("TELEGRAM_BOT_TOKEN o'rnatilmagan");
   if (!appUrl) throw new Error("APP_URL o'rnatilmagan");
-  cached = createBot({ token, webAppUrl: `${appUrl}/exam`, access: dbAccess() });
+  cached = createBot({ token, webAppUrl: `${appUrl}/exam`, access: dbAccess(), reports: dbReports() });
   return cached;
 }

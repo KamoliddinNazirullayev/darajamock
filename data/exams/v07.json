@@ -29,7 +29,8 @@
    "correct": "B",
    "flags": [],
    "verified": false,
-   "src_page": 1
+   "src_page": 1,
+   "topic": "jahon_orta"
   },
   {
    "no": 2,
@@ -46,7 +47,8 @@
    "correct": "D",
    "flags": [],
    "verified": false,
-   "src_page": 1
+   "src_page": 1,
+   "topic": "vatan_xonlik"
   },
   {
    "no": 3,
@@ -63,7 +65,8 @@
    "correct": "B",
    "flags": [],
    "verified": false,
-   "src_page": 1
+   "src_page": 1,
+   "topic": "jahon_qadimgi"
   },
   {
    "no": 4,
@@ -105,7 +108,8 @@
    "correct": "C",
    "flags": [],
    "verified": false,
-   "src_page": 1
+   "src_page": 1,
+   "topic": "jahon_yangi"
   },
   {
    "no": 5,
@@ -138,7 +142,8 @@
     "d": "Mafkuraviy rejim shakli boʻlib, totalitar jamiyatda aholini keng miqyosda ommaviy ravishda mafkuraviy qayta tarbiyalash vositasidir",
     "e": "Koʻzlangan maqsadga erishish uchun qoʻllaniladigan usul va vositalar yigʻindisi",
     "f": "Suveren davlatlar oʻrtasida tovarlar, xizmatlar, moliya, investitsiya, ishchi kuchi erkin harakatlanadigan iqtisodiy kenglikni tashkil qilish"
-   }
+   },
+   "topic": "atamalar"
   },
   {
    "no": 6,
@@ -169,7 +174,8 @@
     "d": "Uchish apparatlarini tegishli asbob va vositalar yordamida belgilangan yoʻldan olib borish haqidagi fan",
     "e": "Diniy ishonch, eʼtiqod; shu bilan birga mazhab mazmuniga ega tushuncha",
     "f": "Xristian cherkovlari uchun ruhoniylar tayyorlaydigan oʻquv yurti"
-   }
+   },
+   "topic": "atamalar"
   },
   {
    "no": 7,
@@ -188,7 +194,8 @@
     "Variant C skanda 'Ismoil Gʻspirali' — imlo xatosi, 'Gaspirali' bo‘lishi mumkin"
    ],
    "verified": false,
-   "src_page": 2
+   "src_page": 2,
+   "topic": "vatan_xx"
   },
   {
    "no": 8,
@@ -205,7 +212,8 @@
    "correct": "D",
    "flags": [],
    "verified": false,
-   "src_page": 2
+   "src_page": 2,
+   "topic": "vatan_orta"
   },
   {
    "no": 9,
@@ -222,7 +230,8 @@
    "correct": "B",
    "flags": [],
    "verified": false,
-   "src_page": 2
+   "src_page": 2,
+   "topic": "jahon_yangi"
   },
   {
    "no": 10,
@@ -239,7 +248,8 @@
    "correct": "A",
    "flags": [],
    "verified": false,
-   "src_page": 3
+   "src_page": 3,
+   "topic": "vatan_orta"
   },
   {
    "no": 11,
@@ -290,7 +300,8 @@
     "XIII",
     "XIV",
     "XV"
-   ]
+   ],
+   "topic": "jahon_orta"
   },
   {
    "no": 12,
@@ -307,7 +318,8 @@
    "correct": "D",
    "flags": [],
    "verified": false,
-   "src_page": 3
+   "src_page": 3,
+   "topic": "vatan_xonlik"
   },
   {
    "no": 13,
@@ -324,7 +336,8 @@
    "correct": "D",
    "flags": [],
    "verified": false,
-   "src_page": 3
+   "src_page": 3,
+   "topic": "jahon_eng_yangi"
   },
   {
    "no": 14,
@@ -341,7 +354,8 @@
    "correct": "B",
    "flags": [],
    "verified": false,
-   "src_page": 3
+   "src_page": 3,
+   "topic": "vatan_xx"
   },
   {
    "no": 15,
@@ -368,7 +382,8 @@
     "Skanda 4 ta raqam tagiga chizilgan (2014, 2015, 2000, 1993) — talabaga ko‘rsatiladimi, aniqlanishi kerak"
    ],
    "verified": false,
-   "src_page": 3
+   "src_page": 3,
+   "topic": "vatan_xx"
   },
   {
    "no": 16,
@@ -410,7 +425,8 @@
    "correct": "D",
    "flags": [],
    "verified": false,
-   "src_page": 4
+   "src_page": 4,
+   "topic": "jahon_yangi"
   },
   {
    "no": 17,
@@ -440,7 +456,8 @@
    ],
    "verified": false,
    "src_page": 4,
-   "image": "/exam-img/v07_q17_map.png"
+   "image": "/exam-img/v07_q17_map.png",
+   "topic": "jahon_yangi"
   },
   {
    "no": 18,
@@ -502,7 +519,8 @@
      ]
     ]
    },
-   "facts": []
+   "facts": [],
+   "topic": "jahon_yangi"
   },
   {
    "no": 19,
@@ -583,7 +601,8 @@
     "Buxoroda Jul deb nomlangan yangi soliq joriy etildi",
     "“Marko Polo kitobi” asari yozildi",
     "Meksikada “Burjua inqilobi” boʻlib oʻtdi"
-   ]
+   ],
+   "topic": "aralash"
   },
   {
    "no": 20,
@@ -608,7 +627,8 @@
    ],
    "verified": false,
    "src_page": 6,
-   "image": "/exam-img/v07_q20_venn.png"
+   "image": "/exam-img/v07_q20_venn.png",
+   "topic": "vatan_xx"
   },
   {
    "no": 21,
@@ -625,7 +645,8 @@
    "correct": "B",
    "flags": [],
    "verified": false,
-   "src_page": 6
+   "src_page": 6,
+   "topic": "vatan_xonlik"
   },
   {
    "no": 22,
@@ -652,7 +673,8 @@
     "Manbada 'Mehnatkashlaming' (OCR/imlo), 'Mehnatkashlarning' deb tuzatildi"
    ],
    "verified": false,
-   "src_page": 6
+   "src_page": 6,
+   "topic": "jahon_yangi"
   },
   {
    "no": 23,
@@ -675,7 +697,8 @@
    "correct": "B",
    "flags": [],
    "verified": false,
-   "src_page": 6
+   "src_page": 6,
+   "topic": "jahon_yangi"
   },
   {
    "no": 24,
@@ -692,7 +715,8 @@
    "correct": "B",
    "flags": [],
    "verified": false,
-   "src_page": 6
+   "src_page": 6,
+   "topic": "vatan_xonlik"
   },
   {
    "no": 25,
@@ -711,7 +735,8 @@
     "A va D mazmunan o‘xshash — savol noaniq bo‘lishi mumkin; mutaxassis tekshiruvi kerak"
    ],
    "verified": false,
-   "src_page": 6
+   "src_page": 6,
+   "topic": "vatan_xonlik"
   },
   {
    "no": 26,
@@ -728,7 +753,8 @@
    "correct": "C",
    "flags": [],
    "verified": false,
-   "src_page": 6
+   "src_page": 6,
+   "topic": "jahon_orta"
   },
   {
    "no": 27,
@@ -759,7 +785,8 @@
     "c": "Futszyan viloyati",
     "d": "Port-Artur (Lyuyshun)",
     "e": "Guamchjuvan koʻrfazi va Yunan viloyati"
-   }
+   },
+   "topic": "jahon_yangi"
   },
   {
    "no": 28,
@@ -776,7 +803,8 @@
    "correct": "C",
    "flags": [],
    "verified": false,
-   "src_page": 7
+   "src_page": 7,
+   "topic": "vatan_xonlik"
   },
   {
    "no": 29,
@@ -793,7 +821,8 @@
    "correct": "D",
    "flags": [],
    "verified": false,
-   "src_page": 7
+   "src_page": 7,
+   "topic": "vatan_orta"
   },
   {
    "no": 30,
@@ -823,7 +852,8 @@
     "d": "“Fathnomayi Sultoniy”",
     "e": "“Al-Kashshof”",
     "f": "“Xoqonga foydali masalahatlar”"
-   }
+   },
+   "topic": "vatan_orta"
   },
   {
    "no": 31,
@@ -853,7 +883,8 @@
     "d": "Uning elchilik missiyasi Oʻrta Osiyoda Buyuk Britaniya savdosini rivojlantirdi",
     "e": "“Rossiyaning keyingi 300 yilda Buxoro-Xiva bilan aloqasi” asari muallifi",
     "f": "Qanotning koʻtarish kuchini aniqlash formulasi asoschisi"
-   }
+   },
+   "topic": "vatan_xonlik"
   },
   {
    "no": 32,
@@ -871,7 +902,8 @@
    "flags": [],
    "verified": false,
    "src_page": 9,
-   "key_note": "Skanda variantlar yonida qizil rangda asrlar: A XIII-VIII; B XIII-XI; C VIII-IX; D X-X (kalit izohi, talabaga ko‘rsatilmaydi)"
+   "key_note": "Skanda variantlar yonida qizil rangda asrlar: A XIII-VIII; B XIII-XI; C VIII-IX; D X-X (kalit izohi, talabaga ko‘rsatilmaydi)",
+   "topic": "jahon_orta"
   },
   {
    "no": "33-35",
@@ -927,7 +959,8 @@
     "F varianti faktik xato: Xuan Karlos I Ispaniya qiroli (1975), Portugaliya emas; javob (F — eng keyingi) o‘zgarmaydi, lekin variant matni tuzatilishi kerak"
    ],
    "verified": false,
-   "src_page": 9
+   "src_page": 9,
+   "topic": "jahon_yangi"
   },
   {
    "no": 36,
@@ -957,7 +990,8 @@
     "Faktik izoh: IV salib yurishi Falastinga emas, Misrga mo‘ljallangan edi; savol matni manbada shunday — mutaxassis tekshirsin"
    ],
    "verified": false,
-   "src_page": 9
+   "src_page": 9,
+   "topic": "jahon_orta"
   },
   {
    "no": 37,
@@ -985,7 +1019,8 @@
    ],
    "flags": [],
    "verified": false,
-   "src_page": 10
+   "src_page": 10,
+   "topic": "jahon_yangi"
   },
   {
    "no": 38,
@@ -1013,7 +1048,8 @@
    ],
    "flags": [],
    "verified": false,
-   "src_page": 10
+   "src_page": 10,
+   "topic": "vatan_orta"
   },
   {
    "no": 39,
@@ -1041,7 +1077,8 @@
    ],
    "flags": [],
    "verified": false,
-   "src_page": 10
+   "src_page": 10,
+   "topic": "jahon_eng_yangi"
   },
   {
    "no": 40,
@@ -1069,7 +1106,8 @@
    ],
    "flags": [],
    "verified": false,
-   "src_page": 11
+   "src_page": 11,
+   "topic": "jahon_eng_yangi"
   },
   {
    "no": 41,
@@ -1099,7 +1137,8 @@
     "b javobi (1868) mutaxassis tomonidan tekshirilsin — Turkiston viloyati gazetasi chiqa boshlagan yil bilan mosligi aniq emas"
    ],
    "verified": false,
-   "src_page": 11
+   "src_page": 11,
+   "topic": "vatan_xx"
   },
   {
    "no": 42,
@@ -1127,7 +1166,8 @@
    ],
    "flags": [],
    "verified": false,
-   "src_page": 11
+   "src_page": 11,
+   "topic": "vatan_xonlik"
   },
   {
    "no": 43,
@@ -1155,7 +1195,8 @@
    ],
    "flags": [],
    "verified": false,
-   "src_page": 12
+   "src_page": 12,
+   "topic": "vatan_xonlik"
   },
   {
    "no": 44,
@@ -1183,7 +1224,8 @@
    ],
    "flags": [],
    "verified": false,
-   "src_page": 12
+   "src_page": 12,
+   "topic": "vatan_xx"
   },
   {
    "no": 45,
@@ -1211,7 +1253,8 @@
    ],
    "flags": [],
    "verified": false,
-   "src_page": 12
+   "src_page": 12,
+   "topic": "jahon_orta"
   }
  ]
 }

@@ -1,5 +1,7 @@
 "use client";
-import { IconCloudCheck, IconDoc, IconInfo, IconListCheck, IconPencil, IconTimer } from "./icons";
+import type { HistoryItem, MeDto } from "@/lib/api-client";
+import { haptic } from "@/lib/tg";
+import { IconChevronRight, IconCloudCheck, IconDoc, IconInfo, IconListCheck, IconPencil, IconTarget, IconTimer, IconTrophy } from "./icons";
 
 const STRUCTURE = [
   { range: "1–32", title: "Test topshiriqlari", text: "To'rt variantdan bittasini tanlang" },
@@ -15,7 +17,48 @@ const RULES = [
 ];
 
 /** Imtihondan oldingi bosh sahifa: variant haqida, tuzilishi va qoidalar. */
-export function Home({ busy, onStart, onReplayIntro }: { busy: boolean; onStart: () => void; onReplayIntro: () => void }) {
+type Props = {
+  busy: boolean;
+  me: MeDto | null;
+  onStart: () => void;
+  onReplayIntro: () => void;
+  onOpenResult: (attemptId: number) => void;
+  onPractice: () => void;
+  onToggleRating: (v: boolean) => void;
+};
+
+const fmtDate = (iso: string | null) =>
+  iso ? new Date(iso).toLocaleDateString("en-GB", { day: "2-digit", month: "2-digit", timeZone: "Asia/Tashkent" }).replace("/", ".") : "";
+
+/** O'sish grafigi: ball (0..75) urinishlar bo'yicha. */
+function Chart({ items }: { items: HistoryItem[] }) {
+  const W = 320, H = 96, pad = 6;
+  const xs = (i: number) => (items.length === 1 ? W / 2 : pad + (i * (W - 2 * pad)) / (items.length - 1));
+  const ys = (v: number) => H - pad - (v / 75) * (H - 2 * pad);
+  const pts = items.map((it, i) => [xs(i), ys(it.scaledScore)] as const);
+  const line = pts.map(([x, y], i) => `${i ? "L" : "M"}${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
+  const area = `${line} L${pts.at(-1)![0].toFixed(1)},${H} L${pts[0][0].toFixed(1)},${H} Z`;
+  return (
+    <svg className="chart" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="var(--tint)" stopOpacity=".28" /><stop offset="100%" stopColor="var(--tint)" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      {[25, 50].map((v) => <line key={v} className="grid" x1="0" x2={W} y1={ys(v)} y2={ys(v)} />)}
+      {items.length > 1 && <path className="area" d={area} />}
+      {items.length > 1 && <path className="line" d={line} />}
+      {pts.map(([x, y], i) => <circle key={i} className="pt" cx={x} cy={y} r="3.5" />)}
+    </svg>
+  );
+}
+
+export function Home({ busy, me, onStart, onReplayIntro, onOpenResult, onPractice, onToggleRating }: Props) {
+  const hist = me?.history ?? [];
+  const last = hist.at(-1);
+  const prev = hist.at(-2);
+  const delta = last && prev ? Math.round((last.scaledScore - prev.scaledScore) * 10) / 10 : null;
+  const rating = me?.rating;
   return (
     <>
       <main className="screen enter">
@@ -32,6 +75,74 @@ export function Home({ busy, onStart, onReplayIntro }: { busy: boolean; onStart:
             <div className="stat"><b>75</b><span>maks. ball</span></div>
           </div>
         </section>
+
+        {last && (
+          <section className="section">
+            <h2 className="section-h">Natijalarim</h2>
+            <div className="chart-card">
+              <div className="chart-head">
+                <div>
+                  <div className="t-foot muted">Oxirgi natija</div>
+                  <div className="big">{last.scaledScore}<span className="t-sub muted"> / 75 · {last.level ?? "—"}</span></div>
+                </div>
+                {delta !== null && <span className={`delta ${delta >= 0 ? "up" : "down"}`}>{delta >= 0 ? "▲" : "▼"} {Math.abs(delta)}</span>}
+              </div>
+              <Chart items={hist} />
+            </div>
+            <div className="group" style={{ marginTop: 10 }}>
+              {[...hist].reverse().slice(0, 5).map((h, i) => (
+                <button className="row" key={h.attemptId} onClick={() => { haptic.tap(); onOpenResult(h.attemptId); }}>
+                  <span className="range">{hist.length - i}-urinish</span>
+                  <span className="grow">{h.scaledScore} ball · {h.level ?? "—"}<span className="t-foot muted">{h.status === "expired" ? " · vaqt tugagan" : ""}</span></span>
+                  <span className="t-foot muted">{fmtDate(h.submittedAt)}</span>
+                  <IconChevronRight className="chev" size={16} />
+                </button>
+              ))}
+            </div>
+            <p className="section-f">Har bir natijani ochib, xatolaringizni ko&apos;rib chiqing.</p>
+          </section>
+        )}
+
+        <section className="section">
+          <div className="group">
+            <button className="row with-icon" onClick={() => { haptic.tap(); onPractice(); }}>
+              <span className="tile bg-green"><IconTarget /></span>
+              <span className="grow">
+                <span style={{ display: "block" }}>Mashq rejimi</span>
+                <span className="t-foot muted">Vaqtsiz, mavzu bo&apos;yicha, javob darhol tekshiriladi</span>
+              </span>
+              <IconChevronRight className="chev" size={18} />
+            </button>
+          </div>
+        </section>
+
+        {rating?.group && (
+          <section className="section">
+            <h2 className="section-h">Reyting · {rating.group}</h2>
+            <div className="group">
+              {rating.rows.length ? rating.rows.map((r) => (
+                <div className={`row${r.isMe ? " me" : ""}`} key={r.place}>
+                  <span className={`place${r.place <= 3 ? ` p${r.place}` : ""}`}>{r.place}</span>
+                  <span className="grow" style={{ fontWeight: r.isMe ? 600 : 400 }}>{r.name}</span>
+                  <span className="value">{r.best} ball</span>
+                </div>
+              )) : (
+                <div className="row with-icon">
+                  <span className="tile bg-orange"><IconTrophy /></span>
+                  <span className="grow t-sub muted">Guruhda hali hech kim imtihonni yakunlamagan. Birinchi bo&apos;ling!</span>
+                </div>
+              )}
+              {rating.me && rating.me.place > rating.rows.length && (
+                <div className="row me"><span className="place">{rating.me.place}</span><span className="grow" style={{ fontWeight: 600 }}>Siz</span><span className="value">{rating.me.best} ball</span></div>
+              )}
+              <div className="row">
+                <span className="grow">Ismimni reytingda ko&apos;rsatish</span>
+                <button type="button" role="switch" className="switch" aria-checked={me?.showInRating ?? false} aria-label="Ismimni reytingda ko'rsatish" onClick={() => { haptic.select(); onToggleRating(!me?.showInRating); }} />
+              </div>
+            </div>
+            <p className="section-f">Eng yaxshi natija bo&apos;yicha, faqat guruhingiz ichida. Ism yoqilmagan bo&apos;lsa &quot;Ishtirokchi&quot; deb ko&apos;rinadi.</p>
+          </section>
+        )}
 
         <section className="section">
           <h2 className="section-h">Tuzilishi</h2>

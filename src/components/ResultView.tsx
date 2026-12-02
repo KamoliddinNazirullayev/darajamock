@@ -1,22 +1,49 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { ResultDto } from "@/lib/api-client";
-import { IconInfo } from "./icons";
+import { haptic } from "@/lib/tg";
+import { QuestionView, type Mark } from "./QuestionView";
+import { ResultCard } from "./ResultCard";
+import { Sheet } from "./Sheet";
+import { IconChevronRight, IconInfo, IconShare } from "./icons";
 
 const R = 84;
 const C = 2 * Math.PI * R;
+const tone = (p: number) => (p >= 70 ? "hi" : p >= 40 ? "mid" : "lo");
 
-/** Natija: halqali ko'rsatkich, daraja, qisqa statistika va xatolar ro'yxati. */
-export function ResultView({ r, onHome }: { r: ResultDto; onHome: () => void }) {
-  const [shown, setShown] = useState(0); // halqa 0 dan to'lib boradi
+/** Natija: halqa, daraja, statistika, mavzular tahlili, xatolarni ko'rib chiqish, kartochka. */
+export function ResultView({ r, onHome, onReport }: { r: ResultDto; onHome: () => void; onReport: (label: string) => void }) {
+  const [shown, setShown] = useState(0); // halqa va chiziqlar 0 dan to'lib boradi
+  const [review, setReview] = useState<string | null>(null); // ko'rilayotgan savol yorlig'i
+  const [card, setCard] = useState(false);
   useEffect(() => {
-    const t = requestAnimationFrame(() => setShown(Math.min(1, r.scaledScore / 75)));
+    const t = requestAnimationFrame(() => setShown(1));
     return () => cancelAnimationFrame(t);
-  }, [r.scaledScore]);
+  }, [r.attemptId]);
 
   const wrong = r.units.filter((u) => !u.correct);
   const empty = wrong.filter((u) => !u.given).length;
   const correct = r.units.length - wrong.length;
+  const topics = r.topics.filter((t) => t.max > 0);
+  const weakest = [...topics].filter((t) => t.total >= 2).sort((a, b) => a.percent - b.percent)[0];
+
+  // xato savollar (yorliq bo'yicha guruhlangan, imtihon tartibida)
+  const wrongLabels = useMemo(() => {
+    const order = new Map(r.questions.map((q) => [q.label, q.position]));
+    return [...new Set(wrong.map((u) => u.label))].sort((a, b) => (order.get(a) ?? 0) - (order.get(b) ?? 0));
+  }, [r, wrong]);
+
+  const reviewQ = review ? r.questions.find((q) => q.label === review) : null;
+  const { answers, marks } = useMemo(() => {
+    const answers: Record<string, string> = {};
+    const marks: Record<string, Mark> = {};
+    for (const u of r.units) {
+      if (u.given) answers[u.key] = u.given;
+      marks[u.key] = { correct: u.correct, expected: u.expected };
+    }
+    return { answers, marks };
+  }, [r]);
+  const idx = review ? wrongLabels.indexOf(review) : -1;
 
   return (
     <>
@@ -33,7 +60,7 @@ export function ResultView({ r, onHome }: { r: ResultDto; onHome: () => void }) 
               </defs>
               <circle className="track" cx="98" cy="98" r={R} fill="none" strokeWidth="16" />
               <circle className="bar" cx="98" cy="98" r={R} fill="none" strokeWidth="16" strokeLinecap="round"
-                strokeDasharray={C} strokeDashoffset={C * (1 - shown)} />
+                strokeDasharray={C} strokeDashoffset={C * (1 - shown * Math.min(1, r.scaledScore / 75))} />
             </svg>
             <div className="center">
               <div className="num">{r.scaledScore}</div>
@@ -57,29 +84,80 @@ export function ResultView({ r, onHome }: { r: ResultDto; onHome: () => void }) 
           </div>
         </div>
 
-        {wrong.length > 0 && (
+        {topics.length > 0 && (
           <section className="section">
-            <h2 className="section-h">Xatolar va javobsizlar · {wrong.length}</h2>
+            <h2 className="section-h">Mavzular bo&apos;yicha</h2>
             <div className="group">
-              {wrong.map((u) => (
-                <div className="row review-row" key={u.key}>
-                  <span className="no">{u.key}</span>
-                  <div className="grow ans">
-                    <span className={`given${u.given ? "" : " empty"}`}>{u.given ?? "javob yo'q"}</span>
-                    {"  →  "}
-                    <span className="exp">{u.expected}</span>
-                  </div>
+              {topics.map((t) => (
+                <div className="row topic-row" key={t.id}>
+                  <div className="top"><span>{t.label}</span><span className="pct">{t.percent}%</span></div>
+                  <div className="bar"><i className={tone(t.percent)} style={{ width: `${shown * t.percent}%` }} /></div>
+                  <div className="t-cap muted" style={{ marginTop: 6 }}>{t.correct} / {t.total} to&apos;g&apos;ri · {t.score} / {t.max} ball</div>
                 </div>
               ))}
             </div>
-            <p className="section-f">Ochiq savollarda boshqa to&apos;g&apos;ri yozilishlar ham qabul qilinishi mumkin: ko&apos;rsatilgani asosiy variant.</p>
+            {weakest && weakest.percent < 70 && (
+              <div className="weak">
+                💡 Eng ko&apos;p e&apos;tibor kerak: <b>{weakest.label}</b> ({weakest.percent}%). Shu mavzuni mashq rejimida takrorlang.
+              </div>
+            )}
+            <p className="section-f">Mavzular taxminiy belgilangan, o&apos;qituvchi tekshiruvidan o&apos;tmoqda.</p>
           </section>
         )}
+
+        {wrongLabels.length > 0 && (
+          <section className="section">
+            <h2 className="section-h">Xatolar ustida ishlash · {wrongLabels.length}</h2>
+            <div className="group">
+              {wrongLabels.map((label) => {
+                const us = wrong.filter((u) => u.label === label);
+                return (
+                  <button className="row review-row" key={label} onClick={() => { haptic.tap(); setReview(label); }}>
+                    <span className="no">{label}</span>
+                    <div className="grow ans">
+                      {us.map((u, i) => (
+                        <span key={u.key}>
+                          {i > 0 && " · "}
+                          {us.length > 1 && <span className="muted">{u.key}: </span>}
+                          <span className={`given${u.given ? "" : " empty"}`}>{u.given ?? "—"}</span>
+                          {" → "}<span className="exp">{u.expected}</span>
+                        </span>
+                      ))}
+                    </div>
+                    <IconChevronRight className="chev" size={16} />
+                  </button>
+                );
+              })}
+            </div>
+            <p className="section-f">Bosing: savolning to&apos;liq matni, sizning javobingiz va to&apos;g&apos;ri javob. Ochiq savollarda boshqa to&apos;g&apos;ri yozilishlar ham qabul qilinishi mumkin.</p>
+          </section>
+        )}
+
+        <section className="section">
+          <div className="group">
+            <button className="row with-icon" onClick={() => { haptic.tap(); setCard(true); }}>
+              <span className="tile bg-purple"><IconShare /></span>
+              <span className="grow">Natija kartochkasi</span>
+              <IconChevronRight className="chev" size={18} />
+            </button>
+          </div>
+        </section>
       </main>
 
       <div className="dock">
         <div><button className="btn filled block" onClick={onHome}>Bosh sahifaga qaytish</button></div>
       </div>
+
+      {reviewQ && (
+        <Sheet title={`${reviewQ.label}-topshiriq`} onClose={() => setReview(null)}>
+          <QuestionView q={reviewQ} answers={answers} marks={marks} onChange={() => {}} onReport={() => onReport(reviewQ.label)} />
+          <div className="btn-row">
+            <button className="btn" disabled={idx <= 0} onClick={() => setReview(wrongLabels[idx - 1])}>Oldingi xato</button>
+            <button className="btn" disabled={idx >= wrongLabels.length - 1} onClick={() => setReview(wrongLabels[idx + 1])}>Keyingi xato</button>
+          </div>
+        </Sheet>
+      )}
+      {card && <ResultCard r={r} onClose={() => setCard(false)} />}
     </>
   );
 }

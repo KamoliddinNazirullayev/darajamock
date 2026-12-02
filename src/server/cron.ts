@@ -1,0 +1,25 @@
+import { and, eq, isNull, lt, ne, gt } from "drizzle-orm";
+import { attempts } from "@/db/schema";
+import { GRACE_SEC, expireAttempt, type Db } from "./attempts";
+import { notifyResult } from "./notify";
+
+/**
+ * Kunlik vazifa (Vercel Cron, Hobby rejasida kuniga 1 marta):
+ * 1) vaqti o'tgan, lekin hech kim ochmagan urinishlarni yakunlaydi (baholaydi);
+ * 2) natijasi hali yuborilmagan yakunlangan urinishlar haqida foydalanuvchiga xabar beradi (oxirgi 7 kun).
+ */
+export async function dailyJob(db: Db, now = new Date()) {
+  const overdue = await db
+    .select()
+    .from(attempts)
+    .where(and(eq(attempts.status, "in_progress"), lt(attempts.deadlineAt, new Date(now.getTime() - GRACE_SEC * 1000))));
+  for (const a of overdue) await expireAttempt(db, a);
+
+  const pending = await db
+    .select({ id: attempts.id })
+    .from(attempts)
+    .where(and(ne(attempts.status, "in_progress"), isNull(attempts.notifiedAt), gt(attempts.submittedAt, new Date(now.getTime() - 7 * 86400_000))));
+  let sent = 0;
+  for (const p of pending) if (await notifyResult(db, p.id, now)) sent++;
+  return { expired: overdue.length, notified: sent };
+}

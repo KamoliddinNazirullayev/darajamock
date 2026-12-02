@@ -11,6 +11,7 @@ export function splitQuestion(q: ExamQuestion): { label: string; type: string; p
       type: q.type,
       payload: {
         no: q.no,
+        topic: q.topic ?? null,
         stem: q.stem,
         parts: q.parts.map((p) => ({ label: p.label, prompt: p.prompt, points: p.points, kind: p.kind })),
       },
@@ -22,6 +23,7 @@ export function splitQuestion(q: ExamQuestion): { label: string; type: string; p
       label: q.no,
       type: q.type,
       payload: {
+        topic: q.topic ?? null,
         stem: q.stem,
         // yillar kalit hisoblanadi (savol 33: "qaysi biri keyiroq") — talabaga ko'rsatilmaydi
         shared_options: Object.fromEntries(Object.entries(q.shared_options).map(([k, v]) => [k, { text: v.text }])),

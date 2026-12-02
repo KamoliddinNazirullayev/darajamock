@@ -20,11 +20,21 @@ export type AccessPort = {
   disableInvite(code: string): Promise<boolean>;
 };
 
+/** Admin va o'qituvchi hisobotlari (matn tayyor holda qaytadi). */
+export type ReportsPort = {
+  stats(): Promise<string>;
+  reports(): Promise<string>;
+  resolve(id: number): Promise<boolean>;
+  setTeacher(code: string, teacherId: number | null): Promise<boolean>;
+  groups(teacherId: number): Promise<string>;
+};
+
 export type BotConfig = {
   token: string;
   /** Mini App manzili, masalan https://daraja.example/exam (faqat https) */
   webAppUrl: string;
   access?: AccessPort;
+  reports?: ReportsPort;
   /** Testlar uchun: berilsa, getMe so'rovi yuborilmaydi */
   botInfo?: BotFullInfo;
 };
@@ -51,7 +61,7 @@ export const TEXTS = {
 /** Oddiy xabar taklif kodiga o'xshaydimi (oddiy so'zlarni kod deb hisoblamaslik uchun raqam yoki "-" shart). */
 const looksLikeCode = (s: string) => /^(?=.*[0-9-])[A-Za-z0-9-]{4,32}$/.test(s.trim());
 
-export function createBot({ token, webAppUrl, access, botInfo }: BotConfig) {
+export function createBot({ token, webAppUrl, access, reports, botInfo }: BotConfig) {
   if (!/^https:\/\//.test(webAppUrl)) throw new Error("Mini App manzili https:// bilan boshlanishi kerak");
 
   const bot = new Bot(token, botInfo ? { botInfo } : undefined);
@@ -88,6 +98,9 @@ export function createBot({ token, webAppUrl, access, botInfo }: BotConfig) {
   // ADMIN_TELEGRAM_IDS ga qo'shish uchun o'z ID'ingizni bilish
   pm.command("id", (ctx) => ctx.reply(`Sizning Telegram ID: ${ctx.from.id}`));
 
+  // O'qituvchi: o'ziga biriktirilgan guruh(lar) natijalari
+  if (reports) pm.command("guruh", async (ctx) => ctx.reply(await reports.groups(ctx.from.id)));
+
   if (access) {
     const admin = pm.filter((ctx) => access.isAdmin(ctx.from.id));
 
@@ -111,6 +124,37 @@ export function createBot({ token, webAppUrl, access, botInfo }: BotConfig) {
       const lines = rows.map((r) => `${r.disabled ? "⛔" : "•"} ${r.code} — ${r.usedCount}/${r.maxUses}${r.note ? ` — ${r.note}` : ""}`);
       return ctx.reply(`Oxirgi taklif kodlari:\n${lines.join("\n")}`);
     });
+
+    admin.command("admin", (ctx) =>
+      ctx.reply(
+        "Admin buyruqlari:\n" +
+          "/invite 30 11-A — taklif havolasi (30 joy)\n/invites — kodlar ro'yxati\n/disable KOD — kodni o'chirish\n" +
+          (reports
+            ? "/stats — statistika va eng qiyin savollar\n/reports — xato xabarlari\n/resolve ID — xabarni hal qilindi deb belgilash\n" +
+              "/teacher KOD TELEGRAM_ID — guruhga o'qituvchi biriktirish (o'qituvchi /guruh bilan natijalarni ko'radi)\n/teacher KOD - — biriktirishni olib tashlash"
+            : ""),
+      ),
+    );
+
+    if (reports) {
+      admin.command("stats", async (ctx) => ctx.reply(await reports.stats()));
+      admin.command("reports", async (ctx) => ctx.reply(await reports.reports()));
+      admin.command("resolve", async (ctx) => {
+        const id = Number(ctx.match.trim());
+        if (!Number.isInteger(id) || id <= 0) return ctx.reply("Foydalanish: /resolve 12");
+        return ctx.reply((await reports.resolve(id)) ? `#${id} hal qilindi deb belgilandi.` : "Bunday xabar topilmadi.");
+      });
+      admin.command("teacher", async (ctx) => {
+        const [code, who] = ctx.match.trim().split(/\s+/);
+        const teacherId = who === "-" ? null : Number(who);
+        if (!code || (teacherId !== null && (!Number.isSafeInteger(teacherId) || teacherId <= 0))) {
+          return ctx.reply("Foydalanish: /teacher KOD TELEGRAM_ID\nO'qituvchi o'z ID'sini botga /id yozib biladi.");
+        }
+        const ok = await reports.setTeacher(code, teacherId);
+        if (!ok) return ctx.reply("Bunday kod topilmadi.");
+        return ctx.reply(teacherId ? `${code.toUpperCase()} guruhiga o'qituvchi (${teacherId}) biriktirildi. U /guruh buyrug'i bilan natijalarni ko'radi.` : `${code.toUpperCase()} dan o'qituvchi olib tashlandi.`);
+      });
+    }
 
     admin.command("disable", async (ctx) => {
       const code = ctx.match.trim();

@@ -3,21 +3,35 @@ import { useEffect, useRef, useState } from "react";
 import type { QuestionDto } from "@/lib/api-client";
 import { sortedEntries } from "@/lib/order";
 import { haptic } from "@/lib/tg";
-import { IconCheck } from "./icons";
+import { IconCheck, IconFlag } from "./icons";
+
+export type Mark = { correct: boolean; expected: string };
 
 type Props = {
   q: QuestionDto;
   answers: Record<string, string>;
   onChange: (key: string, value: string, immediate: boolean) => void;
+  /** Berilsa: faqat o'qish (natija tahlili / mashq tekshiruvi) — to'g'ri va xato belgilanadi. */
+  marks?: Record<string, Mark>;
+  /** "Savolda xato bor" tugmasi */
+  onReport?: () => void;
 };
+
+/** Variant holati: to'g'ri javob yashil, noto'g'ri tanlangan qizil. */
+function stateOf(k: string, given: string | undefined, mark?: Mark) {
+  if (!mark) return undefined;
+  if (k === mark.expected) return "right";
+  if (k === given && !mark.correct) return "wrong";
+  return undefined;
+}
 
 const LETTERS = ["A", "B", "C", "D"];
 
-function ChoiceList({ options, value, onPick }: { options: Record<string, string>; value?: string; onPick: (v: string) => void }) {
+function ChoiceList({ options, value, onPick, mark }: { options: Record<string, string>; value?: string; onPick: (v: string) => void; mark?: Mark }) {
   return (
-    <div className="options group" role="radiogroup">
+    <div className="options group" role="radiogroup" aria-readonly={!!mark}>
       {Object.entries(options).map(([k, text]) => (
-        <button key={k} type="button" role="radio" aria-checked={value === k} className="row option" onClick={() => { haptic.select(); onPick(value === k ? "" : k); }}>
+        <button key={k} type="button" role="radio" aria-checked={value === k} data-state={stateOf(k, value, mark)} disabled={!!mark} className="row option" onClick={() => { haptic.select(); onPick(value === k ? "" : k); }}>
           <span className="letter">{k}</span>
           <span className="text">{text}</span>
           <IconCheck className="check" size={20} />
@@ -76,7 +90,7 @@ function DataTable({ table }: { table: { headers: string[]; rows: string[][] } }
   );
 }
 
-function OpenInput({ k, part, value, onChange }: { k: string; part: any; value: string; onChange: Props["onChange"] }) {
+function OpenInput({ k, part, value, onChange, mark }: { k: string; part: any; value: string; onChange: Props["onChange"]; mark?: Mark }) {
   const [text, setText] = useState(value);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => setText(value), [value]);
@@ -92,34 +106,46 @@ function OpenInput({ k, part, value, onChange }: { k: string; part: any; value: 
         autoComplete="off"
         maxLength={200}
         value={text}
-        placeholder="Javobingiz"
+        readOnly={!!mark}
+        data-state={mark ? (mark.correct ? "right" : "wrong") : undefined}
+        placeholder={mark ? "Javob berilmagan" : "Javobingiz"}
         onChange={(e) => {
           setText(e.target.value);
           if (timer.current) clearTimeout(timer.current);
           timer.current = setTimeout(() => onChange(k, e.target.value, false), 600);
         }}
-        onBlur={() => { if (timer.current) clearTimeout(timer.current); onChange(k, text, true); }}
+        onBlur={() => { if (mark) return; if (timer.current) clearTimeout(timer.current); onChange(k, text, true); }}
       />
+      {mark && !mark.correct && <p className="answer-note">To&apos;g&apos;ri javob: <b>{mark.expected}</b></p>}
     </div>
   );
 }
 
-function Meta({ label, kind }: { label: string; kind: string }) {
-  return <div className="q-meta"><span>{label}</span><span className="badge">{kind}</span></div>;
+function Meta({ label, kind, onReport }: { label: string; kind: string; onReport?: () => void }) {
+  return (
+    <div className="q-meta">
+      <span>{label}</span><span className="badge">{kind}</span>
+      {onReport && (
+        <button type="button" className="flag-btn" onClick={() => { haptic.tap(); onReport(); }} aria-label="Savolda xato bor">
+          <IconFlag size={15} /> Xato bor
+        </button>
+      )}
+    </div>
+  );
 }
 
-export function QuestionView({ q, answers, onChange }: Props) {
+export function QuestionView({ q, answers, onChange, marks, onReport }: Props) {
   const p = q.payload;
 
   if (q.type === "open") {
     return (
       <article className="question">
-        <Meta label={`${q.label}-topshiriq`} kind="Ochiq javob" />
+        <Meta label={`${q.label}-topshiriq`} kind="Ochiq javob" onReport={onReport} />
         <div className="card"><Stem text={p.stem} /></div>
         <div className="group" style={{ marginTop: 12 }}>
           {p.parts.map((part: any) => {
             const k = `${q.label}${part.label}`;
-            return <OpenInput key={k} k={k} part={part} value={answers[k] ?? ""} onChange={onChange} />;
+            return <OpenInput key={k} k={k} part={part} value={answers[k] ?? ""} onChange={onChange} mark={marks?.[k]} />;
           })}
         </div>
       </article>
@@ -130,7 +156,7 @@ export function QuestionView({ q, answers, onChange }: Props) {
     const opts = Object.fromEntries(Object.entries(p.shared_options).map(([k, v]: any) => [k, v.text]));
     return (
       <article className="question">
-        <Meta label={`${q.label}-topshiriqlar`} kind="Moslashtirish" />
+        <Meta label={`${q.label}-topshiriqlar`} kind="Moslashtirish" onReport={onReport} />
         <div className="card">
           <Stem text={p.stem} />
           <dl className="shared">{Object.entries(opts).map(([k, t]) => <div key={k}><dt>{k}</dt><dd>{t as string}</dd></div>)}</dl>
@@ -142,9 +168,10 @@ export function QuestionView({ q, answers, onChange }: Props) {
               <h3 className="sub-h"><span className="no">{s.no}.</span><span>{s.stem} <span className="pts">· {s.points} ball</span></span></h3>
               <div className="segmented" role="radiogroup" aria-label={`${s.no}-savol`}>
                 {Object.keys(opts).map((k) => (
-                  <button key={k} type="button" role="radio" aria-checked={answers[key] === k} onClick={() => { haptic.select(); onChange(key, answers[key] === k ? "" : k, true); }}>{k}</button>
+                  <button key={k} type="button" role="radio" aria-checked={answers[key] === k} data-state={stateOf(k, answers[key], marks?.[key])} disabled={!!marks} onClick={() => { haptic.select(); onChange(key, answers[key] === k ? "" : k, true); }}>{k}</button>
                 ))}
               </div>
+              {marks?.[key] && !marks[key].correct && <p className="answer-note">To&apos;g&apos;ri javob: <b>{marks[key].expected}</b>{answers[key] ? "" : " (javob berilmagan)"}</p>}
             </div>
           );
         })}
@@ -156,7 +183,7 @@ export function QuestionView({ q, answers, onChange }: Props) {
   const options = Object.fromEntries(LETTERS.map((k) => [k, p.options[k]]));
   return (
     <article className="question">
-      <Meta label={`${q.label}-topshiriq`} kind={`${p.points} ball`} />
+      <Meta label={`${q.label}-topshiriq`} kind={`${p.points} ball`} onReport={onReport} />
       <div className="card">
         <Stem text={p.stem} />
         {p.image && <img className="figure" src={p.image} alt="Topshiriq rasmi" />}
@@ -165,7 +192,8 @@ export function QuestionView({ q, answers, onChange }: Props) {
         <Items items={p.items} />
         {p.facts?.length ? <ol className="items facts" type="1">{p.facts.map((f: string, i: number) => <li key={i}>{f}</li>)}</ol> : null}
       </div>
-      <ChoiceList options={options} value={answers[q.label]} onPick={(v) => onChange(q.label, v, true)} />
+      <ChoiceList options={options} value={answers[q.label]} onPick={(v) => onChange(q.label, v, true)} mark={marks?.[q.label]} />
+      {marks?.[q.label] && !answers[q.label] && <p className="answer-note">Javob berilmagan. To&apos;g&apos;ri javob: <b>{marks[q.label].expected}</b></p>}
     </article>
   );
 }
