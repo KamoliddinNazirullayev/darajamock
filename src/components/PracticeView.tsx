@@ -1,0 +1,143 @@
+"use client";
+import { useEffect, useState } from "react";
+import { api, unitKeys, type CheckDto, type PracticeDto } from "@/lib/api-client";
+import { haptic } from "@/lib/tg";
+import { QuestionView, type Mark } from "./QuestionView";
+import { IconCheck, IconChevronLeft, IconChevronRight, IconInfo } from "./icons";
+
+/**
+ * Mashq rejimi: mavzu tanlanadi, savollar birma-bir; "Tekshirish" javobni darhol baholaydi.
+ * Vaqt yo'q, javoblar saqlanmaydi va natijaga kirmaydi.
+ */
+export function PracticeView({ onExit, onReport }: { onExit: () => void; onReport: (label: string) => void }) {
+  const [topics, setTopics] = useState<PracticeDto["topics"] | null>(null);
+  const [set, setSet] = useState<PracticeDto | null>(null);
+  const [topicLabel, setTopicLabel] = useState("");
+  const [idx, setIdx] = useState(0);
+  const [answers, setAnswers] = useState<Record<string, string>>({});
+  const [checked, setChecked] = useState<Record<string, CheckDto>>({});
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    api.practice().then((d) => setTopics(d.topics)).catch((e) => setError(e.message));
+  }, []);
+  useEffect(() => { window.scrollTo(0, 0); }, [idx, set]);
+
+  async function pick(id: string, label: string) {
+    haptic.tap();
+    setBusy(true);
+    setError("");
+    try {
+      setSet(await api.practice(id));
+      setTopicLabel(label);
+      setIdx(0); setAnswers({}); setChecked({});
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Xatolik");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  // --- mavzu tanlash ---
+  if (!set) {
+    return (
+      <main className="screen enter">
+        <button className="btn plain" style={{ marginLeft: -8 }} onClick={onExit}><IconChevronLeft size={20} />Orqaga</button>
+        <h1 className="t-large">Mashq</h1>
+        <p className="t-sub muted" style={{ margin: "6px 0 0" }}>Mavzuni tanlang. Vaqt yo&apos;q, har bir javob darhol tekshiriladi va natijaga kirmaydi.</p>
+        <section className="section">
+          <h2 className="section-h">Mavzular</h2>
+          <div className="group">
+            {!topics && !error && <div className="row"><div className="spinner" style={{ margin: "8px auto" }} /></div>}
+            {topics?.map((t) => (
+              <button className="row" key={t.id} onClick={() => pick(t.id, t.label)} disabled={busy}>
+                <span className="grow">{t.label}</span>
+                <span className="value">{t.count}</span>
+                <IconChevronRight className="chev" size={18} />
+              </button>
+            ))}
+          </div>
+          {error && <p className="err t-foot" style={{ margin: "8px 16px 0" }}>{error}</p>}
+        </section>
+      </main>
+    );
+  }
+
+  const q = set.questions[idx];
+  const res = q ? checked[q.label] : undefined;
+  const marks: Record<string, Mark> | undefined = res
+    ? Object.fromEntries(res.units.map((u) => [u.key, { correct: u.correct, expected: u.expected }]))
+    : undefined;
+  const keys = q ? unitKeys(q) : [];
+  const answered = keys.some((k) => answers[k]);
+  const allRight = res?.units.every((u) => u.correct);
+  const doneCount = Object.keys(checked).length;
+  const rightCount = Object.values(checked).filter((c) => c.units.every((u) => u.correct)).length;
+
+  async function check() {
+    if (!q) return;
+    setBusy(true);
+    setError("");
+    try {
+      const r = await api.check(q.label, Object.fromEntries(keys.map((k) => [k, answers[k] ?? ""])));
+      setChecked((c) => ({ ...c, [q.label]: r }));
+      if (r.units.every((u) => u.correct)) haptic.success(); else haptic.warn();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Tekshirib bo'lmadi");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <>
+      <header className="navbar">
+        <div className="navbar-row">
+          <button className="btn plain" onClick={() => setSet(null)}><IconChevronLeft size={20} />Mavzular</button>
+          <div className="nav-title">
+            <span className="t-headline">{idx + 1} / {set.questions.length}</span>
+            <span className="t-cap">{topicLabel}</span>
+          </div>
+          <span className="pill"><IconCheck />{rightCount}/{doneCount}</span>
+        </div>
+        <div className="progress" aria-hidden="true"><i style={{ width: `${((idx + 1) / set.questions.length) * 100}%` }} /></div>
+        <div style={{ height: 8 }} />
+      </header>
+
+      <main className="exam-body">
+        {q && (
+          <div key={q.label} className="enter">
+            <QuestionView
+              q={q}
+              answers={answers}
+              marks={marks}
+              onReport={() => onReport(q.label)}
+              onChange={(k, v) => setAnswers((a) => { const n = { ...a }; if (v) n[k] = v; else delete n[k]; return n; })}
+            />
+            {res && (
+              <div className={`feedback ${allRight ? "ok" : "bad"}`}>
+                {allRight ? <><IconCheck size={20} /> To&apos;g&apos;ri!</> : <><IconInfo size={20} /> Xato. To&apos;g&apos;ri javob yashil bilan belgilangan.</>}
+              </div>
+            )}
+            {error && <p className="err t-foot" style={{ margin: "10px 4px 0" }}>{error}</p>}
+          </div>
+        )}
+      </main>
+
+      <div className="dock">
+        <div className="toolbar">
+          <button className="btn" disabled={idx === 0} onClick={() => { haptic.select(); setIdx(idx - 1); }}><IconChevronLeft size={20} />Oldingi</button>
+          <span />
+          {res ? (
+            idx < set.questions.length - 1
+              ? <button className="btn filled" onClick={() => { haptic.select(); setIdx(idx + 1); }}>Keyingi<IconChevronRight size={20} /></button>
+              : <button className="btn filled" onClick={() => setSet(null)}>Tugatish</button>
+          ) : (
+            <button className="btn filled" disabled={!answered || busy} onClick={check}>{busy ? "…" : "Tekshirish"}</button>
+          )}
+        </div>
+      </div>
+    </>
+  );
+}

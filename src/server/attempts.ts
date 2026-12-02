@@ -4,6 +4,7 @@ import { answers, attempts, exams, questions, users } from "@/db/schema";
 import { gradeUnits, type AnswerMap } from "@/lib/scoring";
 import { unitsFromRows } from "./units";
 import type { Unit } from "@/lib/exam-schema";
+import { topicLabel, TOPIC_IDS } from "@/lib/topics";
 
 export type Db = PgDatabase<PgQueryResultHKT>;
 
@@ -25,7 +26,20 @@ export async function upsertUser(db: Db, tg: { id: number; username?: string; fi
   return u;
 }
 
-async function loadExamRows(db: Db, examId: number) {
+/** Birlik kaliti -> savol yorlig'i va mavzusi ("36a" -> "36", "34" -> "33-35"). */
+export function unitIndex(rows: Array<{ label: string; type: string; payload: unknown }>) {
+  const map = new Map<string, { label: string; topic: string | null }>();
+  for (const r of rows) {
+    const p = r.payload as Record<string, any>;
+    const topic = (p.topic as string | undefined) ?? null;
+    if (r.type === "open") for (const part of p.parts) map.set(`${r.label}${part.label}`, { label: r.label, topic });
+    else if (r.type === "block_matching") for (const sub of p.questions) map.set(String(sub.no), { label: r.label, topic });
+    else map.set(r.label, { label: r.label, topic });
+  }
+  return map;
+}
+
+export async function loadExamRows(db: Db, examId: number) {
   return db.select().from(questions).where(eq(questions.examId, examId)).orderBy(asc(questions.position));
 }
 
@@ -120,6 +134,11 @@ export async function saveAnswer(db: Db, userId: number, attemptId: number, unit
   return { ok: true };
 }
 
+/** Vaqti o'tgan urinishni deadline vaqti bilan yakunlaydi (cron uchun). */
+export async function expireAttempt(db: Db, a: { id: number; deadlineAt: Date }) {
+  await finalize(db, a.id, "expired", a.deadlineAt);
+}
+
 async function finalize(db: Db, attemptId: number, status: "submitted" | "expired", at: Date) {
   const [a] = await db.select().from(attempts).where(eq(attempts.id, attemptId));
   const units = unitsFromRows(await loadExamRows(db, a.examId));
@@ -163,9 +182,26 @@ export async function getResult(db: Db, userId: number, attemptId: number, now =
   if (await expireIfNeeded(db, a, now)) a = await loadAttempt(db, attemptId, userId);
   if (a.status === "in_progress") throw new ApiError(409, "Imtihon hali yakunlanmagan");
 
-  const units = unitsFromRows(await loadExamRows(db, a.examId));
+  const rows = await loadExamRows(db, a.examId);
+  const units = unitsFromRows(rows);
+  const index = unitIndex(rows);
   const saved = await db.select().from(answers).where(eq(answers.attemptId, a.id));
   const byKey = new Map(saved.map((s) => [s.unitKey, s]));
+  const unitDtos = units.map((u) => {
+    const s = byKey.get(u.key);
+    const meta = index.get(u.key);
+    return {
+      key: u.key,
+      no: u.no,
+      label: meta?.label ?? String(u.no),
+      topic: meta?.topic ?? null,
+      points: u.points,
+      given: s?.value ?? null,
+      correct: s?.isCorrect ?? false,
+      awarded: Number(s?.pointsAwarded ?? 0),
+      expected: u.kind === "choice" ? u.correct : u.part.accepted[0],
+    };
+  });
   return {
     attemptId: a.id,
     status: a.status,
@@ -174,17 +210,28 @@ export async function getResult(db: Db, userId: number, attemptId: number, now =
     scaledScore: Number(a.scaledScore),
     level: a.level,
     disclaimer: "Taxminiy natija: rasmiy Rasch hisobi emas.",
-    units: units.map((u) => {
-      const s = byKey.get(u.key);
-      return {
-        key: u.key,
-        no: u.no,
-        points: u.points,
-        given: s?.value ?? null,
-        correct: s?.isCorrect ?? false,
-        awarded: Number(s?.pointsAwarded ?? 0),
-        expected: u.kind === "choice" ? u.correct : u.part.accepted[0],
-      };
-    }),
+    submittedAt: a.submittedAt,
+    units: unitDtos,
+    topics: topicSummary(unitDtos),
+    // xatolarni ko'rib chiqish uchun savol matnlari (payload: kalitsiz)
+    questions: rows.map((r) => ({ position: r.position, label: r.label, type: r.type, payload: r.payload })),
   };
+}
+
+/** Mavzular bo'yicha: to'plangan / maksimal ball va to'g'ri birliklar soni. */
+export function topicSummary(units: Array<{ topic: string | null; points: number; awarded: number; correct: boolean }>) {
+  const acc = new Map<string, { id: string; label: string; score: number; max: number; correct: number; total: number }>();
+  for (const u of units) {
+    const id = u.topic ?? "other";
+    const t = acc.get(id) ?? { id, label: topicLabel(u.topic), score: 0, max: 0, correct: 0, total: 0 };
+    t.score += u.awarded;
+    t.max += u.points;
+    t.total += 1;
+    if (u.correct) t.correct += 1;
+    acc.set(id, t);
+  }
+  const order = (id: string) => { const i = (TOPIC_IDS as readonly string[]).indexOf(id); return i < 0 ? 99 : i; };
+  return [...acc.values()]
+    .sort((a, b) => order(a.id) - order(b.id))
+    .map((t) => ({ ...t, score: Math.round(t.score * 100) / 100, max: Math.round(t.max * 100) / 100, percent: t.max ? Math.round((t.score / t.max) * 100) : 0 }));
 }

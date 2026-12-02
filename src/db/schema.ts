@@ -36,6 +36,7 @@ export const invites = pgTable("invites", {
   note: text("note"),
   disabled: boolean("disabled").notNull().default(false),
   createdBy: bigint("created_by", { mode: "number" }), // admin telegram id
+  teacherId: bigint("teacher_id", { mode: "number" }), // guruh o'qituvchisi (telegram id): /guruh bilan natijalarni ko'radi
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
@@ -47,7 +48,8 @@ export const users = pgTable("users", {
   language: text("language").notNull().default("uz"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   accessGrantedAt: timestamp("access_granted_at", { withTimezone: true }), // null = kirish yo'q (invite rejimida)
-  inviteCode: text("invite_code").references(() => invites.code),
+  inviteCode: text("invite_code").references(() => invites.code), // = guruh
+  showInRating: boolean("show_in_rating").notNull().default(false), // reytingda ism ko'rinsinmi
 });
 
 export const attempts = pgTable("attempts", {
@@ -61,6 +63,7 @@ export const attempts = pgTable("attempts", {
   rawScore: numeric("raw_score", { precision: 6, scale: 2 }),
   scaledScore: numeric("scaled_score", { precision: 5, scale: 1 }),
   level: text("level"),
+  notifiedAt: timestamp("notified_at", { withTimezone: true }), // natija botga yuborilgan vaqt
 });
 
 /** Bitta birlik (key) uchun bitta javob: "1".."35", "36a", "36b"... */
@@ -77,3 +80,15 @@ export const answers = pgTable(
   },
   (t) => [uniqueIndex("answers_attempt_unit").on(t.attemptId, t.unitKey)],
 );
+
+/** "Savolda xato bor" xabarlari. Savol id'si importda o'zgaradi, shuning uchun variant + label saqlanadi. */
+export const reports = pgTable("reports", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull().references(() => users.id),
+  variantId: text("variant_id").notNull(),
+  questionLabel: text("question_label").notNull(),
+  reason: text("reason").notNull(), // question | options | image | answer | other
+  message: text("message"),
+  resolved: boolean("resolved").notNull().default(false),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});

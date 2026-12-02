@@ -1,14 +1,17 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { api, unitKeys, type AttemptState, type ResultDto } from "@/lib/api-client";
+import { api, unitKeys, type AttemptState, type MeDto, type ResultDto } from "@/lib/api-client";
 import { haptic, prefs, syncTheme, tg } from "@/lib/tg";
 import { QuestionView } from "@/components/QuestionView";
 import { Onboarding } from "@/components/Onboarding";
 import { Home } from "@/components/Home";
 import { ResultView } from "@/components/ResultView";
+import { ReportSheet } from "@/components/ReportSheet";
+import { PracticeView } from "@/components/PracticeView";
+import { Toast } from "@/components/Sheet";
 import { IconChevronLeft, IconChevronRight, IconGrid, IconLock, IconTimer, IconInfo } from "@/components/icons";
 
-type Phase = "loading" | "welcome" | "home" | "exam" | "result" | "error" | "closed";
+type Phase = "loading" | "welcome" | "home" | "exam" | "result" | "practice" | "error" | "closed";
 type SaveStatus = "idle" | "saving" | "saved" | "failed";
 
 function fmt(sec: number) {
@@ -30,6 +33,9 @@ export default function ExamApp() {
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
   const [mapOpen, setMapOpen] = useState(false);
+  const [me, setMe] = useState<MeDto | null>(null);
+  const [reportFor, setReportFor] = useState<string | null>(null);
+  const [toast, setToast] = useState("");
   const deadline = useRef(0);
   const pending = useRef(new Map<string, string>()); // yuborilmagan javoblar (qayta urinish uchun)
   const submitting = useRef(false);
@@ -155,6 +161,31 @@ export default function ExamApp() {
 
   const go = (i: number) => { haptic.select(); setIdx(i); };
 
+  // bosh sahifa: natijalar tarixi va reyting (xato bo'lsa jim: asosiy oqimga xalaqit bermaydi)
+  const loadMe = useCallback(async () => {
+    try { setMe(await api.me()); } catch (e: any) { if (e?.status === 403) { setError(e.message); setPhase("closed"); } }
+  }, []);
+  useEffect(() => { if (phase === "home") loadMe(); }, [phase, loadMe]);
+
+  const showToast = (t: string) => { setToast(t); setTimeout(() => setToast(""), 2200); };
+  const reportSheet = reportFor && (
+    <ReportSheet label={reportFor} onClose={() => setReportFor(null)} onSent={() => { setReportFor(null); showToast("Rahmat! Xabaringiz yuborildi"); }} />
+  );
+
+  const openResult = async (attemptId: number) => {
+    setBusy(true);
+    try {
+      setResult(await api.result(attemptId));
+      setPhase("result");
+      window.scrollTo(0, 0);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Xatolik");
+      setPhase("error");
+    } finally {
+      setBusy(false);
+    }
+  };
+
   if (phase === "loading")
     return <main className="state"><div className="spinner" /></main>;
 
@@ -183,10 +214,38 @@ export default function ExamApp() {
     );
 
   if (phase === "home")
-    return <Home busy={busy} onStart={begin} onReplayIntro={() => setPhase("welcome")} />;
+    return (
+      <Home
+        busy={busy}
+        me={me}
+        onStart={begin}
+        onReplayIntro={() => setPhase("welcome")}
+        onOpenResult={openResult}
+        onPractice={() => { setPhase("practice"); window.scrollTo(0, 0); }}
+        onToggleRating={async (v) => {
+          setMe((m) => (m ? { ...m, showInRating: v } : m));
+          try { await api.setShowInRating(v); await loadMe(); } catch { showToast("Saqlab bo'lmadi"); loadMe(); }
+        }}
+      />
+    );
+
+  if (phase === "practice")
+    return (
+      <>
+        <PracticeView onExit={() => { setPhase("home"); window.scrollTo(0, 0); }} onReport={setReportFor} />
+        {reportSheet}
+        {toast && <Toast text={toast} />}
+      </>
+    );
 
   if (phase === "result" && result)
-    return <ResultView r={result} onHome={() => { setResult(null); setState(null); setPhase("home"); window.scrollTo(0, 0); }} />;
+    return (
+      <>
+        <ResultView r={result} onReport={setReportFor} onHome={() => { setResult(null); setState(null); setPhase("home"); window.scrollTo(0, 0); }} />
+        {reportSheet}
+        {toast && <Toast text={toast} />}
+      </>
+    );
 
   const q = questions[idx];
   const progress = questions.length ? (answeredLabels.size / questions.length) * 100 : 0;
@@ -206,7 +265,7 @@ export default function ExamApp() {
       </header>
 
       <main className="exam-body">
-        {q && <div key={q.label} className="enter"><QuestionView q={q} answers={answers} onChange={onChange} /></div>}
+        {q && <div key={q.label} className="enter"><QuestionView q={q} answers={answers} onChange={onChange} onReport={() => setReportFor(q.label)} /></div>}
       </main>
 
       <div className="dock">
@@ -244,6 +303,9 @@ export default function ExamApp() {
           </div>
         </>
       )}
+
+      {reportSheet}
+      {toast && <Toast text={toast} />}
 
       {confirming && (
         <div className="alert-wrap" role="alertdialog" aria-modal="true" aria-labelledby="fin-t">

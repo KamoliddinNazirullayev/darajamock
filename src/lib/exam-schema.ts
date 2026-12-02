@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { TOPIC_IDS } from "./topics";
 
 /**
  * Imtihon (variant) fayli sxemasi. data/exams/vXX.json shu sxemaga mos bo'lishi shart.
@@ -6,6 +7,7 @@ import { z } from "zod";
  */
 
 const flags = z.array(z.string()).default([]);
+const topic = z.enum(TOPIC_IDS).optional(); // mavzu (kalit emas: talabaga ko'rinishi mumkin)
 const letter4 = z.enum(["A", "B", "C", "D"]);
 const letter6 = z.enum(["A", "B", "C", "D", "E", "F"]);
 
@@ -17,6 +19,7 @@ const closedBase = {
   options: z.object({ A: z.string(), B: z.string(), C: z.string(), D: z.string() }),
   correct: letter4,
   flags,
+  topic,
   verified: z.boolean().default(false),
   src_page: z.number().nullable().optional(),
 };
@@ -44,6 +47,7 @@ const blockQuestion = z.object({
     .array(z.object({ no: z.number().int(), points: z.number().positive(), stem: z.string(), correct: letter6 }))
     .length(3),
   flags,
+  topic,
   verified: z.boolean().default(false),
   src_page: z.number().nullable().optional(),
 });
@@ -62,6 +66,7 @@ const openQuestion = z.object({
   stem: z.string(),
   parts: z.array(openPart).length(2),
   flags,
+  topic,
   verified: z.boolean().default(false),
   src_page: z.number().nullable().optional(),
 });

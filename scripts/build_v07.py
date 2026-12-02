@@ -283,6 +283,22 @@ data = {
     "scoring_note": "points — mualliflar ko‘rsatgan og‘irliklar (rasmiy emas)",
     "questions": Q,
 }
+# Mavzu teglari (natijada mavzular tahlili va mashq rejimi uchun). Taxminiy, o'qituvchi tekshiruvi kerak.
+# Ro'yxat: src/lib/topics.ts
+TOPICS = {
+    "1": "jahon_orta", "2": "vatan_xonlik", "3": "jahon_qadimgi", "4": "jahon_yangi", "5": "atamalar",
+    "6": "atamalar", "7": "vatan_xx", "8": "vatan_orta", "9": "jahon_yangi", "10": "vatan_orta",
+    "11": "jahon_orta", "12": "vatan_xonlik", "13": "jahon_eng_yangi", "14": "vatan_xx", "15": "vatan_xx",
+    "16": "jahon_yangi", "17": "jahon_yangi", "18": "jahon_yangi", "19": "aralash", "20": "vatan_xx",
+    "21": "vatan_xonlik", "22": "jahon_yangi", "23": "jahon_yangi", "24": "vatan_xonlik", "25": "vatan_xonlik",
+    "26": "jahon_orta", "27": "jahon_yangi", "28": "vatan_xonlik", "29": "vatan_orta", "30": "vatan_orta",
+    "31": "vatan_xonlik", "32": "jahon_orta", "33-35": "jahon_yangi", "36": "jahon_orta", "37": "jahon_yangi",
+    "38": "vatan_orta", "39": "jahon_eng_yangi", "40": "jahon_eng_yangi", "41": "vatan_xx", "42": "vatan_xonlik",
+    "43": "vatan_xonlik", "44": "vatan_xx", "45": "jahon_orta",
+}
+for q in Q:
+    q["topic"] = TOPICS[str(q["no"])]
+
 OUT.parent.mkdir(parents=True, exist_ok=True)
 OUT.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
 print("wrote", OUT, len(Q), "entries")

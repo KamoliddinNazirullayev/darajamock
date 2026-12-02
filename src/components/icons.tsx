@@ -46,3 +46,18 @@ export const IconLink = (p: P) => (
 export const IconArrowRetry = (p: P) => (
   <svg {...base(p)}><path d="M4.5 12a7.5 7.5 0 0 1 13-5.1L20 9.5" /><path d="M20 4.5v5h-5" /><path d="M19.5 12a7.5 7.5 0 0 1-13 5.1L4 14.5" /><path d="M4 19.5v-5h5" /></svg>
 );
+export const IconFlag = (p: P) => (
+  <svg {...base(p)}><path d="M5 21V4.5" /><path d="M5 4.5c4.5-2.5 8.5 2.5 14 0v9c-5.5 2.5-9.5-2.5-14 0" /></svg>
+);
+export const IconTrophy = (p: P) => (
+  <svg {...base(p)}><path d="M8 4h8v5a4 4 0 0 1-8 0Z" /><path d="M8 6H4.5a3 3 0 0 0 3.5 4M16 6h3.5a3 3 0 0 1-3.5 4M12 13v4M8.5 20.5h7M9.5 17h5v3.5h-5Z" /></svg>
+);
+export const IconTarget = (p: P) => (
+  <svg {...base(p)}><circle cx="12" cy="12" r="8.5" /><circle cx="12" cy="12" r="4.5" /><circle cx="12" cy="12" r=".8" /></svg>
+);
+export const IconShare = (p: P) => (
+  <svg {...base(p)}><path d="M12 15V3.5M8 7.5l4-4 4 4" /><path d="M7 11H6a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2h-1" /></svg>
+);
+export const IconClock = (p: P) => (
+  <svg {...base(p)}><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" /></svg>
+);

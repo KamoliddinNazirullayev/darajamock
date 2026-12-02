@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { appUrlFromEnv, createBot, TEXTS, type AccessPort } from "./bot";
+import { appUrlFromEnv, createBot, TEXTS, type AccessPort, type ReportsPort } from "./bot";
 import { messageUpdate } from "./test-utils";
 
 const BOT_INFO = {
@@ -187,5 +187,76 @@ describe("bot: yopiq pilot (taklif kodlari)", () => {
     await t.send("/invite 100");
     expect(t.created).toHaveLength(0);
     expect(t.calls[0].payload.text).toBe(TEXTS.closed);
+  });
+});
+
+describe("bot: admin hisobotlari va o'qituvchi", () => {
+  const ADMIN = 900;
+  function setupReports() {
+    const resolved: number[] = [];
+    const teachers: Array<[string, number | null]> = [];
+    const access: AccessPort = {
+      has: async () => true,
+      redeem: async () => "already",
+      isAdmin: (id) => id === ADMIN,
+      createInvite: async () => ({ code: "X", maxUses: 1, usedCount: 0, disabled: false, note: null }),
+      listInvites: async () => [],
+      disableInvite: async () => false,
+    };
+    const reports: ReportsPort = {
+      stats: async () => "STATS",
+      reports: async () => "REPORTS",
+      resolve: async (id) => { resolved.push(id); return id === 5; },
+      setTeacher: async (code, id) => { teachers.push([code, id]); return code.toUpperCase() === "DRJ-AAAA22"; },
+      groups: async (id) => `GROUPS ${id}`,
+    };
+    const bot = createBot({ token: "123:TEST", webAppUrl: URL, access, reports, botInfo: BOT_INFO as never });
+    const calls: Call[] = [];
+    bot.api.config.use(async (_prev, method, payload) => {
+      calls.push({ method, payload });
+      return { ok: true, result: { message_id: 1, date: 0, chat: { id: 1, type: "private" } } } as never;
+    });
+    const send = (text: string, fromId = ADMIN) => {
+      const u = messageUpdate(text) as any;
+      u.message.from.id = fromId;
+      u.message.chat.id = fromId;
+      return bot.handleUpdate(u);
+    };
+    const last = () => calls.at(-1)?.payload.text as string;
+    return { send, last, resolved, teachers, calls };
+  }
+
+  it("admin /stats, /reports, /resolve", async () => {
+    const t = setupReports();
+    await t.send("/stats");
+    expect(t.last()).toBe("STATS");
+    await t.send("/reports");
+    expect(t.last()).toBe("REPORTS");
+    await t.send("/resolve 5");
+    expect(t.last()).toContain("hal qilindi");
+    await t.send("/resolve 6");
+    expect(t.last()).toContain("topilmadi");
+    await t.send("/resolve abc");
+    expect(t.last()).toContain("Foydalanish");
+    expect(t.resolved).toEqual([5, 6]);
+  });
+
+  it("admin /teacher kodga o'qituvchi biriktiradi va olib tashlaydi", async () => {
+    const t = setupReports();
+    await t.send("/teacher drj-aaaa22 12345");
+    expect(t.last()).toContain("biriktirildi");
+    await t.send("/teacher DRJ-AAAA22 -");
+    expect(t.last()).toContain("olib tashlandi");
+    await t.send("/teacher DRJ-AAAA22 x");
+    expect(t.last()).toContain("Foydalanish");
+    expect(t.teachers).toEqual([["drj-aaaa22", 12345], ["DRJ-AAAA22", null]]);
+  });
+
+  it("admin bo'lmagan /stats ishlata olmaydi, /guruh esa hammaga (o'z ID'si bilan)", async () => {
+    const t = setupReports();
+    await t.send("/stats", 7);
+    expect(t.last()).not.toBe("STATS");
+    await t.send("/guruh", 7);
+    expect(t.last()).toBe("GROUPS 7");
   });
 });

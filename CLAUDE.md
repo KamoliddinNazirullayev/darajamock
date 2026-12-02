@@ -25,7 +25,11 @@ Pilot: yopiq, ~20–50 foydalanuvchi, bepul. Kontent: faqat v07 (data/exams/v07.
 - `src/lib/tg.ts` — Telegram WebApp: tema sinxroni (faqat Telegram ichida colorScheme), haptik, prefs
 - `src/bot/bot.ts` — grammY bot: faqat shaxsiy chatda /start, /help → "Imtihonni ochish" web_app tugmasi. Xatolar `errorBoundary` da (webhook'da `bot.catch` ishlamaydi)
 - `src/server/access.ts` — yopiq pilot: `invites` jadvali, `redeemInvite` (limit UPDATE ichida, atomik), `hasAccess`. `ACCESS_MODE=invite|open`, `ADMIN_TELEGRAM_IDS`. Ruxsatsiz API so'rovi 403 (dev kirishda tekshirilmaydi)
-- Bot buyruqlari: `/start KOD` (deep link `t.me/<bot>?start=KOD`) yoki kodni oddiy xabar bilan; `/id`; admin: `/invite [joylar] [izoh]`, `/invites`, `/disable KOD`
+- Bot buyruqlari: `/start KOD` (deep link `t.me/<bot>?start=KOD`) yoki kodni oddiy xabar bilan; `/id`; o'qituvchi: `/guruh`; admin: `/admin` (ro'yxat), `/invite [joylar] [izoh]`, `/invites`, `/disable KOD`, `/stats`, `/reports`, `/resolve ID`, `/teacher KOD TG_ID|-`
+- Guruh = taklif kodi (`users.invite_code`); `invites.teacher_id` — o'qituvchi. Reyting faqat guruh ichida, ism `users.show_in_rating` bilan
+- `src/server/`: `reports.ts` ("Savolda xato bor", soatiga 20 ta), `stats.ts` (/stats, eng qiyin birliklar, /guruh), `me.ts` (tarix, reyting), `practice.ts` (mashq: vaqtsiz, saqlanmaydi), `notify.ts` (bot xabarlari, `after()`), `cron.ts` (kunlik: vaqti o'tganlarni yakunlash + natija xabari)
+- `vercel.json` cron: `/api/cron/daily` har kuni 04:00 UTC (Hobby: kuniga 1 marta). `CRON_SECRET` bo'lsa Bearer tekshiriladi
+- Mavzular: `src/lib/topics.ts`; v07 teglari `scripts/build_v07.py` dagi `TOPICS` (taxminiy, o'qituvchi tekshirsin)
 - `src/app/api/bot/route.ts` — webhook; `X-Telegram-Bot-Api-Secret-Token` ≠ `TELEGRAM_WEBHOOK_SECRET` bo'lsa 401
 
 ## Qoidalar (buzmang)
@@ -36,8 +40,8 @@ Pilot: yopiq, ~20–50 foydalanuvchi, bepul. Kontent: faqat v07 (data/exams/v07.
 5. Mualliflik: yozma ruxsatsiz ochiq/pullik ishga tushirmaymiz (Alijonov, Usmonov; Tilavaddinov).
 
 ## Holat
-- Tayyor: backend, Mini App UI (barcha savol turlari, mobil), bot webhook, yopiq kirish (taklif kodlari)
-- Keyingi ish: deploy (Vercel + Neon) → `import:exam` → `bot:webhook` → haqiqiy Telegram ichida sinash
+- Tayyor va production'da: backend, Mini App (iOS uslubi, tanishtiruv, bosh sahifa), bot webhook, yopiq kirish
+- Pilot funksiyalari: xato xabari, /stats, guruhlar, reyting, tarix grafigi, mavzular tahlili, xatolarni ko'rish, mashq rejimi, bot xabarlari, natija kartochkasi
 Savol turlari uchun `data/exams/v07.json` ga qarang. O'zbek lotin interfeys.
 
 ## Ochiq muammolar
