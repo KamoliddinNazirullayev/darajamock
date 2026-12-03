@@ -178,3 +178,34 @@ export const assignments = pgTable("assignments", {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   remindedAt: timestamp("reminded_at", { withTimezone: true }),
 });
+
+/** Server xatolari (imzo bo'yicha guruhlangan): adminlarga xabarni 10 daqiqada bir martadan ko'p yubormaslik uchun. */
+export const errorLog = pgTable("error_log", {
+  signature: text("signature").primaryKey(), // route + xato turi + qisqa matn
+  route: text("route").notNull(),
+  message: text("message").notNull(),
+  count: integer("count").notNull().default(1),
+  firstAt: timestamp("first_at", { withTimezone: true }).notNull().defaultNow(),
+  lastAt: timestamp("last_at", { withTimezone: true }).notNull().defaultNow(),
+  notifiedAt: timestamp("notified_at", { withTimezone: true }),
+});
+
+/** Voronka hodisalari: foydalanuvchi + hodisa + kun bo'yicha bitta qator (app_open, profile_done, exam_started, exam_finished). */
+export const events = pgTable(
+  "events",
+  {
+    id: serial("id").primaryKey(),
+    userId: integer("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    day: text("day").notNull(), // YYYY-MM-DD (Toshkent)
+    at: timestamp("at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("events_user_name_day").on(t.userId, t.name, t.day)],
+);
+
+/** Kichik kalit-qiymat ombori (masalan, oxirgi cron ishga tushishi). */
+export const meta = pgTable("meta", {
+  key: text("key").primaryKey(),
+  value: jsonb("value").notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});

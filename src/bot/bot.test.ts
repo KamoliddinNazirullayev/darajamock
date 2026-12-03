@@ -205,6 +205,7 @@ describe("bot: admin hisobotlari va o'qituvchi", () => {
     };
     const reports: ReportsPort = {
       stats: async () => "STATS",
+      health: async () => "HEALTH",
       reports: async () => "REPORTS",
       resolve: async (id) => { resolved.push(id); return id === 5; },
       setTeacher: async (code, id) => { teachers.push([code, id]); return code.toUpperCase() === "DRJ-AAAA22"; },

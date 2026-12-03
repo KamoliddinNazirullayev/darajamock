@@ -12,7 +12,9 @@
     "bot:webhook": "tsx scripts/set-webhook.ts",
     "db:migrate": "tsx scripts/migrate.ts",
     "db:deploy": "tsx scripts/migrate.ts && tsx scripts/import-exam.ts data/exams",
-    "vercel-build": "npm run db:deploy && next build && tsx scripts/set-webhook.ts --if-production"
+    "vercel-build": "npm run db:deploy && next build && tsx scripts/set-webhook.ts --if-production",
+    "db:backup": "tsx scripts/backup.ts",
+    "db:restore-check": "tsx scripts/restore-check.ts"
   },
   "dependencies": {
     "drizzle-orm": "^0.45.4",

@@ -1,0 +1,27 @@
+# NAMUNA: .github/workflows/backup.yml ga ko'chiring. Haftalik baza zaxirasi; hozir faqat qo'lda. Yoqish: docs/operations.md
+name: db-backup
+on:
+  workflow_dispatch:
+  # schedule:
+  #   - cron: "0 22 * * 0"   # har yakshanba 03:00 Toshkent
+permissions:
+  contents: read
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    env:
+      DATABASE_URL_UNPOOLED: ${{ secrets.BACKUP_DATABASE_URL }}
+    steps:
+      - name: Secret borligini tekshirish
+        run: test -n "$DATABASE_URL_UNPOOLED" || { echo "BACKUP_DATABASE_URL secret qo'shilmagan (docs/operations.md)"; exit 1; }
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run db:backup
+      - run: npm run db:restore-check -- backups/*.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: daraja-backup
+          path: backups/*.json
+          retention-days: 14

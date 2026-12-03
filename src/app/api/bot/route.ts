@@ -3,6 +3,9 @@ import { webhookCallback } from "grammy";
 import { getBot } from "@/bot/instance";
 import { webhookSecret } from "@/bot/secret";
 import { describeTelegramError } from "@/bot/errors";
+import { getDb } from "@/db/client";
+import { reportErrorSafe } from "@/server/monitor";
+import { defer } from "@/server/notify";
 
 /**
  * POST /api/bot — Telegram webhook.
@@ -25,6 +28,7 @@ export async function POST(req: Request) {
   } catch (e) {
     // Odatda: noto'g'ri token (getMe 401/404) yoki APP_URL yo'q. Vercel → Logs da shu qator ko'rinadi.
     console.error(`BOT XATOSI: ${describeTelegramError(e)}`);
+    defer(() => reportErrorSafe(getDb, "POST /api/bot (webhook)", new Error(describeTelegramError(e))));
     return Response.json({ error: "Server sozlanmagan" }, { status: 500 });
   }
 }

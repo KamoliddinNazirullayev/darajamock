@@ -1,5 +1,6 @@
 import { getDb } from "@/db/client";
 import { dailyJob } from "@/server/cron";
+import { reportErrorSafe } from "@/server/monitor";
 
 /**
  * GET /api/cron/daily — Vercel Cron (vercel.json), har kuni 09:00 Toshkent.
@@ -20,6 +21,7 @@ export async function GET(req: Request) {
     return Response.json(await dailyJob(getDb()));
   } catch (e) {
     console.error("CRON XATOSI:", e);
+    await reportErrorSafe(getDb, "GET /api/cron/daily", e);
     return Response.json({ error: "cron failed" }, { status: 500 });
   }
 }
