@@ -50,7 +50,7 @@ Pilot: yopiq, ~20–50 foydalanuvchi, bepul. Kontent: 7 variant — v07, v08, v0
 - `src/app/api/bot/route.ts` — webhook; `X-Telegram-Bot-Api-Secret-Token` ≠ `TELEGRAM_WEBHOOK_SECRET` bo'lsa 401
 
 ## Qoidalar (buzmang)
-1. Kalit (`answerKey`, `correct`, `accepted`, yillar, `key_note`) hech qachon API javobiga/klientga chiqmaydi. Testlar tekshiradi.
+1. Kalit (`answerKey`, `correct`, `accepted`, yillar, `key_note`) hech qachon API javobiga/klientga chiqmaydi. Testlar tekshiradi. O'quvchi hozir yechayotgan variant (`src/server/guard.ts`: `activeVariants`, `assertNotActive`) mashq, daftar, saqlanganlar, kartochkalar, kunlik test tahlili, eski natija/PDF'da imtihon tugaguncha yopiq (403) — yangi kalit ko'rsatadigan yo'l qo'shsangiz, guard qo'shing (`guard.test.ts`).
 2. Vaqt faqat serverda hisoblanadi; klient taymeri faqat ko'rsatish uchun.
 3. Ball/daraja TAXMINIY (Rasch emas): natijada doim "Taxminiy natija" yozuvi.
 4. Yangi variant = JSON (sxemaga mos) + import; kodga tegilmaydi. Barcha savollar `verified=false` dan boshlanadi.

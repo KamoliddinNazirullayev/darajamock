@@ -4,6 +4,10 @@ import { gradeUnits } from "@/lib/scoring";
 import { TOPIC_IDS, topicLabel } from "@/lib/topics";
 import { ApiError, loadExamRows, unitIndex, type Db } from "./attempts";
 import { unitsFromRows } from "./units";
+import { activeVariants, assertNotActive } from "./guard";
+
+/** Kim so'rayapti: berilsa, u hozir yechayotgan variant yopiladi (routelar doim beradi). */
+type Who = { userId: number; now?: Date };
 
 /**
  * Mashq rejimi: vaqtsiz, mavzu bo'yicha. Javoblar saqlanmaydi va ballga kirmaydi.
@@ -22,9 +26,11 @@ const num = (v: string) => Number(v.replace(/\D/g, "")) || 0;
  * Mavzular ro'yxati va tanlangan mavzu savollari. variantId berilmasa — barcha variantlardan
  * (har bir savolda variantId bor: tekshiruvda kerak).
  */
-export async function practiceSet(db: Db, variantId: string | null, topic: string | null) {
+export async function practiceSet(db: Db, variantId: string | null, topic: string | null, who?: Who) {
+  const active = who ? await activeVariants(db, who.userId, who.now) : new Set<string>();
+  if (variantId && active.has(variantId)) await assertNotActive(db, who!.userId, variantId, who!.now);
   const list = (await db.select().from(exams).where(ne(exams.status, "draft")))
-    .filter((e) => !variantId || e.variantId === variantId)
+    .filter((e) => (!variantId || e.variantId === variantId) && !active.has(e.variantId))
     .sort((a, b) => num(a.variantId) - num(b.variantId));
   if (variantId && !list.length) throw new ApiError(404, "Imtihon topilmadi");
   const all: Array<{ variantId: string; row: Awaited<ReturnType<typeof loadExamRows>>[number] }> = [];
@@ -40,14 +46,16 @@ export async function practiceSet(db: Db, variantId: string | null, topic: strin
   const picked = topic ? all.filter(({ row }) => topicOf(row) === topic) : [];
   return {
     variantId,
+    hidden: active.size,
     topics,
     questions: picked.map(({ variantId, row: r }) => ({ variantId, position: r.position, label: r.label, type: r.type, payload: r.payload })),
   };
 }
 
 /** Bitta topshiriq javoblarini tekshiradi: { "36a": "...", "36b": "..." } yoki { "12": "B" }. */
-export async function checkPractice(db: Db, variantId: string, label: unknown, given: unknown) {
+export async function checkPractice(db: Db, variantId: string, label: unknown, given: unknown, who?: Who) {
   if (typeof label !== "string" || !given || typeof given !== "object") throw new ApiError(400, "label va answers kerak");
+  if (who) await assertNotActive(db, who.userId, variantId, who.now);
   const rows = await examRows(db, variantId);
   const index = unitIndex(rows);
   const units = unitsFromRows(rows).filter((u) => index.get(u.key)?.label === label);

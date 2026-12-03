@@ -2,7 +2,7 @@ import { and, desc, eq, sql } from "drizzle-orm";
 import { savedQuestions } from "@/db/schema";
 import { topicLabel } from "@/lib/topics";
 import { ApiError, type Db } from "./attempts";
-import { activeVariants } from "./cards";
+import { activeVariants, assertNotActive } from "./guard";
 import { gradeQuestion, publicQ, questionRow } from "./daily";
 
 /**
@@ -61,7 +61,7 @@ export async function savedCheck(db: Db, userId: number, variantId: unknown, lab
   const [item] = await db.select().from(savedQuestions)
     .where(and(eq(savedQuestions.userId, userId), eq(savedQuestions.variantId, variantId), eq(savedQuestions.label, label as string)));
   if (!item) throw new ApiError(404, "Savol saqlanmagan");
-  if ((await activeVariants(db, userId, now)).has(variantId)) throw new ApiError(403, "Imtihon tugaguncha bu variant savollari yopiq");
+  await assertNotActive(db, userId, variantId, now);
   const r = await questionRow(db, variantId, label as string);
   if (!r) throw new ApiError(404, "Savol topilmadi");
   const g = gradeQuestion(r, given as Record<string, unknown>);
