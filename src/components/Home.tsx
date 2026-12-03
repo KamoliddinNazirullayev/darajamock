@@ -95,7 +95,7 @@ export function Home({ busy, me, profile, daily, tasks, onTask, onDaily, onNoteb
 
   return (
     <>
-      <main className="screen enter">
+      <main className="screen wide enter">
         <div className="home-head">
           <div>
             <p className="t-foot muted" style={{ margin: "8px 0 0", textTransform: "uppercase", fontWeight: 600 }}>
@@ -110,6 +110,8 @@ export function Home({ busy, me, profile, daily, tasks, onTask, onDaily, onNoteb
           )}
         </div>
 
+        <div className="cols">
+        <div className="col">
         <section className="hero">
           <div className="eyebrow">{cur?.label ?? vname(variant)}</div>
           <h2 className="t-title2">Tarix fanidan sinov imtihoni</h2>
@@ -187,7 +189,9 @@ export function Home({ busy, me, profile, daily, tasks, onTask, onDaily, onNoteb
             </button>
           </div>
         </section>
+        </div>
 
+        <div className="col">
         {exams && exams.length > 1 && (
           <section className="section">
             <h2 className="section-h">Variantlar · {exams.length}</h2>
@@ -262,6 +266,8 @@ export function Home({ busy, me, profile, daily, tasks, onTask, onDaily, onNoteb
             <p className="section-f">Eng yaxshi natija bo&apos;yicha, faqat guruhingiz ichida.</p>
           </section>
         )}
+        </div>
+        </div>
       </main>
 
       <div className="dock">
