@@ -13,7 +13,7 @@ import { LoginView, ProfileFormView, ProfileView } from "@/components/Account";
 import { AdminPanel } from "@/components/AdminPanel";
 import { DailyView, NotebookView } from "@/components/Daily";
 import { TeacherPanel } from "@/components/TeacherPanel";
-import { IconChevronLeft, IconChevronRight, IconGrid, IconLock, IconTimer, IconInfo } from "@/components/icons";
+import { IconBookmark, IconChevronLeft, IconChevronRight, IconGrid, IconLock, IconTimer, IconInfo } from "@/components/icons";
 
 type Phase = "loading" | "welcome" | "login" | "register" | "home" | "profile" | "editProfile" | "admin" | "daily" | "notebook" | "teacher" | "exam" | "result" | "practice" | "error" | "closed";
 type SaveStatus = "idle" | "saving" | "saved" | "failed";
@@ -37,6 +37,7 @@ export default function ExamApp() {
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
   const [mapOpen, setMapOpen] = useState(false);
+  const [marked, setMarkedState] = useState<string[]>([]);
   const [me, setMe] = useState<MeDto | null>(null);
   const [profile, setProfile] = useState<ProfileDto | null>(null);
   const [isEditor, setIsEditor] = useState(false);
@@ -84,6 +85,7 @@ export default function ExamApp() {
       }
       setState(s);
       setAnswers(s.answers);
+      setMarkedState(s.marked ?? []);
       pending.current.clear();
       submitting.current = false;
       deadline.current = Date.now() + s.secondsLeft * 1000;
@@ -182,6 +184,20 @@ export default function ExamApp() {
   }, [idx, phase]);
 
   const go = (i: number) => { haptic.select(); setIdx(i); };
+
+  // "keyin qaytaman" belgisi: darhol ko'rinadi, serverga yoziladi (xato bo'lsa qaytariladi)
+  const toggleMark = async (label: string) => {
+    if (!state) return;
+    const on = !marked.includes(label);
+    haptic.tap();
+    setMarkedState((m) => (on ? [...m, label] : m.filter((x) => x !== label)));
+    try {
+      const r = await api.mark(state.attemptId, label, on);
+      setMarkedState(r.marked);
+    } catch {
+      setMarkedState((m) => (on ? m.filter((x) => x !== label) : [...m, label]));
+    }
+  };
 
   // bosh sahifa: natijalar tarixi va reyting (xato bo'lsa jim: asosiy oqimga xalaqit bermaydi)
   const loadMe = useCallback(async () => {
@@ -373,7 +389,12 @@ export default function ExamApp() {
       <div className="dock">
         <div className="toolbar">
           <button className="btn" disabled={idx === 0} onClick={() => go(idx - 1)}><IconChevronLeft size={20} />Oldingi</button>
-          <button className="btn icon-btn" onClick={() => { haptic.tap(); setMapOpen(true); }} aria-label="Savollar xaritasi" aria-haspopup="dialog"><IconGrid /></button>
+          <div className="mid-btns">
+            <button className={`btn icon-btn${q && marked.includes(q.label) ? " marked" : ""}`} aria-pressed={!!q && marked.includes(q.label)} aria-label={q && marked.includes(q.label) ? "Belgini olib tashlash" : "Keyin qaytaman deb belgilash"} onClick={() => q && toggleMark(q.label)}>
+              <IconBookmark filled={!!q && marked.includes(q.label)} />
+            </button>
+            <button className="btn icon-btn" onClick={() => { haptic.tap(); setMapOpen(true); }} aria-label="Savollar xaritasi" aria-haspopup="dialog"><IconGrid /></button>
+          </div>
           <button className="btn filled" disabled={idx === questions.length - 1} onClick={() => go(idx + 1)}>Keyingi<IconChevronRight size={20} /></button>
         </div>
       </div>
@@ -390,12 +411,13 @@ export default function ExamApp() {
             <div className="legend t-foot muted">
               <span><i className="done" />Javob berilgan · {answeredLabels.size}</span>
               <span><i />Qolgan · {questions.length - answeredLabels.size}</span>
+              {marked.length > 0 && <span><i className="marked" />Belgilangan · {marked.length}</span>}
             </div>
             <nav className="qgrid">
               {questions.map((x, i) => (
                 <button
                   key={x.label}
-                  className={`qcell${x.label.includes("-") ? " wide" : ""}${i === idx ? " current" : ""}${answeredLabels.has(x.label) ? " done" : ""}`}
+                  className={`qcell${x.label.includes("-") ? " wide" : ""}${i === idx ? " current" : ""}${answeredLabels.has(x.label) ? " done" : ""}${marked.includes(x.label) ? " marked" : ""}`}
                   onClick={() => { go(i); setMapOpen(false); }}
                   aria-label={`${x.label}-topshiriq`}
                   aria-current={i === idx ? "step" : undefined}
@@ -415,6 +437,7 @@ export default function ExamApp() {
             <div className="alert-body">
               <h3 id="fin-t">Imtihonni yakunlaysizmi?</h3>
               <p>{fullyAnswered} / {questions.length} topshiriq to&apos;liq javoblangan. Qolgan vaqt: {fmt(left)}.</p>
+              {marked.length > 0 && <p style={{ color: "var(--orange)" }}>🔖 {marked.length} ta belgilangan savol: {marked.join(", ")}</p>}
               {error && <p className="err">{error}</p>}
             </div>
             <div className="alert-actions">

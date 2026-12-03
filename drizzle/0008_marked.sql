@@ -1,0 +1,1 @@
+ALTER TABLE "attempts" ADD COLUMN "marked" jsonb DEFAULT '[]'::jsonb NOT NULL;

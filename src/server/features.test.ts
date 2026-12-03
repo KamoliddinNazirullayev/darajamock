@@ -277,3 +277,21 @@ describe("profil", () => {
     expect(groupsText(await teacherGroups(db, 900))).toContain("Ali Valiyev, 12-maktab");
   });
 });
+
+describe("savolni belgilash", () => {
+  it("belgilash/olib tashlash, tartib, yakunlangandan keyin rad etiladi, boshqa urinishga ruxsat yo'q", async () => {
+    const { setMarked, getAttemptState } = await import("./attempts");
+    const u = await upsertUser(db, { id: 1 });
+    const other = await upsertUser(db, { id: 2 });
+    const { attemptId } = await startAttempt(db, u.id, "v07", T0);
+    await setMarked(db, u.id, attemptId, "36", true, T0);
+    await setMarked(db, u.id, attemptId, "33-35", true, T0);
+    expect((await setMarked(db, u.id, attemptId, "5", true, T0)).marked).toEqual(["5", "33-35", "36"]);
+    expect((await setMarked(db, u.id, attemptId, "33-35", false, T0)).marked).toEqual(["5", "36"]);
+    expect((await getAttemptState(db, u.id, attemptId, T0)).marked).toEqual(["5", "36"]);
+    await expect(setMarked(db, u.id, attemptId, "99", true, T0)).rejects.toMatchObject({ status: 400 });
+    await expect(setMarked(db, other.id, attemptId, "5", true, T0)).rejects.toMatchObject({ status: 404 });
+    await submitAttempt(db, u.id, attemptId, at(10));
+    await expect(setMarked(db, u.id, attemptId, "5", false, at(11))).rejects.toMatchObject({ status: 409 });
+  });
+});

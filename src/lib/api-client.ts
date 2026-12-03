@@ -11,6 +11,7 @@ export type AttemptState = {
   secondsLeft: number;
   questions: QuestionDto[];
   answers: Record<string, string>;
+  marked?: string[];
 };
 export type UnitDto = { key: string; no: number; label: string; topic: string | null; points: number; given: string | null; correct: boolean; awarded: number; expected: string };
 export type TopicDto = { id: string; label: string; score: number; max: number; percent: number; correct: number; total: number };
@@ -72,6 +73,7 @@ export const api = {
   start: (variantId = "v07") => call<{ attemptId: number; resumed: boolean }>("/api/attempts", { method: "POST", body: JSON.stringify({ variantId }) }),
   state: (id: number) => call<AttemptState>(`/api/attempts/${id}`),
   save: (id: number, key: string, value: string) => call<{ ok: true }>(`/api/attempts/${id}/answer`, { method: "PUT", body: JSON.stringify({ key, value }) }),
+  mark: (id: number, label: string, on: boolean) => call<{ marked: string[] }>(`/api/attempts/${id}/mark`, { method: "PUT", body: JSON.stringify({ label, on }) }),
   submit: (id: number) => call<ResultDto>(`/api/attempts/${id}/submit`, { method: "POST" }),
   result: (id: number) => call<ResultDto>(`/api/attempts/${id}/result`),
   me: () => call<MeDto>("/api/me"),
