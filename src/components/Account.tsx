@@ -188,7 +188,7 @@ export function ProfileView({ p, history, onEdit, onBack, onOpenAdmin, onOpenTea
   const c = completion(p);
   return (
     <main className="screen wide enter">
-      <button className="btn plain" style={{ marginLeft: -8 }} onClick={onBack}><IconChevronLeft size={20} />Bosh sahifa</button>
+      <button className="btn plain back-btn" style={{ marginLeft: -8 }} onClick={onBack}><IconChevronLeft size={20} />Bosh sahifa</button>
       <h1 className="t-large">Profil</h1>
 
       <div className="cols">

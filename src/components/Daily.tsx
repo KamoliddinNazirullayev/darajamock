@@ -203,7 +203,7 @@ export function NotebookView({ onExit }: { onExit: () => void }) {
   return (
     <>
       <main className="screen enter">
-        <button className="btn plain" style={{ marginLeft: -8 }} onClick={onExit}><IconChevronLeft size={20} />Orqaga</button>
+        <button className="btn plain back-btn" style={{ marginLeft: -8 }} onClick={onExit}><IconChevronLeft size={20} />Orqaga</button>
         <h1 className="t-large">Xatolar daftari</h1>
         <p className="t-sub muted" style={{ margin: "6px 0 0" }}>Xato qilgan savollaringiz shu yerda. Har birini ketma-ket 2 marta to&apos;g&apos;ri yeching — daftardan chiqadi.</p>
         <div className="mini-stats">

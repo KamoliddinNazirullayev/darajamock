@@ -45,7 +45,7 @@ export function PracticeView({ onExit, onReport }: { onExit: () => void; onRepor
   if (!set) {
     return (
       <main className="screen enter">
-        <button className="btn plain" style={{ marginLeft: -8 }} onClick={onExit}><IconChevronLeft size={20} />Orqaga</button>
+        <button className="btn plain back-btn" style={{ marginLeft: -8 }} onClick={onExit}><IconChevronLeft size={20} />Orqaga</button>
         <h1 className="t-large">Mashq</h1>
         <p className="t-sub muted" style={{ margin: "6px 0 0" }}>Mavzuni tanlang. Vaqt yo&apos;q, har bir javob darhol tekshiriladi va natijaga kirmaydi.</p>
         <section className="section">

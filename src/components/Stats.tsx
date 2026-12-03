@@ -12,7 +12,7 @@ const fmtDate = (iso: string | null) =>
   iso ? new Date(iso).toLocaleDateString("en-GB", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "Asia/Tashkent" }).replace(/\//g, ".") : "—";
 
 function Back({ label, onBack }: { label: string; onBack: () => void }) {
-  return <button className="btn plain" style={{ marginLeft: -8 }} onClick={() => { haptic.select(); onBack(); }}><IconChevronLeft size={20} />{label}</button>;
+  return <button className="btn plain back-btn" style={{ marginLeft: -8 }} onClick={() => { haptic.select(); onBack(); }}><IconChevronLeft size={20} />{label}</button>;
 }
 
 function Empty({ text, onStart }: { text: string; onStart?: () => void }) {

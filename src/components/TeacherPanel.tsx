@@ -41,7 +41,7 @@ function Groups({ onExit, onOpen }: { onExit: () => void; onOpen: (code: string)
   useEffect(() => { api.teacher().then(setData).catch((e) => setError(e.message)); }, []);
   return (
     <main className="screen enter">
-      <button className="btn plain" style={{ marginLeft: -8 }} onClick={onExit}><IconChevronLeft size={20} />Profil</button>
+      <button className="btn plain back-btn" style={{ marginLeft: -8 }} onClick={onExit}><IconChevronLeft size={20} />Profil</button>
       <h1 className="t-large">O&apos;qituvchi paneli</h1>
       {error && <p className="err t-foot">{error}</p>}
       <section className="section">

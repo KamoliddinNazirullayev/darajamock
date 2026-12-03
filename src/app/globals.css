@@ -567,3 +567,53 @@ dl { margin: 0; } dl > div { display: flex; gap: 10px; margin: 6px 0; } dt { fon
   .screen.wide { max-width: 1280px; }
   .cols { gap: 0 48px; }
 }
+
+/* ---------- Kompyuter qobig'i: yon menyu + tepa qator (≥1024px). Telefon/planshetda yashirin ---------- */
+.side, .topbar { display: none; }
+@media (min-width: 1024px) {
+  .shell { --side: 256px; --topbar: 60px; display: grid; grid-template-columns: var(--side) minmax(0, 1fr); min-height: 100dvh; transition: grid-template-columns .25s var(--ease); }
+  .shell.collapsed { --side: 76px; }
+  .shell-main { min-width: 0; }
+
+  .side { display: flex; flex-direction: column; position: sticky; top: 0; height: 100dvh; overflow-y: auto; overflow-x: hidden; padding: 14px 12px 12px; border-right: .5px solid var(--sep); background: var(--bg-2); }
+  .side-brand { display: flex; align-items: center; gap: 10px; padding: 6px 8px 14px; border: 0; background: none; color: inherit; cursor: pointer; text-align: left; }
+  .brand-mark { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 11px; color: #fff; font-weight: 800; font-size: 18px; background: linear-gradient(150deg, #0A84FF 0%, #5E5CE6 70%, #BF5AF2 130%); }
+  .brand-text { display: flex; flex-direction: column; min-width: 0; white-space: nowrap; }
+  .brand-text b { font-size: 17px; letter-spacing: .5px; }
+  .brand-text span { font-size: 12px; color: var(--label-2); }
+  .side-nav { flex: 1; display: flex; flex-direction: column; gap: 14px; }
+  .side-group { display: flex; flex-direction: column; gap: 2px; }
+  .side-h { padding: 4px 10px 4px; font-size: 11px; font-weight: 600; letter-spacing: .6px; text-transform: uppercase; color: var(--label-2); white-space: nowrap; }
+  .side-item { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 40px; padding: 8px 10px; border: 0; border-radius: 10px; background: none; color: inherit; font: inherit; font-size: 15px; text-align: left; cursor: pointer; white-space: nowrap; }
+  .side-item:hover { background: var(--fill); }
+  .side-item.on { background: color-mix(in srgb, var(--tint) 14%, transparent); color: var(--tint); font-weight: 600; }
+  .si-icon { flex: none; display: grid; place-items: center; width: 24px; height: 24px; color: var(--label-2); }
+  .side-item.on .si-icon { color: var(--tint); }
+  .si-icon svg { width: 20px; height: 20px; }
+  .si-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .si-count { flex: none; min-width: 22px; padding: 1px 7px; border-radius: 99px; background: var(--fill); color: var(--label-2); font-size: 12px; font-weight: 600; text-align: center; }
+  .side-user { display: flex; align-items: center; gap: 10px; margin-top: 12px; padding: 10px; border: 0; border-radius: 12px; background: var(--bg); color: inherit; text-align: left; cursor: pointer; }
+  .side-user:hover, .side-user.on { background: color-mix(in srgb, var(--tint) 12%, var(--bg)); }
+  .side-user .avatar { flex: none; }
+  .su-text { display: flex; flex-direction: column; min-width: 0; }
+  .su-text b { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .su-text span { font-size: 12px; color: var(--label-2); white-space: nowrap; }
+
+  .shell.collapsed .brand-text, .shell.collapsed .si-label, .shell.collapsed .si-count, .shell.collapsed .side-h, .shell.collapsed .su-text { display: none; }
+  .shell.collapsed .side-item, .shell.collapsed .side-brand, .shell.collapsed .side-user { justify-content: center; padding-left: 0; padding-right: 0; }
+  .shell.collapsed .side-group + .side-group { border-top: .5px solid var(--sep); padding-top: 12px; }
+
+  .topbar { display: flex; align-items: center; gap: 14px; position: sticky; top: 0; z-index: 25; height: var(--topbar); padding: 0 28px 0 20px; border-bottom: .5px solid var(--sep); background: var(--material); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); }
+  .tb-title { flex: 1; margin: 0; font-size: 17px; font-weight: 600; }
+  .tb-right { display: flex; align-items: center; gap: 8px; }
+  .tb-btn { display: grid; place-items: center; width: 38px; height: 38px; border: 0; border-radius: 11px; background: var(--fill); color: var(--label); cursor: pointer; }
+  .tb-btn:hover, .tb-pill:hover { filter: brightness(1.15); }
+  .tb-pill { height: 38px; padding: 0 14px; border: 0; border-radius: 11px; background: var(--fill); color: var(--label); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+
+  /* qobiq ichida: sahifa sarlavhasi tepa qatorda, yuqori "Orqaga" ortiqcha */
+  .shell .back-btn { display: none; }
+  .shell .screen { padding-top: 20px; }
+  .shell .navbar { top: var(--topbar); padding-top: 6px; }
+  .shell .dock { left: var(--side); }
+  .shell .state { min-height: calc(100dvh - var(--topbar)); }
+}
