@@ -23,7 +23,7 @@ export function ReportsView({ onBack }: { onBack: () => void }) {
 
   return (
     <main className="screen enter">
-      <button className="btn plain" style={{ marginLeft: -8 }} onClick={() => { haptic.select(); onBack(); }}><IconChevronLeft size={20} />Profil</button>
+      <button className="btn plain back-btn" style={{ marginLeft: -8 }} onClick={() => { haptic.select(); onBack(); }}><IconChevronLeft size={20} />Profil</button>
       <h1 className="t-large">Mening xabarlarim</h1>
       <p className="t-sub muted" style={{ margin: "6px 0 0" }}>Savolda xato topsangiz, savol sarlavhasidagi ⚑ Xato bor tugmasini bosing. Mualliflar tekshiradi, javobi shu yerda va botda chiqadi.</p>
       {error && <p className="err t-foot">{error}</p>}

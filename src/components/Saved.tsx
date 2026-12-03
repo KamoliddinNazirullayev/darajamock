@@ -86,7 +86,7 @@ export function SavedView({ onExit }: { onExit: () => void }) {
   return (
     <>
       <main className="screen enter">
-        <button className="btn plain" style={{ marginLeft: -8 }} onClick={onExit}><IconChevronLeft size={20} />Profil</button>
+        <button className="btn plain back-btn" style={{ marginLeft: -8 }} onClick={onExit}><IconChevronLeft size={20} />Profil</button>
         <h1 className="t-large">Saqlanganlar</h1>
         <p className="t-sub muted" style={{ margin: "6px 0 0" }}>Mashq yoki natija tahlilida ☆ Saqlash tugmasini bosing — savol shu yerga tushadi. Bu yerda qayta yechasiz, ballga ta&apos;sir qilmaydi.</p>
         {!d && !error && <div className="spinner" style={{ margin: "40px auto" }} />}

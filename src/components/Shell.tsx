@@ -1,0 +1,107 @@
+"use client";
+import { useEffect, useState, type ReactNode } from "react";
+import type { ProfileDto } from "@/lib/api-client";
+import { haptic, prefs, setThemePref } from "@/lib/tg";
+import { Avatar } from "./Account";
+import {
+  IconBolt, IconBookmark, IconCards, IconChart, IconDoc, IconFlag, IconHome, IconListCheck, IconMoon, IconSidebar, IconStar, IconSun, IconTarget, IconTrophy,
+} from "./icons";
+
+/** Yon menyudan ochiladigan sahifalar (ExamApp phase nomlari bilan bir xil). */
+export type NavId = "home" | "practice" | "daily" | "cards" | "results" | "stats" | "notebook" | "saved" | "reports" | "badges" | "teacher" | "admin" | "profile";
+
+type Item = { id: NavId; label: string; icon: ReactNode; count?: number };
+
+const TITLES: Record<string, string> = {
+  home: "Bosh sahifa", practice: "Mashq", daily: "Kunlik test", cards: "Sana kartochkalari", results: "Natijalarim", result: "Natija",
+  stats: "Statistika", notebook: "Xatolar daftari", saved: "Saqlanganlar", reports: "Mening xabarlarim", badges: "Yutuqlar",
+  teacher: "O'qituvchi paneli", admin: "Kontent paneli", profile: "Profil", editProfile: "Profilni tahrirlash",
+};
+/** Qaysi menyu bandi faol: ichki sahifalar ota bandini yoritadi. */
+const ACTIVE: Record<string, NavId> = { result: "results", editProfile: "profile" };
+
+/**
+ * Kompyuter (≥1024px) uchun ilova qobig'i: chapda guruhlangan yon menyu, tepada sahifa nomi va tezkor tugmalar.
+ * Telefon va planshetda CSS orqali yashirin — sahifalar avvalgidek ishlaydi. Imtihon yechish ekrani qobiqsiz.
+ */
+export function Shell({ phase, profile, streak, notebook, isTeacher, isEditor, onNav, children }: {
+  phase: string; profile: ProfileDto | null; streak: number; notebook: number; isTeacher: boolean; isEditor: boolean;
+  onNav: (id: NavId) => void; children: ReactNode;
+}) {
+  const [collapsed, setCollapsed] = useState(false);
+  const [dark, setDark] = useState(false);
+  useEffect(() => {
+    setCollapsed(prefs.get("side") === "0");
+    setDark(document.documentElement.dataset.theme === "dark");
+  }, []);
+  const active = ACTIVE[phase] ?? (phase as NavId);
+
+  const groups: Array<{ title?: string; items: Item[] }> = [
+    { items: [
+      { id: "home", label: "Bosh sahifa", icon: <IconHome /> },
+      { id: "practice", label: "Mashq", icon: <IconTarget /> },
+      { id: "daily", label: "Kunlik test", icon: <IconBolt /> },
+      { id: "cards", label: "Sana kartochkalari", icon: <IconCards /> },
+    ] },
+    { title: "Mening o'qishim", items: [
+      { id: "results", label: "Natijalarim", icon: <IconListCheck /> },
+      { id: "stats", label: "Statistika", icon: <IconChart /> },
+      { id: "notebook", label: "Xatolar daftari", icon: <IconBookmark />, count: notebook },
+      { id: "saved", label: "Saqlanganlar", icon: <IconStar /> },
+      { id: "reports", label: "Mening xabarlarim", icon: <IconFlag /> },
+      { id: "badges", label: "Yutuqlar", icon: <IconTrophy /> },
+    ] },
+  ];
+  const admin: Item[] = [
+    ...(isTeacher ? [{ id: "teacher" as const, label: "O'qituvchi paneli", icon: <IconDoc /> }] : []),
+    ...(isEditor ? [{ id: "admin" as const, label: "Kontent paneli", icon: <IconFlag /> }] : []),
+  ];
+  if (admin.length) groups.push({ title: "Boshqaruv", items: admin });
+
+  const go = (id: NavId) => { haptic.select(); onNav(id); };
+  const toggleSide = () => { const v = !collapsed; setCollapsed(v); prefs.set("side", v ? "0" : "1"); };
+  const toggleTheme = () => { const next = dark ? "light" : "dark"; setThemePref(next); setDark(!dark); };
+
+  return (
+    <div className={`shell${collapsed ? " collapsed" : ""}`}>
+      <aside className="side" aria-label="Menyu">
+        <button className="side-brand" onClick={() => go("home")} title="DARAJA">
+          <span className="brand-mark">D</span>
+          <span className="brand-text"><b>DARAJA</b><span>Tarix · mock imtihon</span></span>
+        </button>
+        <nav className="side-nav">
+          {groups.map((g, gi) => (
+            <div className="side-group" key={gi}>
+              {g.title && <div className="side-h">{g.title}</div>}
+              {g.items.map((it) => (
+                <button key={it.id} className={`side-item${active === it.id ? " on" : ""}`} onClick={() => go(it.id)} title={it.label} aria-current={active === it.id ? "page" : undefined}>
+                  <span className="si-icon">{it.icon}</span>
+                  <span className="si-label">{it.label}</span>
+                  {!!it.count && <span className="si-count">{it.count}</span>}
+                </button>
+              ))}
+            </div>
+          ))}
+        </nav>
+        {profile && (
+          <button className={`side-user${active === "profile" ? " on" : ""}`} onClick={() => go("profile")} title="Profil va sozlamalar">
+            <Avatar p={profile} size={36} />
+            <span className="su-text"><b>{profile.displayName}</b><span>Profil va sozlamalar</span></span>
+          </button>
+        )}
+      </aside>
+
+      <div className="shell-main">
+        <header className="topbar">
+          <button className="tb-btn" onClick={toggleSide} aria-label={collapsed ? "Menyuni ochish" : "Menyuni yig'ish"}><IconSidebar size={20} /></button>
+          <h1 className="tb-title">{TITLES[phase] ?? "DARAJA"}</h1>
+          <div className="tb-right">
+            <button className="tb-pill" onClick={() => go("daily")} title="Kunlik test seriyasi">🔥 {streak}</button>
+            <button className="tb-btn" onClick={toggleTheme} aria-label={dark ? "Yorug' mavzu" : "Qorong'i mavzu"}>{dark ? <IconSun size={20} /> : <IconMoon size={20} />}</button>
+          </div>
+        </header>
+        {children}
+      </div>
+    </div>
+  );
+}

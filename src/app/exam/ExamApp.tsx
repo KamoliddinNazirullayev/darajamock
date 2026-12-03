@@ -18,6 +18,7 @@ import { ReportsView } from "@/components/Reports";
 import { BadgesView, ResultsListView, StatsView } from "@/components/Stats";
 import { setVariantNames } from "@/lib/variants";
 import { TeacherPanel } from "@/components/TeacherPanel";
+import { Shell, type NavId } from "@/components/Shell";
 import { IconBookmark, IconChevronLeft, IconChevronRight, IconGrid, IconLock, IconTimer, IconInfo } from "@/components/icons";
 
 type Phase = "loading" | "welcome" | "login" | "register" | "home" | "profile" | "editProfile" | "admin" | "daily" | "notebook" | "cards" | "saved" | "reports" | "stats" | "results" | "badges" | "teacher" | "exam" | "result" | "practice" | "error" | "closed";
@@ -219,8 +220,10 @@ export default function ExamApp() {
   }, []);
   useEffect(() => { if (phase === "home" || phase === "profile") loadMe(); }, [phase, loadMe]);
   // kontent paneliga ruxsat (403 bo'lsa jim)
+  const rolesLoaded = useRef(false);
   useEffect(() => {
-    if (phase !== "profile") return;
+    if (phase !== "profile" && (phase !== "home" || rolesLoaded.current)) return;
+    rolesLoaded.current = true;
     api.admin().then(() => setIsEditor(true)).catch(() => setIsEditor(false));
     api.teacher().then(() => setIsTeacher(true)).catch(() => setIsTeacher(false));
   }, [phase]);
@@ -269,32 +272,51 @@ export default function ExamApp() {
       />
     );
 
+  // kompyuterda (≥1024px) yon menyu va tepa qator; telefonda CSS bilan yashirin
+  const wrap = (node: React.ReactNode) => (
+    <Shell
+      phase={phase}
+      profile={profile}
+      streak={daily?.streak.current ?? 0}
+      notebook={daily?.notebook ?? 0}
+      isTeacher={isTeacher}
+      isEditor={isEditor}
+      onNav={(id: NavId) => {
+        if (id === "notebook" || id === "cards") setBackTo("home");
+        if (id === "results" || id === "stats" || id === "home" || id === "profile") loadMe();
+        setPhase(id); window.scrollTo(0, 0);
+      }}
+    >
+      {node}
+    </Shell>
+  );
+
   if (phase === "teacher")
-    return <TeacherPanel exams={exams} onExit={() => { setPhase("profile"); window.scrollTo(0, 0); }} />;
+    return wrap(<TeacherPanel exams={exams} onExit={() => { setPhase("profile"); window.scrollTo(0, 0); }} />);
 
   const nav = (p: Phase) => { setPhase(p); window.scrollTo(0, 0); };
   if (phase === "daily")
-    return <DailyView onExit={() => nav("home")} />;
+    return wrap(<DailyView onExit={() => nav("home")} />);
   if (phase === "cards")
-    return <CardsView onExit={() => nav(backTo)} />;
+    return wrap(<CardsView onExit={() => nav(backTo)} />);
   if (phase === "notebook")
-    return <NotebookView onExit={() => nav(backTo)} />;
+    return wrap(<NotebookView onExit={() => nav(backTo)} />);
   if (phase === "reports")
-    return <ReportsView onBack={() => nav("profile")} />;
+    return wrap(<ReportsView onBack={() => nav("profile")} />);
   if (phase === "saved")
-    return <SavedView onExit={() => nav("profile")} />;
+    return wrap(<SavedView onExit={() => nav("profile")} />);
   if (phase === "stats")
-    return <StatsView history={me?.history ?? []} onBack={() => nav("profile")} onPractice={() => nav("practice")} />;
+    return wrap(<StatsView history={me?.history ?? []} onBack={() => nav("profile")} onPractice={() => nav("practice")} />);
   if (phase === "results")
-    return <ResultsListView history={me?.history ?? []} onBack={() => nav("profile")} onOpen={(id) => { setBackTo("results"); openResult(id); }} />;
+    return wrap(<ResultsListView history={me?.history ?? []} onBack={() => nav("profile")} onOpen={(id) => { setBackTo("results"); openResult(id); }} />);
   if (phase === "badges")
-    return <BadgesView onBack={() => nav("profile")} />;
+    return wrap(<BadgesView onBack={() => nav("profile")} />);
 
   if (phase === "admin")
-    return <AdminPanel onExit={() => { setPhase("profile"); window.scrollTo(0, 0); }} />;
+    return wrap(<AdminPanel onExit={() => { setPhase("profile"); window.scrollTo(0, 0); }} />);
 
   if (phase === "profile" && profile)
-    return (
+    return wrap(
       <>
         <ProfileView
           p={profile}
@@ -344,7 +366,7 @@ export default function ExamApp() {
     );
 
   if (phase === "home")
-    return (
+    return wrap(
       <>
       <Home
         busy={busy}
@@ -377,7 +399,7 @@ export default function ExamApp() {
     );
 
   if (phase === "practice")
-    return (
+    return wrap(
       <>
         <PracticeView onExit={() => { setPhase("home"); window.scrollTo(0, 0); }} onReport={report} />
         {reportSheet}
@@ -386,7 +408,7 @@ export default function ExamApp() {
     );
 
   if (phase === "result" && result)
-    return (
+    return wrap(
       <>
         <ResultView r={result} targetLevel={profile?.targetLevel} homeLabel={backTo === "results" ? "Natijalarimga qaytish" : undefined} onReport={report} onHome={() => { setResult(null); setState(null); setPhase(backTo === "results" ? "results" : "home"); setBackTo("home"); window.scrollTo(0, 0); }} />
         {reportSheet}

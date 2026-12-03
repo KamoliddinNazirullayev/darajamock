@@ -133,7 +133,7 @@ export function CardsView({ onExit }: { onExit: () => void }) {
   return (
     <>
       <main className="screen enter">
-        <button className="btn plain" style={{ marginLeft: -8 }} onClick={onExit}><IconChevronLeft size={20} />Orqaga</button>
+        <button className="btn plain back-btn" style={{ marginLeft: -8 }} onClick={onExit}><IconChevronLeft size={20} />Orqaga</button>
         <h1 className="t-large">Sana kartochkalari</h1>
         <p className="t-sub muted" style={{ margin: "6px 0 0" }}>Barcha variantlardagi voqealar va ularning yillari. Yilni yozing: to&apos;g&apos;ri bo&apos;lsa kartochka keyingi qutiga o&apos;tadi va kamroq chiqadi, xato bo&apos;lsa — ertaga yana.</p>
         <div className="mini-stats">

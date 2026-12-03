@@ -39,7 +39,7 @@ function AdminHome({ onExit, onOpenVariant, onOpenQuestion }: { onExit: () => vo
   const verified = exams?.reduce((s, e) => s + e.verified, 0) ?? 0;
   return (
     <main className="screen enter">
-      <button className="btn plain" style={{ marginLeft: -8 }} onClick={onExit}><IconChevronLeft size={20} />Profil</button>
+      <button className="btn plain back-btn" style={{ marginLeft: -8 }} onClick={onExit}><IconChevronLeft size={20} />Profil</button>
       <h1 className="t-large">Kontent paneli</h1>
       <p className="t-sub muted" style={{ margin: "4px 0 0" }}>{role === "admin" ? "Administrator" : "O'qituvchi"} · tekshirilgan {verified} / {total}</p>
       <div className="progress" style={{ margin: "10px 0 0", height: 6 }}><i style={{ width: `${total ? (verified / total) * 100 : 0}%`, background: "var(--green)" }} /></div>
