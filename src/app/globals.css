@@ -505,3 +505,14 @@ dl { margin: 0; } dl > div { display: flex; gap: 10px; margin: 6px 0; } dt { fon
 .ti-title { display: block; font-size: 16px; font-weight: 600; }
 .today-item.done .ti-title { color: var(--label-2); }
 .ti-sub { display: block; font-size: 13px; color: var(--label-2); margin-top: 1px; }
+
+/* Profil menyusi */
+.profile-card { gap: 14px; padding: 12px 16px; }
+.profile-card .avatar { flex: none; }
+.complete-card { display: flex; align-items: center; gap: 12px; width: 100%; margin-top: 10px; padding: 12px 16px; border: 0; border-radius: var(--r-card); background: var(--bg-2); text-align: left; color: inherit; cursor: pointer; }
+.complete-card b { display: block; font-size: 15px; font-weight: 600; }
+.complete-card .bar { margin-top: 8px; }
+.empty { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; padding: 36px 16px 8px; }
+.empty .glyph { width: 56px; height: 56px; display: grid; place-items: center; border-radius: 16px; background: var(--fill); color: var(--label-2); }
+.empty .glyph svg { width: 28px; height: 28px; }
+.empty p { margin: 0; max-width: 320px; }

@@ -44,13 +44,20 @@ const BG = { light: "#F2F2F7", dark: "#000000" } as const;
  * Yorug'/qorong'i rejimni Telegram'dan (yo'q bo'lsa tizimdan) olib <html data-theme> ga yozadi
  * va Telegram sarlavha/fon rangini ilova foniga moslaydi. Tozalash funksiyasini qaytaradi.
  */
+export type ThemePref = "auto" | "light" | "dark";
+export const themePref = (): ThemePref => { const v = prefs.get("theme"); return v === "light" || v === "dark" ? v : "auto"; };
+let reapplyTheme: (() => void) | null = null;
+/** Profil → Mavzu: tanlov saqlanadi va darhol qo'llanadi ("auto" — Telegram/tizim). */
+export function setThemePref(v: ThemePref) { prefs.set("theme", v); reapplyTheme?.(); }
+
 export function syncTheme(): () => void {
   const app = tg();
   const mq = window.matchMedia?.("(prefers-color-scheme: dark)");
   const apply = () => {
     // telegram-web-app.js Telegram tashqarisida ham colorScheme="light" beradi: faqat Telegram ichida ishonamiz
     const inTelegram = !!app?.initData;
-    const scheme: "light" | "dark" = inTelegram && app?.colorScheme ? app.colorScheme : mq?.matches ? "dark" : "light";
+    const pref = themePref();
+    const scheme: "light" | "dark" = pref !== "auto" ? pref : inTelegram && app?.colorScheme ? app.colorScheme : mq?.matches ? "dark" : "light";
     document.documentElement.dataset.theme = scheme;
     try {
       app?.setHeaderColor?.(BG[scheme]);
@@ -59,9 +66,11 @@ export function syncTheme(): () => void {
     } catch {}
   };
   apply();
+  reapplyTheme = apply;
   app?.onEvent?.("themeChanged", apply);
   mq?.addEventListener?.("change", apply);
   return () => {
+    if (reapplyTheme === apply) reapplyTheme = null;
     app?.offEvent?.("themeChanged", apply);
     mq?.removeEventListener?.("change", apply);
   };

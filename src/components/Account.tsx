@@ -1,11 +1,10 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { api, type DailyOverview, type HistoryItem, type ProfileDto, type ProfileForm } from "@/lib/api-client";
 import { GRADES, REGIONS, TARGET_LEVELS } from "@/lib/profile";
-import { haptic } from "@/lib/tg";
+import { haptic, setThemePref, themePref, type ThemePref } from "@/lib/tg";
 import { ParentsSection } from "./Parents";
-import { BadgesSection } from "./Badges";
-import { IconCheck, IconChevronLeft, IconChevronRight, IconDoc, IconFlag, IconLock, IconPencil } from "./icons";
+import { IconBookmark, IconChart, IconCheck, IconChevronLeft, IconChevronRight, IconClock, IconDoc, IconFlag, IconListCheck, IconLock, IconTrophy } from "./icons";
 
 /** Telegram rasmi yoki bosh harflar (rang telegram id'dan). */
 export function Avatar({ p, size = 40 }: { p: Pick<ProfileDto, "photoUrl" | "displayName" | "telegramId">; size?: number }) {
@@ -147,78 +146,136 @@ export function ProfileFormView({ p, mode, onSaved, onBack }: { p: ProfileDto; m
 const fmtDate = (iso: string | null) =>
   iso ? new Date(iso).toLocaleDateString("en-GB", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "Asia/Tashkent" }).replace(/\//g, ".") : "—";
 
-/** Profil sahifasi: ma'lumotlar, statistika, tahrirlash. */
-export function ProfileView({ p, history, onEdit, onBack, onOpenAdmin, onOpenTeacher, daily, onToggleReminder }: { p: ProfileDto; history: HistoryItem[]; onEdit: () => void; onBack: () => void; onOpenAdmin?: () => void; onOpenTeacher?: () => void; daily?: DailyOverview | null; onToggleReminder?: (v: boolean) => void }) {
-  const best = history.length ? Math.max(...history.map((h) => h.scaledScore)) : null;
-  const avg = history.length ? Math.round((history.reduce((s, h) => s + h.scaledScore, 0) / history.length) * 10) / 10 : null;
+type Nav = { onStats: () => void; onResults: () => void; onBadges: () => void; onNotebook: () => void; onCards: () => void };
+
+/** Profil to'ldirilganligi: ism, viloyat, kim, maktab, maqsad. */
+export function completion(p: ProfileDto) {
+  const fields: Array<[string, unknown]> = [["Ism", p.fullName], ["Viloyat", p.region], ["Kim", p.grade], ["Maktab", p.school], ["Maqsad", p.targetLevel]];
+  const missing = fields.filter(([, v]) => !v).map(([k]) => k);
+  return { percent: Math.round(((fields.length - missing.length) / fields.length) * 100), missing };
+}
+
+function MenuRow({ tile, icon, label, sub, value, onClick }: { tile: string; icon: React.ReactNode; label: string; sub?: string; value?: React.ReactNode; onClick: () => void }) {
+  return (
+    <button className="row with-icon" onClick={() => { haptic.tap(); onClick(); }}>
+      <span className={`tile ${tile}`}>{icon}</span>
+      <span className="grow">
+        <span style={{ display: "block" }}>{label}</span>
+        {sub && <span className="t-foot muted">{sub}</span>}
+      </span>
+      {value !== undefined && <span className="value">{value}</span>}
+      <IconChevronRight className="chev" size={18} />
+    </button>
+  );
+}
+
+const THEMES: Array<[ThemePref, string]> = [["auto", "Avtomatik"], ["light", "Yorug'"], ["dark", "Qorong'i"]];
+
+/** Profil: guruhlangan menyu — o'qishim, odatlar, ota-ona, sozlamalar. */
+export function ProfileView({ p, history, onEdit, onBack, onOpenAdmin, onOpenTeacher, daily, onToggleReminder, nav }: { p: ProfileDto; history: HistoryItem[]; onEdit: () => void; onBack: () => void; onOpenAdmin?: () => void; onOpenTeacher?: () => void; daily?: DailyOverview | null; onToggleReminder?: (v: boolean) => void; nav: Nav }) {
+  const [badges, setBadges] = useState<{ earned: number; total: number } | null>(null);
+  const [theme, setTheme] = useState<ThemePref>("auto");
+  useEffect(() => {
+    setTheme(themePref());
+    api.badges().then((b) => setBadges({ earned: b.earned, total: b.total })).catch(() => {});
+  }, []);
+  const done = history.filter((h) => h.status !== "in_progress");
+  const best = done.length ? Math.max(...done.map((h) => h.scaledScore)) : null;
   const region = p.region ? REGIONS[p.region as keyof typeof REGIONS] ?? p.region : null;
   const grade = p.grade ? GRADES[p.grade as keyof typeof GRADES] ?? p.grade : null;
+  const c = completion(p);
   return (
     <main className="screen enter">
       <button className="btn plain" style={{ marginLeft: -8 }} onClick={onBack}><IconChevronLeft size={20} />Bosh sahifa</button>
-      <section className="profile-head">
-        <Avatar p={p} size={88} />
-        <h1 className="t-title1" style={{ marginTop: 12 }}>{p.displayName}</h1>
-        <p className="t-sub muted" style={{ margin: "2px 0 0" }}>{p.username ? `@${p.username}` : `Telegram ID ${p.telegramId}`}</p>
+      <h1 className="t-large">Profil</h1>
+
+      <section className="section">
+        <div className="group">
+          <button className="row profile-card" onClick={() => { haptic.tap(); onEdit(); }}>
+            <Avatar p={p} size={56} />
+            <span className="grow">
+              <span className="t-headline" style={{ display: "block" }}>{p.displayName}</span>
+              <span className="t-foot muted">{[grade, region].filter(Boolean).join(" · ") || (p.username ? `@${p.username}` : `ID ${p.telegramId}`)}</span>
+            </span>
+            <IconChevronRight className="chev" size={18} />
+          </button>
+        </div>
+        {c.percent < 100 && (
+          <button className="complete-card" onClick={() => { haptic.tap(); onEdit(); }}>
+            <span className="grow">
+              <b>Profilingizni to&apos;ldiring · {c.percent}%</b>
+              <span className="t-foot muted">Qolgani: {c.missing.join(", ")}</span>
+              <span className="bar"><i className="hi" style={{ width: `${c.percent}%` }} /></span>
+            </span>
+            <IconChevronRight className="chev" size={18} />
+          </button>
+        )}
       </section>
 
       <div className="mini-stats">
-        <div className="mini"><b>{history.length}</b><span>urinish</span></div>
+        <div className="mini"><b>{done.length}</b><span>imtihon</span></div>
         <div className="mini good"><b>{best ?? "—"}</b><span>eng yaxshi</span></div>
-        <div className="mini"><b>{avg ?? "—"}</b><span>o&apos;rtacha</span></div>
+        <div className="mini"><b>{p.targetLevel ?? "—"}</b><span>maqsad</span></div>
       </div>
-      {p.targetLevel && best !== null && (
-        <p className="section-f" style={{ marginTop: 10 }}>Maqsad: <b>{p.targetLevel}</b> daraja. Natija taxminiy (rasmiy Rasch emas).</p>
-      )}
+
+      <section className="section">
+        <h2 className="section-h">O&apos;qishim</h2>
+        <div className="group">
+          <MenuRow tile="bg-blue" icon={<IconListCheck />} label="Natijalarim" value={done.length || undefined} onClick={nav.onResults} />
+          <MenuRow tile="bg-indigo" icon={<IconChart />} label="Statistika" sub="Bo'limlar, mavzular, o'sish" onClick={nav.onStats} />
+          <MenuRow tile="bg-orange" icon={<IconTrophy />} label="Yutuqlar" value={badges ? `${badges.earned} / ${badges.total}` : undefined} onClick={nav.onBadges} />
+          <MenuRow tile="bg-red" icon={<IconBookmark />} label="Xatolar daftari" value={daily?.notebook || undefined} onClick={nav.onNotebook} />
+          <MenuRow tile="bg-teal" icon={<IconClock />} label="Sana kartochkalari" value={daily?.cards ? `${daily.cards.learned} / ${daily.cards.total}` : undefined} onClick={nav.onCards} />
+        </div>
+      </section>
 
       {daily && (
         <section className="section">
-          <h2 className="section-h">Kunlik test</h2>
+          <h2 className="section-h">Kunlik odat</h2>
           <div className="group">
-            <div className="row"><span className="grow">🔥 Joriy seriya</span><span className="value">{daily.streak.current} kun</span></div>
-            <div className="row"><span className="grow">🏆 Eng uzun seriya</span><span className="value">{daily.streak.best} kun</span></div>
+            <div className="row"><span className="grow">🔥 Kunlik test seriyasi</span><span className="value">{daily.streak.current} kun · eng uzuni {daily.streak.best}</span></div>
             <div className="row">
-              <span className="grow">Bot eslatmasi (09:00)</span>
+              <span className="grow">
+                <span style={{ display: "block" }}>Bot eslatmasi</span>
+                <span className="t-foot muted">Har kuni 09:00 da</span>
+              </span>
               <button type="button" role="switch" className="switch" aria-checked={daily.reminder} aria-label="Bot eslatmasi" onClick={() => { haptic.select(); onToggleReminder?.(!daily.reminder); }} />
             </div>
           </div>
         </section>
       )}
 
-      <BadgesSection />
-
       <ParentsSection />
 
       <section className="section">
-        <h2 className="section-h">Ma&apos;lumotlar</h2>
+        <h2 className="section-h">Sozlamalar</h2>
         <div className="group">
-          <div className="row"><span className="grow">Viloyat</span><span className="value">{region ?? "—"}</span></div>
-          <div className="row"><span className="grow">Kim</span><span className="value">{grade ?? "—"}</span></div>
-          <div className="row"><span className="grow">Maktab</span><span className="value" style={{ maxWidth: "60%", textAlign: "right" }}>{p.school ?? "—"}</span></div>
-          <div className="row"><span className="grow">Maqsad</span><span className="value">{p.targetLevel ?? "—"}</span></div>
-          <div className="row"><span className="grow">A&apos;zo bo&apos;lgan</span><span className="value">{fmtDate(p.registeredAt ?? p.memberSince)}</span></div>
+          <div className="row" style={{ display: "block" }}>
+            <div style={{ marginBottom: 8 }}>Mavzu</div>
+            <div className="segmented" role="radiogroup" aria-label="Mavzu">
+              {THEMES.map(([v, l]) => (
+                <button key={v} type="button" role="radio" aria-checked={theme === v} onClick={() => { haptic.select(); setTheme(v); setThemePref(v); }}>{l}</button>
+              ))}
+            </div>
+          </div>
           {p.group && <div className="row"><span className="grow">Guruh kodi</span><span className="value">{p.group}</span></div>}
+          <div className="row"><span className="grow">A&apos;zo bo&apos;lgan</span><span className="value">{fmtDate(p.registeredAt ?? p.memberSince)}</span></div>
         </div>
       </section>
 
-      <section className="section">
-        <div className="group">
-          <button className="row with-icon" onClick={() => { haptic.tap(); onEdit(); }}>
-            <span className="tile bg-blue"><IconPencil /></span><span className="grow">Profilni tahrirlash</span><IconChevronRight className="chev" size={18} />
-          </button>
-          {onOpenTeacher && (
-            <button className="row with-icon" onClick={() => { haptic.tap(); onOpenTeacher(); }}>
-              <span className="tile bg-indigo"><IconDoc /></span><span className="grow">O&apos;qituvchi paneli</span><IconChevronRight className="chev" size={18} />
-            </button>
-          )}
-          {onOpenAdmin && (
-            <button className="row with-icon" onClick={() => { haptic.tap(); onOpenAdmin(); }}>
-              <span className="tile bg-orange"><IconFlag /></span><span className="grow">Kontent paneli</span><IconChevronRight className="chev" size={18} />
-            </button>
-          )}
-        </div>
-        <p className="section-f">Hisobingiz Telegram akkauntingizga bog&apos;langan. Ism va rasm Telegram&apos;dan har kirishda yangilanadi.</p>
-      </section>
+      {(onOpenTeacher || onOpenAdmin) && (
+        <section className="section">
+          <h2 className="section-h">Boshqaruv</h2>
+          <div className="group">
+            {onOpenTeacher && <MenuRow tile="bg-indigo" icon={<IconDoc />} label="O'qituvchi paneli" onClick={onOpenTeacher} />}
+            {onOpenAdmin && <MenuRow tile="bg-orange" icon={<IconFlag />} label="Kontent paneli" onClick={onOpenAdmin} />}
+          </div>
+        </section>
+      )}
+
+      <p className="section-f" style={{ marginTop: 24, textAlign: "center" }}>
+        DARAJA · tarix mock imtihoni<br />Ball va daraja taxminiy (rasmiy Rasch hisobi emas). Ism va rasm Telegram&apos;dan yangilanadi.
+      </p>
     </main>
   );
 }

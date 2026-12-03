@@ -62,6 +62,16 @@ export type CardCheck = { id: string; correct: boolean; given: number | null; ye
 export type ParentsDto = { parents: Array<{ id: number; name: string; since: string }>; code: { code: string; expiresAt: string } | null; max: number; link: string | null; startCommand: string | null };
 export type Badge = { id: string; emoji: string; title: string; desc: string; earned: boolean; earnedAt: string | null; progress: number; goal: number };
 export type BadgesDto = { badges: Badge[]; earned: number; total: number; fresh: string[] };
+export type MyStats = {
+  exams: number; best: number | null; avg: number | null; last: number | null; first: number | null;
+  trend: Array<{ attemptId: number; score: number; level: string | null; at: string | null; variant: string }>;
+  parts: Array<{ id: string; label: string; correct: number; total: number; percent: number }>;
+  topics: Array<{ id: string; label: string; correct: number; total: number; percent: number }>;
+  unansweredPct: number;
+  daily: { days: number; percent: number; streakBest: number; streak: number };
+  practice: { count: number; percent: number };
+  cards: { learned: number; total: number };
+};
 export type ReportReason = "question" | "options" | "answer" | "image" | "other";
 
 function headers(): HeadersInit {
@@ -87,6 +97,7 @@ export const api = {
   submit: (id: number) => call<ResultDto>(`/api/attempts/${id}/submit`, { method: "POST" }),
   result: (id: number) => call<ResultDto>(`/api/attempts/${id}/result`),
   me: () => call<MeDto>("/api/me"),
+  myStats: () => call<MyStats>("/api/me/stats"),
   profile: () => call<ProfileDto>("/api/profile"),
   saveProfile: (f: ProfileForm) => call<ProfileDto>("/api/profile", { method: "PUT", body: JSON.stringify(f) }),
   setShowInRating: (v: boolean) => call<{ showInRating: boolean }>("/api/me", { method: "PUT", body: JSON.stringify({ showInRating: v }) }),

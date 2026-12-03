@@ -7,7 +7,7 @@ import { Sheet } from "./Sheet";
 const fmt = (d: string) => new Date(d).toLocaleDateString("ru-RU", { day: "2-digit", month: "2-digit", year: "numeric" });
 
 /** Profil: yutuqlar to'ri (olinganlari rangli, qolganlari kulrang + taraqqiyot). */
-export function BadgesSection() {
+export function BadgesSection({ page = false }: { page?: boolean }) {
   const [d, setD] = useState<BadgesDto | null>(null);
   const [open, setOpen] = useState<Badge | null>(null);
   useEffect(() => {
@@ -19,7 +19,7 @@ export function BadgesSection() {
   return (
     <>
       <section className="section">
-        <h2 className="section-h">Yutuqlar · {d.earned} / {d.total}</h2>
+        <h2 className="section-h">{page ? `Olingan: ${d.earned} / ${d.total}` : `Yutuqlar · ${d.earned} / ${d.total}`}</h2>
         <div className="badge-grid">
           {sorted.map((b) => (
             <button key={b.id} className={`badge${b.earned ? " on" : ""}${d.fresh.includes(b.id) ? " fresh" : ""}`} onClick={() => { haptic.tap(); setOpen(b); }} aria-label={b.title}>

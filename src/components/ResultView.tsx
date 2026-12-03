@@ -14,7 +14,7 @@ const C = 2 * Math.PI * R;
 const tone = (p: number) => (p >= 70 ? "hi" : p >= 40 ? "mid" : "lo");
 
 /** Natija: halqa, daraja, statistika, mavzular tahlili, xatolarni ko'rib chiqish, kartochka. */
-export function ResultView({ r, onHome, onReport, targetLevel, allowPdf = true }: { r: ResultDto; onHome: () => void; onReport: (variantId: string, label: string) => void; targetLevel?: string | null; allowPdf?: boolean }) {
+export function ResultView({ r, onHome, onReport, targetLevel, allowPdf = true, homeLabel = "Bosh sahifaga qaytish" }: { r: ResultDto; onHome: () => void; homeLabel?: string; onReport: (variantId: string, label: string) => void; targetLevel?: string | null; allowPdf?: boolean }) {
   const [pdfState, setPdfState] = useState<"idle" | "busy" | "sent" | "error">("idle");
   const targetMin = targetLevel ? LEVEL_THRESHOLDS.find(([, l]) => l === targetLevel)?.[0] ?? null : null;
   const [shown, setShown] = useState(0); // halqa va chiziqlar 0 dan to'lib boradi
@@ -178,7 +178,7 @@ export function ResultView({ r, onHome, onReport, targetLevel, allowPdf = true }
       </main>
 
       <div className="dock">
-        <div><button className="btn filled block" onClick={onHome}>Bosh sahifaga qaytish</button></div>
+        <div><button className="btn filled block" onClick={onHome}>{homeLabel}</button></div>
       </div>
 
       {reviewQ && (
