@@ -117,6 +117,7 @@ export function PracticeView({ onExit, onReport }: { onExit: () => void; onRepor
               q={q}
               answers={qAnswers}
               marks={marks}
+              saveVariant={q.variantId}
               onReport={() => onReport(q.variantId ?? "v07", q.label)}
               onChange={(k, v) => setAnswers((a) => { const n = { ...a }; if (v) n[qid + k] = v; else delete n[qid + k]; return n; })}
             />

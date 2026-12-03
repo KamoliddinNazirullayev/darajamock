@@ -3,7 +3,8 @@ import { useEffect, useRef, useState } from "react";
 import type { QuestionDto } from "@/lib/api-client";
 import { sortedEntries } from "@/lib/order";
 import { haptic } from "@/lib/tg";
-import { IconCheck, IconFlag } from "./icons";
+import { toggleSaved, useSaved } from "@/lib/saved";
+import { IconCheck, IconFlag, IconStar } from "./icons";
 
 export type Mark = { correct: boolean; expected: string };
 
@@ -15,7 +16,19 @@ type Props = {
   marks?: Record<string, Mark>;
   /** "Savolda xato bor" tugmasi */
   onReport?: () => void;
+  /** Berilsa: "Saqlash" tugmasi (shu variant id bilan). Imtihon davomida berilmaydi. */
+  saveVariant?: string;
 };
+
+function SaveButton({ variantId, label }: { variantId: string; label: string }) {
+  const on = useSaved(variantId, label);
+  return (
+    <button type="button" className={`flag-btn save-btn${on ? " on" : ""}`} aria-pressed={on} aria-label={on ? "Saqlanganlardan olib tashlash" : "Saqlash"}
+      onClick={() => { haptic.select(); toggleSaved(variantId, label).catch(() => haptic.warn()); }}>
+      <IconStar size={15} filled={on} /> {on ? "Saqlangan" : "Saqlash"}
+    </button>
+  );
+}
 
 /** Variant holati: to'g'ri javob yashil, noto'g'ri tanlangan qizil. */
 function stateOf(k: string, given: string | undefined, mark?: Mark) {
@@ -121,26 +134,28 @@ function OpenInput({ k, part, value, onChange, mark }: { k: string; part: any; v
   );
 }
 
-function Meta({ label, kind, onReport }: { label: string; kind: string; onReport?: () => void }) {
+function Meta({ label, kind, onReport, save }: { label: string; kind: string; onReport?: () => void; save?: { variantId: string; label: string } }) {
   return (
     <div className="q-meta">
       <span>{label}</span><span className="badge">{kind}</span>
+      {save && <SaveButton variantId={save.variantId} label={save.label} />}
       {onReport && (
         <button type="button" className="flag-btn" onClick={() => { haptic.tap(); onReport(); }} aria-label="Savolda xato bor">
-          <IconFlag size={15} /> Xato bor
+          <IconFlag size={15} /> <span className="lbl">Xato bor</span>
         </button>
       )}
     </div>
   );
 }
 
-export function QuestionView({ q, answers, onChange, marks, onReport }: Props) {
+export function QuestionView({ q, answers, onChange, marks, onReport, saveVariant }: Props) {
   const p = q.payload;
+  const save = saveVariant ? { variantId: saveVariant, label: q.label } : undefined;
 
   if (q.type === "open") {
     return (
       <article className="question">
-        <Meta label={`${q.label}-topshiriq`} kind="Ochiq javob" onReport={onReport} />
+        <Meta label={`${q.label}-topshiriq`} kind="Ochiq javob" onReport={onReport} save={save} />
         <div className="card"><Stem text={p.stem} /></div>
         <div className="group" style={{ marginTop: 12 }}>
           {p.parts.map((part: any) => {
@@ -156,7 +171,7 @@ export function QuestionView({ q, answers, onChange, marks, onReport }: Props) {
     const opts = Object.fromEntries(Object.entries(p.shared_options).map(([k, v]: any) => [k, v.text]));
     return (
       <article className="question">
-        <Meta label={`${q.label}-topshiriqlar`} kind="Moslashtirish" onReport={onReport} />
+        <Meta label={`${q.label}-topshiriqlar`} kind="Moslashtirish" onReport={onReport} save={save} />
         <div className="card">
           <Stem text={p.stem} />
           <dl className="shared">{Object.entries(opts).map(([k, t]) => <div key={k}><dt>{k}</dt><dd>{t as string}</dd></div>)}</dl>
@@ -183,7 +198,7 @@ export function QuestionView({ q, answers, onChange, marks, onReport }: Props) {
   const options = Object.fromEntries(LETTERS.map((k) => [k, p.options[k]]));
   return (
     <article className="question">
-      <Meta label={`${q.label}-topshiriq`} kind={`${p.points} ball`} onReport={onReport} />
+      <Meta label={`${q.label}-topshiriq`} kind={`${p.points} ball`} onReport={onReport} save={save} />
       <div className="card">
         <Stem text={p.stem} />
         {p.image && <img className="figure" src={p.image} alt="Topshiriq rasmi" />}

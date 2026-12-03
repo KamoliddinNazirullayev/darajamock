@@ -516,3 +516,10 @@ dl { margin: 0; } dl > div { display: flex; gap: 10px; margin: 6px 0; } dt { fon
 .empty .glyph { width: 56px; height: 56px; display: grid; place-items: center; border-radius: 16px; background: var(--fill); color: var(--label-2); }
 .empty .glyph svg { width: 28px; height: 28px; }
 .empty p { margin: 0; max-width: 320px; }
+.flag-btn + .flag-btn { margin-left: 0; }
+.save-btn.on { color: var(--orange); }
+.saved-text { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 15px; line-height: 20px; }
+.q-meta > span, .q-meta .flag-btn { white-space: nowrap; }
+.q-meta .flag-btn { padding: 3px 6px; }
+.q-meta .save-btn { margin-left: auto; }
+@media (max-width: 380px) { .q-meta .save-btn ~ .flag-btn .lbl { display: none; } }
