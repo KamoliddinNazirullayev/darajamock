@@ -22,7 +22,8 @@ export type AccessPort = {
 
 /** Admin va o'qituvchi hisobotlari (matn tayyor holda qaytadi). */
 export type ReportsPort = {
-  stats(): Promise<string>;
+  /** argumentsiz — barcha variantlar; "v08" yoki "8" — shu variant batafsil */
+  stats(variant?: string): Promise<string>;
   reports(): Promise<string>;
   resolve(id: number): Promise<boolean>;
   setTeacher(code: string, teacherId: number | null): Promise<boolean>;
@@ -130,14 +131,14 @@ export function createBot({ token, webAppUrl, access, reports, botInfo }: BotCon
         "Admin buyruqlari:\n" +
           "/invite 30 11-A — taklif havolasi (30 joy)\n/invites — kodlar ro'yxati\n/disable KOD — kodni o'chirish\n" +
           (reports
-            ? "/stats — statistika va eng qiyin savollar\n/reports — xato xabarlari\n/resolve ID — xabarni hal qilindi deb belgilash\n" +
+            ? "/stats — barcha variantlar · /stats v08 — batafsil, eng qiyin savollar\n/reports — xato xabarlari\n/resolve ID — xabarni hal qilindi deb belgilash\n" +
               "/teacher KOD TELEGRAM_ID — guruhga o'qituvchi biriktirish (o'qituvchi /guruh bilan natijalarni ko'radi)\n/teacher KOD - — biriktirishni olib tashlash"
             : ""),
       ),
     );
 
     if (reports) {
-      admin.command("stats", async (ctx) => ctx.reply(await reports.stats()));
+      admin.command("stats", async (ctx) => ctx.reply(await reports.stats(ctx.match.trim() || undefined)));
       admin.command("reports", async (ctx) => ctx.reply(await reports.reports()));
       admin.command("resolve", async (ctx) => {
         const id = Number(ctx.match.trim());

@@ -14,7 +14,7 @@ const REASONS: Array<[ReportReason, string]> = [
 ];
 
 /** "Savolda xato bor": sabab + izoh. Yuborilgach adminlarga bot orqali boradi. */
-export function ReportSheet({ label, onClose, onSent }: { label: string; onClose: () => void; onSent: () => void }) {
+export function ReportSheet({ variantId, label, onClose, onSent }: { variantId: string; label: string; onClose: () => void; onSent: () => void }) {
   const [reason, setReason] = useState<ReportReason | null>(null);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
@@ -25,7 +25,7 @@ export function ReportSheet({ label, onClose, onSent }: { label: string; onClose
     setBusy(true);
     setError("");
     try {
-      await api.report(label, reason, message);
+      await api.report(variantId, label, reason, message);
       haptic.success();
       onSent();
     } catch (e) {
@@ -36,7 +36,7 @@ export function ReportSheet({ label, onClose, onSent }: { label: string; onClose
 
   return (
     <Sheet
-      title={`${label}-topshiriq`}
+      title={`${variantId.toUpperCase()} · ${label}-topshiriq`}
       onClose={onClose}
       action={<button className="btn small" style={{ background: "var(--tint)", color: "#fff" }} onClick={send} disabled={!reason || busy || (reason === "other" && !message.trim())}>{busy ? "…" : "Yuborish"}</button>}
     >

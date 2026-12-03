@@ -9,7 +9,7 @@ import { IconCheck, IconChevronLeft, IconChevronRight, IconInfo } from "./icons"
  * Mashq rejimi: mavzu tanlanadi, savollar birma-bir; "Tekshirish" javobni darhol baholaydi.
  * Vaqt yo'q, javoblar saqlanmaydi va natijaga kirmaydi.
  */
-export function PracticeView({ onExit, onReport }: { onExit: () => void; onReport: (label: string) => void }) {
+export function PracticeView({ onExit, onReport }: { onExit: () => void; onReport: (variantId: string, label: string) => void }) {
   const [topics, setTopics] = useState<PracticeDto["topics"] | null>(null);
   const [set, setSet] = useState<PracticeDto | null>(null);
   const [topicLabel, setTopicLabel] = useState("");
@@ -65,12 +65,15 @@ export function PracticeView({ onExit, onReport }: { onExit: () => void; onRepor
   }
 
   const q = set.questions[idx];
-  const res = q ? checked[q.label] : undefined;
+  const qid = q ? `${q.variantId}:${q.label}` : "";
+  const res = q ? checked[qid] : undefined;
   const marks: Record<string, Mark> | undefined = res
     ? Object.fromEntries(res.units.map((u) => [u.key, { correct: u.correct, expected: u.expected }]))
     : undefined;
   const keys = q ? unitKeys(q) : [];
-  const answered = keys.some((k) => answers[k]);
+  const answered = keys.some((k) => answers[qid + k]);
+  // javoblar variant+yorliq bo'yicha saqlanadi (turli variantlarda bir xil kalitlar bor)
+  const qAnswers = Object.fromEntries(keys.filter((k) => answers[qid + k]).map((k) => [k, answers[qid + k]]));
   const allRight = res?.units.every((u) => u.correct);
   const doneCount = Object.keys(checked).length;
   const rightCount = Object.values(checked).filter((c) => c.units.every((u) => u.correct)).length;
@@ -80,8 +83,8 @@ export function PracticeView({ onExit, onReport }: { onExit: () => void; onRepor
     setBusy(true);
     setError("");
     try {
-      const r = await api.check(q.label, Object.fromEntries(keys.map((k) => [k, answers[k] ?? ""])));
-      setChecked((c) => ({ ...c, [q.label]: r }));
+      const r = await api.check(q.variantId ?? "v07", q.label, Object.fromEntries(keys.map((k) => [k, answers[qid + k] ?? ""])));
+      setChecked((c) => ({ ...c, [qid]: r }));
       if (r.units.every((u) => u.correct)) haptic.success(); else haptic.warn();
     } catch (e) {
       setError(e instanceof Error ? e.message : "Tekshirib bo'lmadi");
@@ -107,13 +110,14 @@ export function PracticeView({ onExit, onReport }: { onExit: () => void; onRepor
 
       <main className="exam-body">
         {q && (
-          <div key={q.label} className="enter">
+          <div key={qid} className="enter">
+            <div className="t-foot muted" style={{ margin: "0 4px 6px", fontWeight: 600 }}>{q.variantId?.toUpperCase()}</div>
             <QuestionView
               q={q}
-              answers={answers}
+              answers={qAnswers}
               marks={marks}
-              onReport={() => onReport(q.label)}
-              onChange={(k, v) => setAnswers((a) => { const n = { ...a }; if (v) n[k] = v; else delete n[k]; return n; })}
+              onReport={() => onReport(q.variantId ?? "v07", q.label)}
+              onChange={(k, v) => setAnswers((a) => { const n = { ...a }; if (v) n[qid + k] = v; else delete n[qid + k]; return n; })}
             />
             {res && (
               <div className={`feedback ${allRight ? "ok" : "bad"}`}>

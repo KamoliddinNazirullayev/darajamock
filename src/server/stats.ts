@@ -126,3 +126,37 @@ export function groupsText(groups: Awaited<ReturnType<typeof teacherGroups>>) {
     })
     .join("\n\n");
 }
+
+/** Barcha variantlar bo'yicha qisqa jadval (/stats argumentsiz). */
+export async function overviewText(db: Db) {
+  const [u] = await db
+    .select({ total: sql<number>`count(*)::int`, withAccess: sql<number>`count(${users.accessGrantedAt})::int` })
+    .from(users);
+  const rows = await db
+    .select({
+      variantId: exams.variantId,
+      finished: sql<number>`count(${attempts.id}) filter (where ${attempts.status} <> 'in_progress')::int`,
+      open: sql<number>`count(${attempts.id}) filter (where ${attempts.status} = 'in_progress')::int`,
+      avg: sql<number | null>`round(avg(${attempts.scaledScore}) filter (where ${attempts.status} <> 'in_progress'), 1)::float`,
+    })
+    .from(exams)
+    .leftJoin(attempts, eq(attempts.examId, exams.id))
+    .where(ne(exams.status, "draft"))
+    .groupBy(exams.variantId);
+  const num = (v: string) => Number(v.replace(/\D/g, "")) || 0;
+  const [{ openReports }] = await db.select({ openReports: sql<number>`count(*)::int` }).from(reports).where(eq(reports.resolved, false));
+  const lines = rows
+    .sort((a, b) => num(a.variantId) - num(b.variantId))
+    .map((r) => `${r.variantId.toUpperCase()}: yakunlangan ${r.finished}${r.open ? `, davom etmoqda ${r.open}` : ""}${r.avg !== null ? ` · o'rtacha ${r.avg}` : ""}`);
+  return [
+    "📊 Umumiy statistika",
+    "",
+    `Foydalanuvchilar: ${u.total} (kirish bor: ${u.withAccess})`,
+    "",
+    ...lines,
+    "",
+    `Ochiq xato xabarlari: ${openReports}${openReports ? " → /reports" : ""}`,
+    "Batafsil (eng qiyin savollar bilan): /stats v08",
+    "Natija taxminiy (rasmiy Rasch emas).",
+  ].join("\n");
+}

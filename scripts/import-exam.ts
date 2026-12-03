@@ -1,8 +1,12 @@
 /**
- * Foydalanish: DATABASE_URL=... npm run import:exam -- data/exams/v07.json [status]
- * Faylni sxema bo'yicha tekshiradi va bazaga yozadi (idempotent).
+ * Foydalanish:
+ *   DATABASE_URL=... npm run import:exam -- data/exams/v07.json [--status=pilot]
+ *   DATABASE_URL=... npm run import:exam -- data/exams            (papkadagi barcha *.json)
+ * Fayllarni sxema bo'yicha tekshiradi va bazaga yozadi (idempotent). Avval hammasi tekshiriladi:
+ * bittasi xato bo'lsa, hech narsa yozilmaydi.
  */
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import path from "node:path";
 import postgres from "postgres";
 import { drizzle } from "drizzle-orm/postgres-js";
 import { prepareExam } from "../src/lib/exam-import";
@@ -10,20 +14,29 @@ import { importExam } from "../src/db/import";
 import { migrationDbUrl } from "../src/db/url";
 
 async function main() {
-  const [file, status = "pilot"] = process.argv.slice(2);
-  if (!file) throw new Error("Fayl yo'li kerak: npm run import:exam -- data/exams/v07.json");
+  const args = process.argv.slice(2);
+  const status = args.find((a) => a.startsWith("--status="))?.slice(9) ?? "pilot";
+  const files = args
+    .filter((a) => !a.startsWith("--"))
+    .flatMap((a) => (statSync(a).isDirectory() ? readdirSync(a).filter((f) => f.endsWith(".json")).sort().map((f) => path.join(a, f)) : [a]));
+  if (!files.length) throw new Error("Fayl yoki papka kerak: npm run import:exam -- data/exams");
+
+  const prepared = files.map((f) => {
+    try {
+      return prepareExam(JSON.parse(readFileSync(f, "utf-8")));
+    } catch (e) {
+      throw new Error(`${f}: ${e instanceof Error ? e.message : e}`);
+    }
+  });
   const { url } = migrationDbUrl(); // Neon: migratsiya/import pooler'siz
-
-  const prepared = prepareExam(JSON.parse(readFileSync(file, "utf-8")));
-  const unverified = prepared.questions.filter((q) => !q.verified).length;
-  const flagged = prepared.questions.filter((q) => q.flags.length).length;
-  console.log(`${prepared.variantId}: ${prepared.questions.length} element, maks. xom ball ${prepared.maxRaw}`);
-  console.log(`tekshirilmagan: ${unverified}, belgilangan muammolar: ${flagged}`);
-
   const client = postgres(url, { max: 1 });
   try {
-    const res = await importExam(drizzle(client), prepared, status);
-    console.log(`Yozildi: exam_id=${res.examId}, savollar=${res.questions}, status=${status}`);
+    for (const p of prepared) {
+      const unverified = p.questions.filter((q) => !q.verified).length;
+      const flagged = p.questions.filter((q) => q.flags.length).length;
+      const res = await importExam(drizzle(client), p, status);
+      console.log(`${p.variantId}: ${p.questions.length} element, maks. xom ball ${p.maxRaw}, tekshirilmagan ${unverified}, belgilangan ${flagged} → exam_id=${res.examId}`);
+    }
   } finally {
     await client.end();
   }

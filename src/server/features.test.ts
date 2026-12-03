@@ -155,11 +155,14 @@ describe("tarix va reyting", () => {
 
 describe("mashq rejimi", () => {
   it("mavzular ro'yxati va kalitsiz savollar; tekshiruv to'g'ri javobni qaytaradi", async () => {
-    const all = await practiceSet(db, "v07", null);
+    const all = await practiceSet(db, null, null);
     expect(all.questions).toHaveLength(0);
     expect(all.topics.reduce((s, t) => s + t.count, 0)).toBe(43);
-    const set = await practiceSet(db, "v07", "jahon_orta");
+    const set = await practiceSet(db, null, "jahon_orta");
     expect(set.questions.map((q) => q.label)).toContain("1");
+    expect(set.questions.every((q) => q.variantId === "v07")).toBe(true);
+    expect((await practiceSet(db, "v07", "jahon_orta")).questions).toHaveLength(set.questions.length);
+    await expect(practiceSet(db, "v99", null)).rejects.toThrow("topilmadi");
     expect(JSON.stringify(set.questions)).not.toContain('"correct"');
 
     const ok = await checkPractice(db, "v07", "1", { "1": KEY1 });
@@ -219,5 +222,20 @@ describe("bildirishnomalar va kunlik vazifa", () => {
     expect((await getResult(db, u1.id, a1.attemptId)).units.find((u) => u.key === "1")!.correct).toBe(true);
 
     expect(await dailyJob(db, at(130))).toEqual({ expired: 0, notified: 0 }); // qayta ishga tushsa takrorlamaydi
+  });
+});
+
+describe("variantlar ro'yxati", () => {
+  it("har bir variant: savollar soni, eng yaxshi ball va davom etayotgan urinish", async () => {
+    const { listExams } = await import("./exams");
+    const inv = await createInvite(db, { maxUses: 5 });
+    const { user } = await takeExam(1, inv.code, { "1": KEY1 });
+    let list = await listExams(db, user.id);
+    expect(list).toHaveLength(1);
+    expect(list[0]).toMatchObject({ variantId: "v07", questions: 43, attempts: 1, inProgress: false });
+    expect(list[0].best).toBeGreaterThan(0);
+    await startAttempt(db, user.id, "v07");
+    list = await listExams(db, user.id);
+    expect(list[0].inProgress).toBe(true);
   });
 });

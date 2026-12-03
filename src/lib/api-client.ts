@@ -1,9 +1,10 @@
 "use client";
 import { tg } from "./tg";
 
-export type QuestionDto = { position: number; label: string; type: string; payload: any };
+export type QuestionDto = { position: number; label: string; type: string; payload: any; variantId?: string };
 export type AttemptState = {
   attemptId: number;
+  variantId: string;
   status: "in_progress" | "submitted" | "expired";
   title: string;
   durationMin: number;
@@ -15,6 +16,7 @@ export type UnitDto = { key: string; no: number; label: string; topic: string | 
 export type TopicDto = { id: string; label: string; score: number; max: number; percent: number; correct: number; total: number };
 export type ResultDto = {
   attemptId: number;
+  variantId: string;
   status: string;
   rawScore: number;
   maxRaw: number;
@@ -31,6 +33,7 @@ export type RatingDto = { group: string | null; rows: Array<{ place: number; nam
 export type MeDto = { showInRating: boolean; history: HistoryItem[]; rating: RatingDto };
 export type PracticeDto = { variantId: string; topics: Array<{ id: string; label: string; count: number }>; questions: QuestionDto[] };
 export type CheckDto = { label: string; units: Array<{ key: string; given: string | null; correct: boolean; expected: string }> };
+export type ExamInfo = { variantId: string; label: string; authors: string[]; durationMin: number; questions: number; best: number | null; attempts: number; inProgress: boolean };
 export type ReportReason = "question" | "options" | "answer" | "image" | "other";
 
 function headers(): HeadersInit {
@@ -55,11 +58,12 @@ export const api = {
   result: (id: number) => call<ResultDto>(`/api/attempts/${id}/result`),
   me: () => call<MeDto>("/api/me"),
   setShowInRating: (v: boolean) => call<{ showInRating: boolean }>("/api/me", { method: "PUT", body: JSON.stringify({ showInRating: v }) }),
-  report: (label: string, reason: ReportReason, message: string) =>
-    call<{ ok: true; id: number }>("/api/reports", { method: "POST", body: JSON.stringify({ label, reason, message }) }),
+  exams: () => call<ExamInfo[]>("/api/exams"),
+  report: (variantId: string, label: string, reason: ReportReason, message: string) =>
+    call<{ ok: true; id: number }>("/api/reports", { method: "POST", body: JSON.stringify({ variantId, label, reason, message }) }),
   practice: (topic?: string) => call<PracticeDto>(`/api/practice${topic ? `?topic=${encodeURIComponent(topic)}` : ""}`),
-  check: (label: string, answers: Record<string, string>) =>
-    call<CheckDto>("/api/practice/check", { method: "POST", body: JSON.stringify({ label, answers }) }),
+  check: (variantId: string, label: string, answers: Record<string, string>) =>
+    call<CheckDto>("/api/practice/check", { method: "POST", body: JSON.stringify({ variantId, label, answers }) }),
 };
 
 /** Savol tarkibidagi baholanadigan birlik kalitlari (server bilan bir xil: units.ts). */

@@ -1,0 +1,57 @@
+import { describe, expect, it } from "vitest";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import path from "node:path";
+import { prepareExam } from "@/lib/exam-import";
+import { flattenUnits, examFileSchema } from "@/lib/exam-schema";
+import { TOPIC_IDS } from "@/lib/topics";
+
+const dir = path.join(__dirname, "../../data/exams");
+const files = readdirSync(dir).filter((f) => f.endsWith(".json")).sort();
+
+describe("barcha variantlar (data/exams)", () => {
+  it("kamida 7 ta variant bor", () => {
+    expect(files.length).toBeGreaterThanOrEqual(7);
+  });
+
+  for (const f of files) {
+    describe(f, () => {
+      const json = JSON.parse(readFileSync(path.join(dir, f), "utf-8"));
+
+      it("sxemaga mos: 1–45 topshiriq, 55 birlik, fayl nomi = variant_id", () => {
+        const exam = examFileSchema.parse(json);
+        expect(f).toBe(`${exam.variant_id}.json`);
+        expect(flattenUnits(exam)).toHaveLength(55);
+        expect(exam.questions).toHaveLength(43);
+      });
+
+      it("hammasi verified=false, har birida mavzu bor (4-qoida)", () => {
+        for (const q of json.questions) {
+          expect(q.verified).toBe(false);
+          expect(TOPIC_IDS).toContain(q.topic);
+        }
+      });
+
+      it("talabaga ko'rinadigan payload'da kalit yo'q (1-qoida)", () => {
+        const prepared = prepareExam(json);
+        const blob = JSON.stringify(prepared.questions.map((q) => q.payload));
+        for (const k of ['"correct"', '"accepted"', '"key_note"', '"note"']) expect(blob).not.toContain(k);
+        expect(blob).not.toMatch(/"year":/); // xronologiya/blok yillari kalit; kind:"year" bunga kirmaydi
+      });
+
+      it("rasmlar mavjud", () => {
+        for (const q of json.questions) {
+          if (q.image) expect(existsSync(path.join(__dirname, "../../public", q.image))).toBe(true);
+        }
+      });
+
+      it("ochiq javoblar bo'sh emas, yil/son javoblarda raqam bor", () => {
+        for (const q of json.questions.filter((x: any) => x.type === "open")) {
+          for (const p of q.parts) {
+            expect(p.accepted.length).toBeGreaterThan(0);
+            if (p.kind !== "text") for (const a of p.accepted) expect(a).toMatch(/\d/);
+          }
+        }
+      });
+    });
+  }
+});

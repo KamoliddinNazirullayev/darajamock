@@ -1,7 +1,7 @@
 "use client";
-import type { HistoryItem, MeDto } from "@/lib/api-client";
+import type { ExamInfo, HistoryItem, MeDto } from "@/lib/api-client";
 import { haptic } from "@/lib/tg";
-import { IconChevronRight, IconCloudCheck, IconDoc, IconInfo, IconListCheck, IconPencil, IconTarget, IconTimer, IconTrophy } from "./icons";
+import { IconCheck, IconChevronRight, IconCloudCheck, IconDoc, IconInfo, IconListCheck, IconPencil, IconTarget, IconTimer, IconTrophy } from "./icons";
 
 const STRUCTURE = [
   { range: "1–32", title: "Test topshiriqlari", text: "To'rt variantdan bittasini tanlang" },
@@ -20,6 +20,9 @@ const RULES = [
 type Props = {
   busy: boolean;
   me: MeDto | null;
+  exams: ExamInfo[] | null;
+  variant: string;
+  onSelectVariant: (variantId: string) => void;
   onStart: () => void;
   onReplayIntro: () => void;
   onOpenResult: (attemptId: number) => void;
@@ -53,7 +56,9 @@ function Chart({ items }: { items: HistoryItem[] }) {
   );
 }
 
-export function Home({ busy, me, onStart, onReplayIntro, onOpenResult, onPractice, onToggleRating }: Props) {
+export function Home({ busy, me, exams, variant, onSelectVariant, onStart, onReplayIntro, onOpenResult, onPractice, onToggleRating }: Props) {
+  const cur = exams?.find((e) => e.variantId === variant);
+  const vnum = (v: string) => v.replace(/^v0?/i, "");
   const hist = me?.history ?? [];
   const last = hist.at(-1);
   const prev = hist.at(-2);
@@ -66,15 +71,35 @@ export function Home({ busy, me, onStart, onReplayIntro, onOpenResult, onPractic
         <h1 className="t-large">Mock imtihon</h1>
 
         <section className="hero">
-          <div className="eyebrow">Variant 07</div>
+          <div className="eyebrow">Variant {vnum(variant)}{cur?.label ? ` · ${cur.label}` : ""}</div>
           <h2 className="t-title2">Tarix fanidan sinov imtihoni</h2>
-          <p>Bilimingizni haqiqiy imtihon sharoitida sinab ko&apos;ring.</p>
+          <p>{cur?.authors.length ? `Mualliflar: ${cur.authors.join(", ")}` : "Bilimingizni haqiqiy imtihon sharoitida sinab ko'ring."}</p>
           <div className="stats">
             <div className="stat"><b>45</b><span>topshiriq</span></div>
-            <div className="stat"><b>90</b><span>daqiqa</span></div>
-            <div className="stat"><b>75</b><span>maks. ball</span></div>
+            <div className="stat"><b>{cur?.durationMin ?? 90}</b><span>daqiqa</span></div>
+            <div className="stat"><b>{cur?.best ?? "—"}</b><span>{cur?.best != null ? "eng yaxshi" : "maks. 75"}</span></div>
           </div>
         </section>
+
+        {exams && exams.length > 1 && (
+          <section className="section">
+            <h2 className="section-h">Variantlar · {exams.length}</h2>
+            <div className="group choice-list" role="radiogroup">
+              {exams.map((e) => (
+                <button key={e.variantId} type="button" role="radio" aria-checked={e.variantId === variant} className="row" onClick={() => { haptic.select(); onSelectVariant(e.variantId); }}>
+                  <span className="range">{e.variantId.toUpperCase()}</span>
+                  <span className="grow">
+                    <span style={{ display: "block" }}>{e.label}</span>
+                    <span className="t-foot muted">
+                      {e.inProgress ? "Davom etmoqda" : e.attempts ? `${e.attempts} urinish · eng yaxshi ${e.best}` : "Hali topshirilmagan"}
+                    </span>
+                  </span>
+                  <span className="radio">{e.variantId === variant && <IconCheck size={14} strokeWidth={3} />}</span>
+                </button>
+              ))}
+            </div>
+          </section>
+        )}
 
         {last && (
           <section className="section">
@@ -92,7 +117,7 @@ export function Home({ busy, me, onStart, onReplayIntro, onOpenResult, onPractic
             <div className="group" style={{ marginTop: 10 }}>
               {[...hist].reverse().slice(0, 5).map((h, i) => (
                 <button className="row" key={h.attemptId} onClick={() => { haptic.tap(); onOpenResult(h.attemptId); }}>
-                  <span className="range">{hist.length - i}-urinish</span>
+                  <span className="range">{h.variantId.toUpperCase()}</span>
                   <span className="grow">{h.scaledScore} ball · {h.level ?? "—"}<span className="t-foot muted">{h.status === "expired" ? " · vaqt tugagan" : ""}</span></span>
                   <span className="t-foot muted">{fmtDate(h.submittedAt)}</span>
                   <IconChevronRight className="chev" size={16} />
@@ -185,7 +210,7 @@ export function Home({ busy, me, onStart, onReplayIntro, onOpenResult, onPractic
       <div className="dock">
         <div>
           <button className="btn filled block" onClick={onStart} disabled={busy}>
-            {busy ? <span className="spinner" style={{ width: 20, height: 20, borderTopColor: "#fff" }} /> : <><IconPencil size={20} /> Imtihonni boshlash</>}
+            {busy ? <span className="spinner" style={{ width: 20, height: 20, borderTopColor: "#fff" }} /> : <><IconPencil size={20} /> {cur?.inProgress ? "Davom ettirish" : "Imtihonni boshlash"} · V{vnum(variant)}</>}
           </button>
           <span className="hint t-foot muted">Bosganingizdan so&apos;ng 90 daqiqalik vaqt boshlanadi</span>
         </div>
