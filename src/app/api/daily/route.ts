@@ -1,9 +1,13 @@
 import { handle } from "@/server/http";
 import { dailyOverview, setReminder, startDaily } from "@/server/daily";
+import { cardsOverview } from "@/server/cards";
 
-/** GET /api/daily — bugungi holat, streak, oxirgi natijalar, eslatma, daftar soni. */
+/** GET /api/daily — bugungi holat, streak, oxirgi natijalar, eslatma, daftar soni, sana kartochkalari. */
 export async function GET(req: Request) {
-  return handle(req, ({ db, userId }) => dailyOverview(db, userId));
+  return handle(req, async ({ db, userId }) => {
+    const [d, c] = await Promise.all([dailyOverview(db, userId), cardsOverview(db, userId)]);
+    return { ...d, cards: { due: c.due, fresh: c.fresh, learned: c.learned, total: c.total } };
+  });
 }
 
 /** POST /api/daily — bugungi testni boshlash/davom ettirish (deadline serverda). */

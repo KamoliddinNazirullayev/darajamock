@@ -46,7 +46,7 @@ export type ExamInfo = { variantId: string; label: string; authors: string[]; du
 export type AdminExam = { variantId: string; label: string; total: number; verified: number; flagged: number };
 export type AdminQuestion = { id: number; variantId: string; position: number; label: string; type: string; payload: any; answerKey: any; flags: string[]; verified: boolean; explanation: string | null; editedAt: string | null; history?: Array<{ at: string; by: number; keyChanged: boolean }> };
 export type QueueItem = { id: number; variantId: string; label: string; verified: boolean; reasons: string[]; reports: number };
-export type DailyOverview = { today: { status: "submitted" | "expired" | "in_progress"; correct: number | null; total: number } | null; streak: { current: number; best: number; doneToday: boolean }; last: Array<{ day: string; correct: number | null; total: number }>; reminder: boolean; notebook: number };
+export type DailyOverview = { today: { status: "submitted" | "expired" | "in_progress"; correct: number | null; total: number } | null; streak: { current: number; best: number; doneToday: boolean }; last: Array<{ day: string; correct: number | null; total: number }>; reminder: boolean; notebook: number; cards?: { due: number; fresh: number; learned: number; total: number } };
 export type DailyState = { id: number; day: string; status: "submitted" | "in_progress"; secondsLeft: number; questions: Array<QuestionDto & { index: number }>; answers: Record<string, string>; result?: DailyResult };
 export type DailyResult = { correct: number; total: number; items: Array<{ index: number; variantId: string; label: string; correct: boolean; given: string | null; expected: string | null; explanation: string | null }>; streak?: { current: number; best: number } };
 export type NotebookDto = { count: number; cleared: number; topics: Array<{ id: string; label: string; count: number }>; items: Array<{ variantId: string; label: string; topic: string | null; streak: number; misses: number }> };
@@ -55,6 +55,9 @@ export type TeacherMember = { userId: number; name: string; username: string | n
 export type TeacherAssignment = { id: number; title: string; note: string | null; dueDay: string; kind: string; target: number; done: number; total: number; members: Record<string, { done: boolean; progress: number }> };
 export type TeacherGroup = { code: string; note: string | null; members: TeacherMember[]; topics: Array<{ id: string; label: string }>; assignments: TeacherAssignment[] };
 export type MyAssignment = { id: number; title: string; note: string | null; dueDay: string; kind: "variant" | "topic"; variantId: string | null; topic: string | null; target: number; done: boolean; progress: number; overdue: boolean };
+export type CardsOverview = { total: number; learned: number; due: number; fresh: number; hidden: number; boxes: number[] };
+export type FlashCard = { id: string; text: string; topic: string | null; topicLabel: string | null; variantIds: string[]; box: number };
+export type CardCheck = { id: string; correct: boolean; given: number | null; year: number; box: number; dueDay: string; diff: number | null };
 export type ReportReason = "question" | "options" | "answer" | "image" | "other";
 
 function headers(): HeadersInit {
@@ -98,6 +101,9 @@ export const api = {
   dailySubmit: () => call<DailyResult>("/api/daily/submit", { method: "POST" }),
   setReminder: (reminder: boolean) => call<{ reminder: boolean }>("/api/daily", { method: "PUT", body: JSON.stringify({ reminder }) }),
   notebook: () => call<NotebookDto>("/api/notebook"),
+  cards: () => call<CardsOverview>("/api/cards"),
+  cardsSession: () => call<{ cards: FlashCard[] }>("/api/cards/session"),
+  cardsCheck: (id: string, answer: string) => call<CardCheck>("/api/cards/check", { method: "POST", body: JSON.stringify({ id, answer }) }),
   notebookQuestions: (topic?: string) => call<Array<QuestionDto & { streak: number }>>(`/api/notebook/questions${topic ? `?topic=${encodeURIComponent(topic)}` : ""}`),
   notebookCheck: (variantId: string, label: string, answers: Record<string, string>) => call<NotebookCheck>("/api/notebook/check", { method: "POST", body: JSON.stringify({ variantId, label, answers }) }),
   admin: () => call<{ role: "admin" | "teacher"; exams: AdminExam[] }>("/api/admin"),

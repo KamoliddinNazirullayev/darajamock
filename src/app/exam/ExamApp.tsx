@@ -12,10 +12,11 @@ import { Toast } from "@/components/Sheet";
 import { LoginView, ProfileFormView, ProfileView } from "@/components/Account";
 import { AdminPanel } from "@/components/AdminPanel";
 import { DailyView, NotebookView } from "@/components/Daily";
+import { CardsView } from "@/components/Cards";
 import { TeacherPanel } from "@/components/TeacherPanel";
 import { IconBookmark, IconChevronLeft, IconChevronRight, IconGrid, IconLock, IconTimer, IconInfo } from "@/components/icons";
 
-type Phase = "loading" | "welcome" | "login" | "register" | "home" | "profile" | "editProfile" | "admin" | "daily" | "notebook" | "teacher" | "exam" | "result" | "practice" | "error" | "closed";
+type Phase = "loading" | "welcome" | "login" | "register" | "home" | "profile" | "editProfile" | "admin" | "daily" | "notebook" | "cards" | "teacher" | "exam" | "result" | "practice" | "error" | "closed";
 type SaveStatus = "idle" | "saving" | "saved" | "failed";
 
 function fmt(sec: number) {
@@ -267,6 +268,8 @@ export default function ExamApp() {
 
   if (phase === "daily")
     return <DailyView onExit={() => { setPhase("home"); window.scrollTo(0, 0); }} />;
+  if (phase === "cards")
+    return <CardsView onExit={() => { setPhase("home"); window.scrollTo(0, 0); }} />;
   if (phase === "notebook")
     return <NotebookView onExit={() => { setPhase("home"); window.scrollTo(0, 0); }} />;
 
@@ -330,6 +333,7 @@ export default function ExamApp() {
         }}
         onDaily={() => { setPhase("daily"); window.scrollTo(0, 0); }}
         onNotebook={() => { setPhase("notebook"); window.scrollTo(0, 0); }}
+        onCards={() => { setPhase("cards"); window.scrollTo(0, 0); }}
         onOpenProfile={() => { setPhase("profile"); window.scrollTo(0, 0); }}
         exams={exams}
         variant={variant}

@@ -443,3 +443,22 @@ dl { margin: 0; } dl > div { display: flex; gap: 10px; margin: 6px 0; } dt { fon
 .chip.good { color: var(--green); background: color-mix(in srgb, var(--green) 14%, transparent); }
 .chip.bad { color: var(--red); background: color-mix(in srgb, var(--red) 14%, transparent); }
 .cmp-topic { gap: 4px; font-size: 15px; }
+
+/* Sana kartochkalari */
+.cards-banner { display: flex; align-items: center; gap: 12px; width: 100%; margin-top: 12px; padding: 14px 16px; border: 0; border-radius: 16px; background: var(--bg-2); color: inherit; text-align: left; font: inherit; cursor: pointer; }
+.cards-banner:active { opacity: .7; }
+.cb-icon { font-size: 28px; line-height: 1; }
+.cb-title { display: block; font-size: 17px; font-weight: 600; }
+.cb-sub { display: block; font-size: 13px; color: var(--label-2); margin-top: 2px; }
+.cb-badge { min-width: 24px; height: 24px; padding: 0 7px; border-radius: 12px; background: var(--red); color: #fff; font-size: 14px; font-weight: 600; display: grid; place-items: center; }
+.flash { margin-top: 8px; padding: 28px 20px 24px; border-radius: 22px; background: var(--bg-2); text-align: center; box-shadow: 0 6px 24px rgba(0,0,0,.06); }
+.flash-meta { font-size: 13px; font-weight: 600; color: var(--label-2); text-transform: uppercase; letter-spacing: .02em; }
+.flash-text { margin-top: 14px; font-size: 21px; line-height: 28px; font-weight: 600; }
+.flash-input { display: block; width: 160px; margin: 24px auto 0; padding: 10px 0; border: 0; border-bottom: 2px solid var(--tint); background: transparent; color: inherit; font-size: 40px; font-weight: 700; text-align: center; letter-spacing: .08em; font-variant-numeric: tabular-nums; outline: none; }
+.flash-input::placeholder { color: var(--label-3, var(--label-2)); opacity: .5; font-weight: 600; }
+.flash-year { margin-top: 24px; font-size: 48px; line-height: 56px; font-weight: 800; font-variant-numeric: tabular-nums; animation: pop .35s var(--ease); }
+.flash-year.ok { color: var(--green); } .flash-year.bad { color: var(--red); }
+@keyframes pop { from { transform: scale(.7); opacity: 0; } to { transform: none; opacity: 1; } }
+.box-row { gap: 10px; align-items: center; }
+.box-row .box-l { width: 128px; font-size: 14px; flex-shrink: 0; }
+.box-row .bar { margin-top: 0; }

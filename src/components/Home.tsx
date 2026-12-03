@@ -28,6 +28,7 @@ type Props = {
   onDaily: () => void;
   onNotebook: () => void;
   onOpenProfile: () => void;
+  onCards: () => void;
   exams: ExamInfo[] | null;
   variant: string;
   onSelectVariant: (variantId: string) => void;
@@ -64,7 +65,7 @@ function Chart({ items }: { items: HistoryItem[] }) {
   );
 }
 
-export function Home({ busy, me, profile, daily, tasks, onTask, onDaily, onNotebook, onOpenProfile, exams, variant, onSelectVariant, onStart, onReplayIntro, onOpenResult, onPractice, onToggleRating }: Props) {
+export function Home({ busy, me, profile, daily, tasks, onTask, onDaily, onNotebook, onCards, onOpenProfile, exams, variant, onSelectVariant, onStart, onReplayIntro, onOpenResult, onPractice, onToggleRating }: Props) {
   const cur = exams?.find((e) => e.variantId === variant);
   const vnum = (v: string) => v.replace(/^v0?/i, "");
   const hist = me?.history ?? [];
@@ -114,6 +115,18 @@ export function Home({ busy, me, profile, daily, tasks, onTask, onDaily, onNoteb
             <span className="dc-sub">{daily?.notebook ? "Takrorlash" : "Hozircha bo'sh"}</span>
           </button>
         </section>
+
+        <button className="cards-banner" onClick={() => { haptic.tap(); onCards(); }}>
+          <span className="cb-icon">📅</span>
+          <span className="grow">
+            <span className="cb-title">Sana kartochkalari</span>
+            <span className="cb-sub">
+              {daily?.cards ? (daily.cards.due ? `Bugun ${daily.cards.due} ta takrorlash` : daily.cards.fresh ? `${daily.cards.fresh} ta yangi voqea` : "Bugunga tayyor ✓") + ` · o'rganilgan ${daily.cards.learned}/${daily.cards.total}` : "Voqea → yil"}
+            </span>
+          </span>
+          {!!daily?.cards?.due && <span className="cb-badge">{daily.cards.due}</span>}
+          <IconChevronRight className="chev" size={18} />
+        </button>
 
         {tasks.length > 0 && (
           <section className="section">
