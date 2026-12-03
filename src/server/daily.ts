@@ -4,6 +4,7 @@ import { gradeUnits } from "@/lib/scoring";
 import { topicLabel, TOPIC_IDS } from "@/lib/topics";
 import { ApiError, GRACE_SEC, loadExamRows, unitIndex, type Db } from "./attempts";
 import { unitsFromRows } from "./units";
+import { activeVariants, assertNotActive } from "./guard";
 
 /**
  * Kundalik o'qish: xatolar daftari, kunlik mini-test (10 savol / 15 daqiqa), streak.
@@ -107,13 +108,15 @@ export async function notebookOverview(db: Db, userId: number) {
 }
 
 /** Takrorlash uchun savollar (kalitsiz). */
-export async function notebookQuestions(db: Db, userId: number, topic: string | null, limit = 20) {
-  const items = await db
+export async function notebookQuestions(db: Db, userId: number, topic: string | null, limit = 20, now = new Date()) {
+  const active = await activeVariants(db, userId, now);
+  const items = (await db
     .select()
     .from(notebook)
     .where(and(eq(notebook.userId, userId), isNull(notebook.clearedAt), topic ? eq(notebook.topic, topic) : undefined))
-    .orderBy(asc(notebook.lastSeenAt))
-    .limit(limit);
+    .orderBy(asc(notebook.lastSeenAt)))
+    .filter((i) => !active.has(i.variantId))
+    .slice(0, limit);
   const out = [];
   for (const i of items) {
     const r = await questionRow(db, i.variantId, i.label);
@@ -127,6 +130,7 @@ export async function notebookCheck(db: Db, userId: number, variantId: unknown, 
   if (typeof variantId !== "string" || typeof label !== "string" || !given || typeof given !== "object") throw new ApiError(400, "variantId, label va answers kerak");
   const [item] = await db.select().from(notebook).where(and(eq(notebook.userId, userId), eq(notebook.variantId, variantId), eq(notebook.label, label)));
   if (!item) throw new ApiError(404, "Savol daftarda yo'q");
+  await assertNotActive(db, userId, variantId, now);
   const r = await questionRow(db, variantId, label);
   if (!r) throw new ApiError(404, "Savol topilmadi");
   const g = gradeQuestion(r, given as Record<string, unknown>);
@@ -143,12 +147,13 @@ export async function notebookCheck(db: Db, userId: number, variantId: unknown, 
 // ---------------- Kunlik mini-test ----------------
 
 /** 10 ta savol tanlaydi: daftardan (≤5), zaif mavzulardan (≤3), qolgani tasodifiy; oxirgi 7 kun takrorlanmaydi. Faqat yopiq turlar. */
-export async function pickDailyItems(db: Db, userId: number, today: string, rand = Math.random) {
+export async function pickDailyItems(db: Db, userId: number, today: string, rand = Math.random, now = new Date()) {
+  const active = await activeVariants(db, userId, now);
   const recent = await db.select({ items: dailyTests.items }).from(dailyTests)
     .where(and(eq(dailyTests.userId, userId), gte(dailyTests.day, dayBefore(today, 7))));
   const seen = new Set(recent.flatMap((r) => (r.items as Array<{ variantId: string; label: string }>).map((i) => `${i.variantId}:${i.label}`)));
   const pool = (await db.select({ v: exams.variantId, q: questions }).from(questions).innerJoin(exams, eq(exams.id, questions.examId)).where(ne(exams.status, "draft")))
-    .filter((x) => CLOSED.has(x.q.type));
+    .filter((x) => CLOSED.has(x.q.type) && !active.has(x.v));
   const key = (v: string, l: string) => `${v}:${l}`;
   const byKey = new Map(pool.map((x) => [key(x.v, x.q.label), x]));
   const chosen: Array<{ variantId: string; label: string }> = [];
@@ -195,7 +200,7 @@ export async function startDaily(db: Db, userId: number, now = new Date(), rand 
   const day = tashkentDay(now);
   let [t] = await db.select().from(dailyTests).where(and(eq(dailyTests.userId, userId), eq(dailyTests.day, day)));
   if (!t) {
-    const items = await pickDailyItems(db, userId, day, rand);
+    const items = await pickDailyItems(db, userId, day, rand, now);
     if (!items.length) throw new ApiError(404, "Savollar topilmadi");
     [t] = await db
       .insert(dailyTests)
@@ -204,7 +209,7 @@ export async function startDaily(db: Db, userId: number, now = new Date(), rand 
       .returning();
     if (!t) [t] = await db.select().from(dailyTests).where(and(eq(dailyTests.userId, userId), eq(dailyTests.day, day)));
   }
-  if (t.submittedAt) return { ...(await dailyState(db, t, now)), result: await dailyResult(db, t) };
+  if (t.submittedAt) return { ...(await dailyState(db, t, now)), result: await maskActive(db, userId, await dailyResult(db, t), now) };
   return await dailyState(db, t, now);
 }
 
@@ -224,6 +229,13 @@ export async function saveDailyAnswer(db: Db, userId: number, index: unknown, va
   if (v) next[String(i)] = v; else delete next[String(i)];
   await db.update(dailyTests).set({ answers: next }).where(eq(dailyTests.id, t.id));
   return { ok: true };
+}
+
+/** Kunlik test tahlili: hozir yechilayotgan variant savollarida to'g'ri javob va izoh imtihon tugaguncha yashiriladi. */
+async function maskActive<T extends { items: Array<{ variantId: string; expected: string | null; explanation: string | null }> }>(db: Db, userId: number, res: T, now: Date): Promise<T> {
+  const active = await activeVariants(db, userId, now);
+  if (!active.size) return res;
+  return { ...res, items: res.items.map((it) => (active.has(it.variantId) ? { ...it, expected: null, explanation: null } : it)) };
 }
 
 async function dailyResult(db: Db, t: typeof dailyTests.$inferSelect) {
@@ -253,7 +265,7 @@ export async function submitDaily(db: Db, userId: number, now = new Date()) {
       .where(and(eq(dailyTests.id, t.id), isNull(dailyTests.submittedAt))).returning({ id: dailyTests.id });
     if (upd.length) for (const it of res.items) if (!it.correct) await addMistake(db, userId, it.variantId, it.label, it.topic, now);
   }
-  return { ...res, streak: await streakOf(db, userId, now) };
+  return { ...(await maskActive(db, userId, res, now)), streak: await streakOf(db, userId, now) };
 }
 
 /** Streak: yakunlangan kunlik testlar ketma-ketligi (bugun yoki kecha bilan tugasa — davom etmoqda). */

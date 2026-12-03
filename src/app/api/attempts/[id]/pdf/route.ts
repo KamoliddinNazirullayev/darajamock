@@ -5,6 +5,7 @@ import { getDb } from "@/db/client";
 import { authenticate } from "@/server/auth";
 import { ApiError, getResult, type Db } from "@/server/attempts";
 import { handle, parseId } from "@/server/http";
+import { assertNotActive } from "@/server/guard";
 import { resultPdf } from "@/server/pdf";
 import { telegramApi } from "@/server/notify";
 import { displayName } from "@/lib/profile";
@@ -13,6 +14,7 @@ type Ctx = { params: Promise<{ id: string }> };
 
 async function build(db: Db, userId: number, attemptId: number) {
   const r = await getResult(db, userId, attemptId); // faqat o'z urinishi, faqat yakunlangan
+  await assertNotActive(db, userId, r.variantId); // qayta topshirilayotgan variant — kalitlar yopiq
   const [u] = await db.select().from(users).where(eq(users.id, userId));
   const pdf = await resultPdf(r, { name: displayName(u), school: u.school });
   return { ...pdf, tg: u.telegramId };

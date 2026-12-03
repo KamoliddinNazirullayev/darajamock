@@ -41,7 +41,7 @@ export type ProfileDto = {
 };
 export type ProfileForm = { fullName: string; region: string; school: string; grade: string; targetLevel: string | null };
 export type MeDto = { showInRating: boolean; profile: ProfileDto; history: HistoryItem[]; rating: RatingDto };
-export type PracticeDto = { variantId: string; topics: Array<{ id: string; label: string; count: number }>; questions: QuestionDto[] };
+export type PracticeDto = { variantId: string; hidden?: number; topics: Array<{ id: string; label: string; count: number }>; questions: QuestionDto[] };
 export type CheckDto = { label: string; explanation?: string | null; units: Array<{ key: string; given: string | null; correct: boolean; expected: string }> };
 export type ExamInfo = { variantId: string; label: string; durationMin: number; questions: number; best: number | null; attempts: number; inProgress: boolean };
 export type AdminExam = { variantId: string; label: string; total: number; verified: number; flagged: number };

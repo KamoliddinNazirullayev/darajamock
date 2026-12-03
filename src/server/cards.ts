@@ -1,9 +1,11 @@
 import { createHash } from "node:crypto";
-import { and, eq, gt, inArray } from "drizzle-orm";
-import { attempts, cardProgress, exams, questions } from "@/db/schema";
+import { eq, inArray } from "drizzle-orm";
+import { cardProgress, exams, questions } from "@/db/schema";
 import { topicLabel } from "@/lib/topics";
 import { ApiError, type Db } from "./attempts";
 import { tashkentDay } from "./daily";
+import { activeVariants } from "./guard";
+export { activeVariants };
 
 /**
  * Sana kartochkalari: barcha variantlardagi "voqea → yil" juftliklari (xronologiya bandlari va 33–35 blok variantlari).
@@ -49,16 +51,6 @@ export async function buildDeck(db: Db): Promise<Card[]> {
     }
   }
   return [...deck.values()].sort((a, b) => a.year - b.year || a.id.localeCompare(b.id));
-}
-
-/** O'quvchi hozir yechayotgan (vaqti tugamagan) variantlar — ularning kartochkalari yashiriladi. */
-export async function activeVariants(db: Db, userId: number, now: Date) {
-  const rows = await db
-    .select({ variantId: exams.variantId })
-    .from(attempts)
-    .innerJoin(exams, eq(attempts.examId, exams.id))
-    .where(and(eq(attempts.userId, userId), eq(attempts.status, "in_progress"), gt(attempts.deadlineAt, now)));
-  return new Set(rows.map((r) => r.variantId));
 }
 
 async function loadState(db: Db, userId: number, now: Date) {

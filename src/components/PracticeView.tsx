@@ -12,6 +12,7 @@ import { IconCheck, IconChevronLeft, IconChevronRight, IconInfo } from "./icons"
  */
 export function PracticeView({ onExit, onReport }: { onExit: () => void; onReport: (variantId: string, label: string) => void }) {
   const [topics, setTopics] = useState<PracticeDto["topics"] | null>(null);
+  const [hidden, setHidden] = useState(0);
   const [set, setSet] = useState<PracticeDto | null>(null);
   const [topicLabel, setTopicLabel] = useState("");
   const [idx, setIdx] = useState(0);
@@ -21,7 +22,7 @@ export function PracticeView({ onExit, onReport }: { onExit: () => void; onRepor
   const [error, setError] = useState("");
 
   useEffect(() => {
-    api.practice().then((d) => setTopics(d.topics)).catch((e) => setError(e.message));
+    api.practice().then((d) => { setTopics(d.topics); setHidden(d.hidden ?? 0); }).catch((e) => setError(e.message));
   }, []);
   useEffect(() => { window.scrollTo(0, 0); }, [idx, set]);
 
@@ -59,6 +60,7 @@ export function PracticeView({ onExit, onReport }: { onExit: () => void; onRepor
               </button>
             ))}
           </div>
+          {hidden > 0 && <p className="section-f">Hozir yechayotgan imtihoningiz varianti tugaguncha mashqda yo&apos;q.</p>}
           {error && <p className="err t-foot" style={{ margin: "8px 16px 0" }}>{error}</p>}
         </section>
       </main>
