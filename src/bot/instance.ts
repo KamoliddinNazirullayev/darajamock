@@ -1,6 +1,8 @@
 import { getDb } from "@/db/client";
 import { accessMode, adminIds, createInvite, disableInvite, hasAccess, listInvites, redeemInvite } from "@/server/access";
-import { appUrlFromEnv, createBot, type AccessPort, type ReportsPort } from "./bot";
+import { appUrlFromEnv, createBot, type AccessPort, type ParentsPort, type ReportsPort } from "./bot";
+import { linkParent, parentReports, unlinkParent } from "@/server/parents";
+import { sendSafe } from "@/server/notify";
 import { eq } from "drizzle-orm";
 import { invites } from "@/db/schema";
 import { examStats, groupsText, overviewText, statsText, teacherGroups } from "@/server/stats";
@@ -51,6 +53,26 @@ function dbReports(): ReportsPort {
   };
 }
 
+function dbParents(): ParentsPort {
+  return {
+    link: async (parent, code) => {
+      const r = await linkParent(getDb(), parent, code);
+      // xavfsizlik: o'quvchi kim ulanganini biladi va kerak bo'lsa profilda uzadi
+      if (r.status === "linked") {
+        const who = [parent.first_name, parent.last_name].filter(Boolean).join(" ") || "Kimdir";
+        await sendSafe(r.studentTelegramId, `👨‍👩‍👦 ${who} haftalik hisobotingizga ulandi.\nBu siz bo'lmasangiz yoki xato bo'lsa: ilovada Profil → «Ota-ona hisoboti» → uzish.`);
+      }
+      return r;
+    },
+    reports: (parentId) => parentReports(getDb(), parentId),
+    unlink: async (parentId) => {
+      const students = await unlinkParent(getDb(), parentId);
+      for (const tg of students) await sendSafe(tg, "Ota-onangiz haftalik hisobotni to'xtatdi.");
+      return students.length;
+    },
+  };
+}
+
 /** Serverless muhitda bitta bot nusxasi; getMe faqat birinchi update'da bir marta chaqiriladi. */
 export function getBot() {
   if (cached) return cached;
@@ -58,6 +80,6 @@ export function getBot() {
   const appUrl = appUrlFromEnv();
   if (!token) throw new Error("TELEGRAM_BOT_TOKEN o'rnatilmagan");
   if (!appUrl) throw new Error("APP_URL o'rnatilmagan");
-  cached = createBot({ token, webAppUrl: `${appUrl}/exam`, access: dbAccess(), reports: dbReports() });
+  cached = createBot({ token, webAppUrl: `${appUrl}/exam`, access: dbAccess(), reports: dbReports(), parents: dbParents() });
   return cached;
 }

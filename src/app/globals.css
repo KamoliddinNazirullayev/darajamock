@@ -462,3 +462,9 @@ dl { margin: 0; } dl > div { display: flex; gap: 10px; margin: 6px 0; } dt { fon
 .box-row { gap: 10px; align-items: center; }
 .box-row .box-l { width: 128px; font-size: 14px; flex-shrink: 0; }
 .box-row .bar { margin-top: 0; }
+
+/* Ota-ona hisoboti */
+.btn.danger { color: #fff; background: var(--red); }
+.parent-link { margin-top: 16px; padding: 14px; border-radius: 14px; background: var(--bg-2); }
+.pl-url { margin-top: 6px; font-size: 15px; font-weight: 600; word-break: break-all; color: var(--tint); }
+.tile.bg-green { font-size: 17px; }

@@ -3,6 +3,7 @@ import { useState } from "react";
 import { api, type DailyOverview, type HistoryItem, type ProfileDto, type ProfileForm } from "@/lib/api-client";
 import { GRADES, REGIONS, TARGET_LEVELS } from "@/lib/profile";
 import { haptic } from "@/lib/tg";
+import { ParentsSection } from "./Parents";
 import { IconCheck, IconChevronLeft, IconChevronRight, IconDoc, IconFlag, IconLock, IconPencil } from "./icons";
 
 /** Telegram rasmi yoki bosh harflar (rang telegram id'dan). */
@@ -182,6 +183,8 @@ export function ProfileView({ p, history, onEdit, onBack, onReplayIntro, onOpenA
           </div>
         </section>
       )}
+
+      <ParentsSection />
 
       <section className="section">
         <h2 className="section-h">Ma&apos;lumotlar</h2>

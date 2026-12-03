@@ -31,12 +31,20 @@ export type ReportsPort = {
   groups(teacherId: number): Promise<string>;
 };
 
+/** Ota-ona hisoboti (bazaga bog'liq qism tashqaridan). Ota-onaga kirish (taklif kodi) shart emas. */
+export type ParentsPort = {
+  link(parent: TgUser & { last_name?: string }, code: string): Promise<{ status: "linked" | "already" | "invalid" | "self" | "full"; studentName?: string }>;
+  reports(parentId: number): Promise<string[]>;
+  unlink(parentId: number): Promise<number>;
+};
+
 export type BotConfig = {
   token: string;
   /** Mini App manzili, masalan https://daraja.example/exam (faqat https) */
   webAppUrl: string;
   access?: AccessPort;
   reports?: ReportsPort;
+  parents?: ParentsPort;
   /** Testlar uchun: berilsa, getMe so'rovi yuborilmaydi */
   botInfo?: BotFullInfo;
 };
@@ -57,13 +65,16 @@ export const TEXTS = {
     "DARAJA hozir yopiq pilot rejimida.\n\n" +
     "Kirish uchun sizga berilgan taklif havolasini oching yoki taklif kodini shu yerga yuboring (masalan: DRJ-7K3Q9X).",
   granted: "✅ Taklif kodi qabul qilindi, sizga kirish ochildi.",
+  parentLinked: (name: string) =>
+    `✅ Siz ${name} hisobotiga ulandingiz.\n\nHar yakshanba ertalab haftalik hisobot keladi: mock imtihon natijalari, kunlik test faolligi, kuchli va zaif mavzular.\n\n/farzand — hozirgi hisobot\n/stop — hisobotni to'xtatish`,
+  parentInvalid: "Bu havola eskirgan yoki noto'g'ri. Farzandingizdan ilovadagi Profil → «Ota-ona hisoboti» orqali yangi havola so'rang.",
   invalid: "Bu taklif kodi topilmadi, o'chirilgan yoki joylar tugagan. Kodni tekshirib, qayta yuboring.",
 } as const;
 
 /** Oddiy xabar taklif kodiga o'xshaydimi (oddiy so'zlarni kod deb hisoblamaslik uchun raqam yoki "-" shart). */
 const looksLikeCode = (s: string) => /^(?=.*[0-9-])[A-Za-z0-9-]{4,32}$/.test(s.trim());
 
-export function createBot({ token, webAppUrl, access, reports, botInfo }: BotConfig) {
+export function createBot({ token, webAppUrl, access, reports, parents, botInfo }: BotConfig) {
   if (!/^https:\/\//.test(webAppUrl)) throw new Error("Mini App manzili https:// bilan boshlanishi kerak");
 
   const bot = new Bot(token, botInfo ? { botInfo } : undefined);
@@ -88,6 +99,12 @@ export function createBot({ token, webAppUrl, access, reports, botInfo }: BotCon
 
   pm.command("start", async (ctx) => {
     const payload = ctx.match.trim(); // t.me/<bot>?start=KOD
+    if (parents && /^p_/i.test(payload)) {
+      const r = await parents.link(ctx.from, payload);
+      if (r.status === "linked" || r.status === "already")
+        return ctx.reply(r.status === "linked" ? TEXTS.parentLinked(r.studentName!) : `Siz allaqachon ${r.studentName} hisobotiga ulangansiz.\n\n/farzand — hozirgi hisobot, /stop — to'xtatish.`);
+      return ctx.reply(r.status === "self" ? "Bu havola ota-onangiz uchun — uni ularga yuboring." : r.status === "full" ? "Bu o'quvchiga ulanish limiti tugagan." : TEXTS.parentInvalid);
+    }
     if (payload) return redeemAndReply(ctx, payload);
     if (await has(ctx.from)) return ctx.reply(TEXTS.start, { reply_markup: keyboard() });
     return ctx.reply(TEXTS.closed);
@@ -96,6 +113,18 @@ export function createBot({ token, webAppUrl, access, reports, botInfo }: BotCon
   pm.command("help", async (ctx) =>
     (await has(ctx.from)) ? ctx.reply(TEXTS.help, { reply_markup: keyboard() }) : ctx.reply(TEXTS.closed),
   );
+
+  if (parents) {
+    pm.command("farzand", async (ctx) => {
+      const texts = await parents.reports(ctx.from.id);
+      if (!texts.length) return ctx.reply("Siz hech bir o'quvchi hisobotiga ulanmagansiz. Farzandingizdan havola so'rang.");
+      for (const t of texts) await ctx.reply(t);
+    });
+    pm.command("stop", async (ctx) => {
+      const n = await parents.unlink(ctx.from.id);
+      return ctx.reply(n ? "Hisobot to'xtatildi. Qayta ulanish uchun farzandingizdan yangi havola so'rang." : "Sizda faol hisobot yo'q.");
+    });
+  }
 
   // ADMIN_TELEGRAM_IDS ga qo'shish uchun o'z ID'ingizni bilish
   pm.command("id", (ctx) => ctx.reply(`Sizning Telegram ID: ${ctx.from.id}`));

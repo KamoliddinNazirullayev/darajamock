@@ -41,6 +41,7 @@ async function main() {
   await api.setMyCommands([
     { command: "start", description: "Imtihonni boshlash" },
     { command: "help", description: "Yordam" },
+    { command: "farzand", description: "Ota-ona: farzand hisoboti" },
   ]);
 
   const info = await api.getWebhookInfo();
