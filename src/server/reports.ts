@@ -47,7 +47,7 @@ export async function listReports(db: Db, opts: { openOnly?: boolean; limit?: nu
     .select({
       id: reports.id, variantId: reports.variantId, label: reports.questionLabel, reason: reports.reason,
       message: reports.message, resolved: reports.resolved, createdAt: reports.createdAt,
-      user: sql<string>`coalesce(${users.username}, ${users.firstName}, ${users.telegramId}::text)`,
+      user: sql<string>`coalesce(${users.fullName}, ${users.username}, ${users.firstName}, ${users.telegramId}::text)`,
     })
     .from(reports)
     .innerJoin(users, eq(users.id, reports.userId))

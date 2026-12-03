@@ -30,7 +30,13 @@ export type ResultDto = {
 };
 export type HistoryItem = { attemptId: number; variantId: string; status: string; submittedAt: string | null; scaledScore: number; level: string | null };
 export type RatingDto = { group: string | null; rows: Array<{ place: number; name: string; best: number; isMe: boolean }>; me: { place: number; best: number } | null; size: number };
-export type MeDto = { showInRating: boolean; history: HistoryItem[]; rating: RatingDto };
+export type ProfileDto = {
+  telegramId: number; username: string | null; firstName: string | null; lastName: string | null; photoUrl: string | null;
+  fullName: string | null; displayName: string; region: string | null; school: string | null; grade: string | null; targetLevel: string | null;
+  registered: boolean; registeredAt: string | null; memberSince: string; group: string | null; showInRating: boolean;
+};
+export type ProfileForm = { fullName: string; region: string; school: string; grade: string; targetLevel: string | null };
+export type MeDto = { showInRating: boolean; profile: ProfileDto; history: HistoryItem[]; rating: RatingDto };
 export type PracticeDto = { variantId: string; topics: Array<{ id: string; label: string; count: number }>; questions: QuestionDto[] };
 export type CheckDto = { label: string; units: Array<{ key: string; given: string | null; correct: boolean; expected: string }> };
 export type ExamInfo = { variantId: string; label: string; authors: string[]; durationMin: number; questions: number; best: number | null; attempts: number; inProgress: boolean };
@@ -46,7 +52,7 @@ function headers(): HeadersInit {
 async function call<T>(url: string, init?: RequestInit): Promise<T> {
   const res = await fetch(url, { ...init, headers: headers(), cache: "no-store" });
   const body = await res.json().catch(() => ({}));
-  if (!res.ok) throw Object.assign(new Error(body.error ?? "Xatolik"), { status: res.status });
+  if (!res.ok) throw Object.assign(new Error(body.error ?? "Xatolik"), { status: res.status, fields: body.fields });
   return body as T;
 }
 
@@ -57,6 +63,8 @@ export const api = {
   submit: (id: number) => call<ResultDto>(`/api/attempts/${id}/submit`, { method: "POST" }),
   result: (id: number) => call<ResultDto>(`/api/attempts/${id}/result`),
   me: () => call<MeDto>("/api/me"),
+  profile: () => call<ProfileDto>("/api/profile"),
+  saveProfile: (f: ProfileForm) => call<ProfileDto>("/api/profile", { method: "PUT", body: JSON.stringify(f) }),
   setShowInRating: (v: boolean) => call<{ showInRating: boolean }>("/api/me", { method: "PUT", body: JSON.stringify({ showInRating: v }) }),
   exams: () => call<ExamInfo[]>("/api/exams"),
   report: (variantId: string, label: string, reason: ReportReason, message: string) =>

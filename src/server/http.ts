@@ -14,7 +14,10 @@ export async function handle(req: Request, fn: (ctx: { db: Db; userId: number })
     const user = await authenticate(db, req);
     return json(await fn({ db, userId: user.id }));
   } catch (e) {
-    if (e instanceof ApiError) return json({ error: e.message }, e.status);
+    if (e instanceof ApiError) {
+      const fields = (e as ApiError & { fields?: Record<string, string> }).fields;
+      return json(fields ? { error: e.message, fields } : { error: e.message }, e.status);
+    }
     console.error(e);
     return json({ error: "Ichki xatolik" }, 500);
   }

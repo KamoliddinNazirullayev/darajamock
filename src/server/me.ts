@@ -1,6 +1,7 @@
 import { and, asc, desc, eq, isNotNull, ne, sql } from "drizzle-orm";
 import { attempts, exams, invites, users } from "@/db/schema";
 import { ApiError, type Db } from "./attempts";
+import { displayName, validateProfile } from "@/lib/profile";
 
 const finished = ne(attempts.status, "in_progress");
 
@@ -36,6 +37,7 @@ export async function rating(db: Db, userId: number, limit = 10) {
     .select({
       userId: users.id,
       firstName: users.firstName,
+      fullName: users.fullName,
       show: users.showInRating,
       best: sql<number>`max(${attempts.scaledScore})::float`,
     })
@@ -47,7 +49,7 @@ export async function rating(db: Db, userId: number, limit = 10) {
 
   const rows = best.map((r, i) => ({
     place: i + 1,
-    name: r.userId === userId ? "Siz" : r.show && r.firstName ? r.firstName : "Ishtirokchi",
+    name: r.userId === userId ? "Siz" : r.show && (r.fullName || r.firstName) ? (r.fullName || r.firstName)! : "Ishtirokchi",
     best: r.best,
     isMe: r.userId === userId,
   }));
@@ -59,9 +61,45 @@ export async function rating(db: Db, userId: number, limit = 10) {
   };
 }
 
+/** Klientga ko'rinadigan profil (telegram id ham — foydalanuvchining o'zi uchun). */
+export async function profile(db: Db, userId: number) {
+  const [u] = await db.select().from(users).where(eq(users.id, userId));
+  if (!u) throw new ApiError(404, "Foydalanuvchi topilmadi");
+  return {
+    telegramId: u.telegramId,
+    username: u.username,
+    firstName: u.firstName,
+    lastName: u.lastName,
+    photoUrl: u.photoUrl,
+    fullName: u.fullName,
+    displayName: displayName(u),
+    region: u.region,
+    school: u.school,
+    grade: u.grade,
+    targetLevel: u.targetLevel,
+    registered: !!u.registeredAt,
+    registeredAt: u.registeredAt,
+    memberSince: u.createdAt,
+    group: u.inviteCode,
+    showInRating: u.showInRating,
+  };
+}
+
 export async function overview(db: Db, userId: number) {
-  const [me] = await db.select({ showInRating: users.showInRating }).from(users).where(eq(users.id, userId));
-  return { showInRating: me?.showInRating ?? false, history: await history(db, userId), rating: await rating(db, userId) };
+  const p = await profile(db, userId);
+  return { showInRating: p.showInRating, profile: p, history: await history(db, userId), rating: await rating(db, userId) };
+}
+
+/** Anketani saqlaydi (birinchi marta — ro'yxatdan o'tish, keyin — tahrirlash). */
+export async function saveProfile(db: Db, userId: number, raw: unknown, now = new Date()) {
+  const v = validateProfile(raw);
+  if (!v.ok) throw Object.assign(new ApiError(400, Object.values(v.errors)[0]), { fields: v.errors });
+  const [cur] = await db.select({ at: users.registeredAt }).from(users).where(eq(users.id, userId));
+  await db
+    .update(users)
+    .set({ ...v.value, registeredAt: cur?.at ?? now })
+    .where(eq(users.id, userId));
+  return profile(db, userId);
 }
 
 export async function setShowInRating(db: Db, userId: number, value: unknown) {

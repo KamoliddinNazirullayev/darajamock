@@ -1,5 +1,6 @@
 "use client";
-import type { ExamInfo, HistoryItem, MeDto } from "@/lib/api-client";
+import type { ExamInfo, HistoryItem, MeDto, ProfileDto } from "@/lib/api-client";
+import { Avatar } from "./Account";
 import { haptic } from "@/lib/tg";
 import { IconCheck, IconChevronRight, IconCloudCheck, IconDoc, IconInfo, IconListCheck, IconPencil, IconTarget, IconTimer, IconTrophy } from "./icons";
 
@@ -20,6 +21,8 @@ const RULES = [
 type Props = {
   busy: boolean;
   me: MeDto | null;
+  profile: ProfileDto | null;
+  onOpenProfile: () => void;
   exams: ExamInfo[] | null;
   variant: string;
   onSelectVariant: (variantId: string) => void;
@@ -56,7 +59,7 @@ function Chart({ items }: { items: HistoryItem[] }) {
   );
 }
 
-export function Home({ busy, me, exams, variant, onSelectVariant, onStart, onReplayIntro, onOpenResult, onPractice, onToggleRating }: Props) {
+export function Home({ busy, me, profile, onOpenProfile, exams, variant, onSelectVariant, onStart, onReplayIntro, onOpenResult, onPractice, onToggleRating }: Props) {
   const cur = exams?.find((e) => e.variantId === variant);
   const vnum = (v: string) => v.replace(/^v0?/i, "");
   const hist = me?.history ?? [];
@@ -67,8 +70,19 @@ export function Home({ busy, me, exams, variant, onSelectVariant, onStart, onRep
   return (
     <>
       <main className="screen enter">
-        <p className="t-foot muted" style={{ margin: "8px 0 0", textTransform: "uppercase", fontWeight: 600 }}>Tarix · Milliy sertifikat</p>
-        <h1 className="t-large">Mock imtihon</h1>
+        <div className="home-head">
+          <div>
+            <p className="t-foot muted" style={{ margin: "8px 0 0", textTransform: "uppercase", fontWeight: 600 }}>
+              {profile?.registered ? `Salom, ${profile.displayName.split(" ")[0]}` : "Tarix · Milliy sertifikat"}
+            </p>
+            <h1 className="t-large">Mock imtihon</h1>
+          </div>
+          {profile && (
+            <button className="avatar-btn" onClick={() => { haptic.tap(); onOpenProfile(); }} aria-label="Profil">
+              <Avatar p={profile} size={40} />
+            </button>
+          )}
+        </div>
 
         <section className="hero">
           <div className="eyebrow">Variant {vnum(variant)}{cur?.label ? ` · ${cur.label}` : ""}</div>

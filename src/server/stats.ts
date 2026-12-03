@@ -18,6 +18,7 @@ export async function examStats(db: Db, variantId = "v07") {
     .select({
       total: sql<number>`count(*)::int`,
       withAccess: sql<number>`count(${users.accessGrantedAt})::int`,
+      registered: sql<number>`count(${users.registeredAt})::int`,
     })
     .from(users);
   const [a] = await db
@@ -73,7 +74,7 @@ export function statsText(s: NonNullable<Awaited<ReturnType<typeof examStats>>>)
   return [
     `📊 Statistika (${s.variantId.toUpperCase()})`,
     "",
-    `Foydalanuvchilar: ${s.users.total} (kirish bor: ${s.users.withAccess})`,
+    `Foydalanuvchilar: ${s.users.total} (kirish bor: ${s.users.withAccess}, profil to'ldirgan: ${s.users.registered})`,
     `Imtihon boshlaganlar: ${s.attempts.people} kishi`,
     `Urinishlar: ${s.attempts.started} (yakunlangan ${s.attempts.finished}, davom etmoqda ${s.attempts.inProgress})`,
     `O'rtacha ball: ${s.attempts.avg ?? "—"} / 75 · eng yuqori: ${s.attempts.best ?? "—"}`,
@@ -95,8 +96,9 @@ export async function teacherGroups(db: Db, teacherTelegramId: number) {
     .select({
       code: users.inviteCode,
       userId: users.id,
-      name: sql<string>`coalesce(${users.firstName}, ${users.username}, ${users.telegramId}::text)`,
+      name: sql<string>`coalesce(${users.fullName}, ${users.firstName}, ${users.username}, ${users.telegramId}::text)`,
       username: users.username,
+      school: users.school,
       best: sql<number | null>`max(${attempts.scaledScore}) filter (where ${attempts.status} <> 'in_progress')::float`,
       tries: sql<number>`count(${attempts.id}) filter (where ${attempts.status} <> 'in_progress')::int`,
     })
@@ -120,7 +122,7 @@ export function groupsText(groups: Awaited<ReturnType<typeof teacherGroups>>) {
       const done = g.members.filter((m) => m.tries > 0);
       const avg = done.length ? Math.round((done.reduce((s, m) => s + (m.best ?? 0), 0) / done.length) * 10) / 10 : null;
       const lines = g.members.length
-        ? g.members.map((m, i) => `${i + 1}. ${m.name}${m.username ? ` (@${m.username})` : ""} — ${m.tries ? `${m.best} ball, ${m.tries} urinish` : "hali topshirmagan"}`)
+        ? g.members.map((m, i) => `${i + 1}. ${m.name}${m.username ? ` (@${m.username})` : ""}${m.school ? `, ${m.school}` : ""} — ${m.tries ? `${m.best} ball, ${m.tries} urinish` : "hali topshirmagan"}`)
         : ["Hali hech kim qo'shilmagan"];
       return [`👥 ${g.note ?? g.code} (${g.code})`, `A'zolar: ${g.members.length} · topshirgan: ${done.length}${avg !== null ? ` · o'rtacha eng yaxshi ball: ${avg}` : ""}`, ...lines].join("\n");
     })
@@ -130,7 +132,7 @@ export function groupsText(groups: Awaited<ReturnType<typeof teacherGroups>>) {
 /** Barcha variantlar bo'yicha qisqa jadval (/stats argumentsiz). */
 export async function overviewText(db: Db) {
   const [u] = await db
-    .select({ total: sql<number>`count(*)::int`, withAccess: sql<number>`count(${users.accessGrantedAt})::int` })
+    .select({ total: sql<number>`count(*)::int`, withAccess: sql<number>`count(${users.accessGrantedAt})::int`, registered: sql<number>`count(${users.registeredAt})::int` })
     .from(users);
   const rows = await db
     .select({
@@ -151,7 +153,7 @@ export async function overviewText(db: Db) {
   return [
     "📊 Umumiy statistika",
     "",
-    `Foydalanuvchilar: ${u.total} (kirish bor: ${u.withAccess})`,
+    `Foydalanuvchilar: ${u.total} (kirish bor: ${u.withAccess}, profil to'ldirgan: ${u.registered})`,
     "",
     ...lines,
     "",

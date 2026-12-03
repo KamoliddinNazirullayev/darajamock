@@ -239,3 +239,41 @@ describe("variantlar ro'yxati", () => {
     expect(list[0].inProgress).toBe(true);
   });
 });
+
+describe("profil", () => {
+  it("yangi foydalanuvchi registered=false; anketa tekshiriladi va saqlanadi; Telegram rasmi yoziladi", async () => {
+    const { profile, saveProfile } = await import("./me");
+    const u = await upsertUser(db, { id: 70, first_name: "Ali", last_name: "Valiyev", photo_url: "https://t.me/i/userpic/320/x.jpg" });
+    let p = await profile(db, u.id);
+    expect(p).toMatchObject({ registered: false, displayName: "Ali Valiyev", photoUrl: "https://t.me/i/userpic/320/x.jpg" });
+
+    await expect(saveProfile(db, u.id, { fullName: "A", region: "xyz", grade: "11" })).rejects.toMatchObject({ status: 400 });
+    const err = await saveProfile(db, u.id, {}).catch((e) => e);
+    expect(Object.keys(err.fields).sort()).toEqual(["fullName", "grade", "region"]);
+
+    p = await saveProfile(db, u.id, { fullName: "  Ali   Valiyev ", region: "samarqand", grade: "11", school: "12-maktab", targetLevel: "B+" }, T0);
+    expect(p).toMatchObject({ registered: true, fullName: "Ali Valiyev", region: "samarqand", grade: "11", school: "12-maktab", targetLevel: "B+", displayName: "Ali Valiyev" });
+    // tahrirlash: ro'yxatdan o'tgan sana o'zgarmaydi
+    p = await saveProfile(db, u.id, { fullName: "Ali Valiyev", region: "toshkent_sh", grade: "talaba", targetLevel: "zzz" }, at(100));
+    expect(p.registeredAt).toEqual(T0);
+    expect(p).toMatchObject({ region: "toshkent_sh", school: null, targetLevel: null });
+
+    // bot update'ida rasm/familiya kelmasa — eskisi saqlanadi; http bo'lmagan rasm qabul qilinmaydi
+    await upsertUser(db, { id: 70, first_name: "Ali" });
+    await upsertUser(db, { id: 70, first_name: "Ali", photo_url: "javascript:alert(1)" });
+    p = await profile(db, u.id);
+    expect(p).toMatchObject({ lastName: "Valiyev", photoUrl: "https://t.me/i/userpic/320/x.jpg" });
+  });
+
+  it("reyting va o'qituvchi ro'yxatida anketa ismi ishlatiladi", async () => {
+    const { saveProfile } = await import("./me");
+    const inv = await createInvite(db, { maxUses: 5, note: "11-A" });
+    await db.update(invites).set({ teacherId: 900 }).where(eq(invites.code, inv.code));
+    const { user } = await takeExam(1, inv.code, { "1": KEY1 }, { name: "Ali" });
+    await saveProfile(db, user.id, { fullName: "Ali Valiyev", region: "samarqand", grade: "11", school: "12-maktab" });
+    await setShowInRating(db, user.id, true);
+    const other = await takeExam(2, inv.code, {}, { name: "Vali" });
+    expect((await rating(db, other.user.id)).rows[0].name).toBe("Ali Valiyev");
+    expect(groupsText(await teacherGroups(db, 900))).toContain("Ali Valiyev, 12-maktab");
+  });
+});
