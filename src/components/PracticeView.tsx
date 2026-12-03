@@ -124,6 +124,7 @@ export function PracticeView({ onExit, onReport }: { onExit: () => void; onRepor
                 {allRight ? <><IconCheck size={20} /> To&apos;g&apos;ri!</> : <><IconInfo size={20} /> Xato. To&apos;g&apos;ri javob yashil bilan belgilangan.</>}
               </div>
             )}
+            {res?.explanation && <div className="explain"><b>Izoh</b>{res.explanation}</div>}
             {error && <p className="err t-foot" style={{ margin: "10px 4px 0" }}>{error}</p>}
           </div>
         )}

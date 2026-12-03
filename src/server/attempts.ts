@@ -223,8 +223,8 @@ export async function getResult(db: Db, userId: number, attemptId: number, now =
     submittedAt: a.submittedAt,
     units: unitDtos,
     topics: topicSummary(unitDtos),
-    // xatolarni ko'rib chiqish uchun savol matnlari (payload: kalitsiz)
-    questions: rows.map((r) => ({ position: r.position, label: r.label, type: r.type, payload: r.payload })),
+    // xatolarni ko'rib chiqish uchun savol matnlari (payload: kalitsiz); izoh faqat tekshirilgan savollarda
+    questions: rows.map((r) => ({ position: r.position, label: r.label, type: r.type, payload: r.payload, explanation: r.verified ? r.explanation : null })),
   };
 }
 

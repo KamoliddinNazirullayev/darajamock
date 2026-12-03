@@ -24,6 +24,9 @@ export const questions = pgTable(
     answerKey: jsonb("answer_key").notNull(), // kalit — hech qachon klientga yuborilmaydi
     flags: jsonb("flags").notNull().default([]),
     verified: boolean("verified").notNull().default(false),
+    explanation: text("explanation"), // "nega aynan shu javob" — o'quvchiga faqat verified bo'lsa va javobdan keyin
+    editedAt: timestamp("edited_at", { withTimezone: true }), // panelda tahrirlangan: deploy importi bu qatorni qayta yozmaydi
+    editedBy: bigint("edited_by", { mode: "number" }), // telegram id
   },
   (t) => [uniqueIndex("questions_exam_position").on(t.examId, t.position)],
 );
@@ -99,5 +102,16 @@ export const reports = pgTable("reports", {
   reason: text("reason").notNull(), // question | options | image | answer | other
   message: text("message"),
   resolved: boolean("resolved").notNull().default(false),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** Savol tahrirlari tarixi (admin/o'qituvchi paneli). */
+export const questionEdits = pgTable("question_edits", {
+  id: serial("id").primaryKey(),
+  questionId: integer("question_id").notNull().references(() => questions.id, { onDelete: "cascade" }),
+  editorTelegramId: bigint("editor_telegram_id", { mode: "number" }).notNull(),
+  before: jsonb("before").notNull(),
+  after: jsonb("after").notNull(),
+  keyChanged: boolean("key_changed").notNull().default(false),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });

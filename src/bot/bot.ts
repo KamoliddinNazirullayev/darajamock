@@ -128,7 +128,7 @@ export function createBot({ token, webAppUrl, access, reports, botInfo }: BotCon
 
     admin.command("admin", (ctx) =>
       ctx.reply(
-        "Admin buyruqlari:\n" +
+        "Admin buyruqlari:\n(savollarni tahrirlash: ilovada Profil → Kontent paneli)\n" +
           "/invite 30 11-A — taklif havolasi (30 joy)\n/invites — kodlar ro'yxati\n/disable KOD — kodni o'chirish\n" +
           (reports
             ? "/stats — barcha variantlar · /stats v08 — batafsil, eng qiyin savollar\n/reports — xato xabarlari\n/resolve ID — xabarni hal qilindi deb belgilash\n" +

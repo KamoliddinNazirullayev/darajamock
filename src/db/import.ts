@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { and, eq, isNull, notInArray } from "drizzle-orm";
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 import { exams, questions } from "./schema";
 import type { PreparedExam } from "@/lib/exam-import";
@@ -19,19 +19,27 @@ export async function importExam(db: PgDatabase<PgQueryResultHKT>, prepared: Pre
       .onConflictDoUpdate({ target: exams.variantId, set: values })
       .returning({ id: exams.id });
 
-    await tx.delete(questions).where(eq(questions.examId, exam.id));
-    await tx.insert(questions).values(
-      prepared.questions.map((q) => ({
-        examId: exam.id,
-        position: q.position,
-        label: q.label,
-        type: q.type,
-        payload: q.payload,
-        answerKey: q.answerKey,
-        flags: q.flags,
-        verified: q.verified,
-      })),
-    );
-    return { examId: exam.id, questions: prepared.questions.length };
+    // Panelda tahrirlangan (edited_at bor) qatorlar saqlanadi: baza — asosiy manba.
+    // Qolganlari JSON'dan yangilanadi; JSON'da yo'q pozitsiyalar (tahrirlanmagan bo'lsa) o'chiriladi.
+    const positions = prepared.questions.map((q) => q.position);
+    await tx.delete(questions).where(and(eq(questions.examId, exam.id), isNull(questions.editedAt), notInArray(questions.position, positions)));
+    let kept = 0;
+    for (const q of prepared.questions) {
+      const row = {
+        examId: exam.id, position: q.position, label: q.label, type: q.type,
+        payload: q.payload, answerKey: q.answerKey, flags: q.flags, verified: q.verified,
+      };
+      const res = await tx
+        .insert(questions)
+        .values(row)
+        .onConflictDoUpdate({
+          target: [questions.examId, questions.position],
+          set: { label: row.label, type: row.type, payload: row.payload, answerKey: row.answerKey, flags: row.flags, verified: row.verified },
+          setWhere: isNull(questions.editedAt),
+        })
+        .returning({ id: questions.id });
+      if (!res.length) kept++;
+    }
+    return { examId: exam.id, questions: prepared.questions.length, keptEdited: kept };
   });
 }

@@ -1,7 +1,7 @@
 "use client";
 import { tg } from "./tg";
 
-export type QuestionDto = { position: number; label: string; type: string; payload: any; variantId?: string };
+export type QuestionDto = { position: number; label: string; type: string; payload: any; variantId?: string; explanation?: string | null };
 export type AttemptState = {
   attemptId: number;
   variantId: string;
@@ -38,8 +38,11 @@ export type ProfileDto = {
 export type ProfileForm = { fullName: string; region: string; school: string; grade: string; targetLevel: string | null };
 export type MeDto = { showInRating: boolean; profile: ProfileDto; history: HistoryItem[]; rating: RatingDto };
 export type PracticeDto = { variantId: string; topics: Array<{ id: string; label: string; count: number }>; questions: QuestionDto[] };
-export type CheckDto = { label: string; units: Array<{ key: string; given: string | null; correct: boolean; expected: string }> };
+export type CheckDto = { label: string; explanation?: string | null; units: Array<{ key: string; given: string | null; correct: boolean; expected: string }> };
 export type ExamInfo = { variantId: string; label: string; authors: string[]; durationMin: number; questions: number; best: number | null; attempts: number; inProgress: boolean };
+export type AdminExam = { variantId: string; label: string; total: number; verified: number; flagged: number };
+export type AdminQuestion = { id: number; variantId: string; position: number; label: string; type: string; payload: any; answerKey: any; flags: string[]; verified: boolean; explanation: string | null; editedAt: string | null; history?: Array<{ at: string; by: number; keyChanged: boolean }> };
+export type QueueItem = { id: number; variantId: string; label: string; verified: boolean; reasons: string[]; reports: number };
 export type ReportReason = "question" | "options" | "answer" | "image" | "other";
 
 function headers(): HeadersInit {
@@ -67,6 +70,12 @@ export const api = {
   saveProfile: (f: ProfileForm) => call<ProfileDto>("/api/profile", { method: "PUT", body: JSON.stringify(f) }),
   setShowInRating: (v: boolean) => call<{ showInRating: boolean }>("/api/me", { method: "PUT", body: JSON.stringify({ showInRating: v }) }),
   exams: () => call<ExamInfo[]>("/api/exams"),
+  admin: () => call<{ role: "admin" | "teacher"; exams: AdminExam[] }>("/api/admin"),
+  adminQuestions: (variant: string) => call<AdminQuestion[]>(`/api/admin/questions?variant=${encodeURIComponent(variant)}`),
+  adminQuestion: (id: number) => call<AdminQuestion>(`/api/admin/questions/${id}`),
+  adminSave: (id: number, body: unknown) => call<{ changed: boolean; regraded: { attempts: number; changed: number } | null; question: AdminQuestion }>(`/api/admin/questions/${id}`, { method: "PUT", body: JSON.stringify(body) }),
+  adminQueue: () => call<{ total: number; items: QueueItem[] }>("/api/admin/queue"),
+  adminResolve: (variantId: string, label: string) => call<{ resolved: number }>("/api/admin/reports", { method: "POST", body: JSON.stringify({ variantId, label }) }),
   report: (variantId: string, label: string, reason: ReportReason, message: string) =>
     call<{ ok: true; id: number }>("/api/reports", { method: "POST", body: JSON.stringify({ variantId, label, reason, message }) }),
   practice: (topic?: string) => call<PracticeDto>(`/api/practice${topic ? `?topic=${encodeURIComponent(topic)}` : ""}`),

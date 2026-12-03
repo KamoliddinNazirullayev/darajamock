@@ -401,3 +401,9 @@ dl { margin: 0; } dl > div { display: flex; gap: 10px; margin: 6px 0; } dt { fon
 .chip-btn { min-height: 36px; padding: 0 14px; border: 0; border-radius: 18px; background: var(--bg-2); font-size: 15px; cursor: pointer; transition: background .2s, color .2s; }
 .chip-btn[aria-checked="true"] { background: var(--tint); color: #fff; font-weight: 600; }
 .section-f.err { color: var(--red); }
+
+/* ---------- Kontent paneli ---------- */
+.letter-pick { flex: none; width: 34px; height: 34px; border-radius: 50%; border: 0; background: var(--fill); font-weight: 700; cursor: pointer; }
+.letter-pick.on { background: var(--green); color: #fff; }
+.explain { margin-top: 12px; padding: 12px 14px; border-radius: 12px; background: color-mix(in srgb, var(--tint) 10%, transparent); font-size: 15px; line-height: 20px; white-space: pre-wrap; }
+.explain b { display: block; margin-bottom: 4px; color: var(--tint); }
