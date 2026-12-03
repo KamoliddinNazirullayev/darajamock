@@ -1,14 +1,17 @@
 import { and, eq, isNull, lt, ne, gt } from "drizzle-orm";
-import { attempts } from "@/db/schema";
+import { attempts, users } from "@/db/schema";
 import { GRACE_SEC, expireAttempt, type Db } from "./attempts";
-import { notifyResult } from "./notify";
+import { notifyResult, sendStatus } from "./notify";
+import { reminderRecipients } from "./daily";
 
 /**
  * Kunlik vazifa (Vercel Cron, Hobby rejasida kuniga 1 marta):
  * 1) vaqti o'tgan, lekin hech kim ochmagan urinishlarni yakunlaydi (baholaydi);
- * 2) natijasi hali yuborilmagan yakunlangan urinishlar haqida foydalanuvchiga xabar beradi (oxirgi 7 kun).
+ * 2) natijasi hali yuborilmagan yakunlangan urinishlar haqida foydalanuvchiga xabar beradi (oxirgi 7 kun);
+ * 3) kunlik test eslatmasi (04:00 UTC = 09:00 Toshkent): faol, eslatmasi yoqilgan, bugun test qilmaganlarga.
+ *    Telegram limiti (~30 xabar/s) uchun xabarlar orasida pauza; botni bloklaganlarda eslatma o'chiriladi.
  */
-export async function dailyJob(db: Db, now = new Date()) {
+export async function dailyJob(db: Db, now = new Date(), opts: { pauseMs?: number } = {}) {
   const overdue = await db
     .select()
     .from(attempts)
@@ -21,5 +24,14 @@ export async function dailyJob(db: Db, now = new Date()) {
     .where(and(ne(attempts.status, "in_progress"), isNull(attempts.notifiedAt), gt(attempts.submittedAt, new Date(now.getTime() - 7 * 86400_000))));
   let sent = 0;
   for (const p of pending) if (await notifyResult(db, p.id, now)) sent++;
-  return { expired: overdue.length, notified: sent };
+  const pause = opts.pauseMs ?? 40;
+  let reminded = 0;
+  for (const r of await reminderRecipients(db, now)) {
+    const st = await sendStatus(r.telegramId, r.text);
+    if (st === "off") break;
+    if (st === "ok") reminded++;
+    if (st === "blocked") await db.update(users).set({ dailyReminder: false }).where(eq(users.id, r.userId));
+    if (pause) await new Promise((res) => setTimeout(res, pause));
+  }
+  return { expired: overdue.length, notified: sent, reminded };
 }

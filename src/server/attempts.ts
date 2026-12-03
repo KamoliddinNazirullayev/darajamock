@@ -5,6 +5,7 @@ import { gradeUnits, type AnswerMap } from "@/lib/scoring";
 import { unitsFromRows } from "./units";
 import type { Unit } from "@/lib/exam-schema";
 import { topicLabel, TOPIC_IDS } from "@/lib/topics";
+import { addAttemptMistakes } from "./daily";
 
 export type Db = PgDatabase<PgQueryResultHKT>;
 
@@ -153,6 +154,7 @@ async function finalize(db: Db, attemptId: number, status: "submitted" | "expire
   const saved = await db.select().from(answers).where(eq(answers.attemptId, attemptId));
   const map: AnswerMap = Object.fromEntries(saved.map((s) => [s.unitKey, s.value]));
   const grade = gradeUnits(units, map);
+  let finalizedNow = false;
 
   await db.transaction(async (tx) => {
     for (const r of grade.units) {
@@ -162,7 +164,7 @@ async function finalize(db: Db, attemptId: number, status: "submitted" | "expire
         .set({ isCorrect: r.correct, pointsAwarded: r.awarded.toFixed(2) })
         .where(and(eq(answers.attemptId, attemptId), eq(answers.unitKey, r.key)));
     }
-    await tx
+    const done = await tx
       .update(attempts)
       .set({
         status,
@@ -171,8 +173,12 @@ async function finalize(db: Db, attemptId: number, status: "submitted" | "expire
         scaledScore: grade.scaled.toFixed(1),
         level: grade.level,
       })
-      .where(and(eq(attempts.id, attemptId), eq(attempts.status, "in_progress")));
+      .where(and(eq(attempts.id, attemptId), eq(attempts.status, "in_progress")))
+      .returning({ id: attempts.id });
+    finalizedNow = done.length > 0;
   });
+  // xato savollar xatolar daftariga (faqat shu chaqiruv yakunlagan bo'lsa — takrorlanmasin)
+  if (finalizedNow) await addAttemptMistakes(db, attemptId, at);
 }
 
 export async function submitAttempt(db: Db, userId: number, attemptId: number, now = new Date()) {

@@ -1,5 +1,5 @@
 "use client";
-import type { ExamInfo, HistoryItem, MeDto, ProfileDto } from "@/lib/api-client";
+import type { DailyOverview, ExamInfo, HistoryItem, MeDto, ProfileDto } from "@/lib/api-client";
 import { Avatar } from "./Account";
 import { haptic } from "@/lib/tg";
 import { IconCheck, IconChevronRight, IconCloudCheck, IconDoc, IconInfo, IconListCheck, IconPencil, IconTarget, IconTimer, IconTrophy } from "./icons";
@@ -22,6 +22,9 @@ type Props = {
   busy: boolean;
   me: MeDto | null;
   profile: ProfileDto | null;
+  daily: DailyOverview | null;
+  onDaily: () => void;
+  onNotebook: () => void;
   onOpenProfile: () => void;
   exams: ExamInfo[] | null;
   variant: string;
@@ -59,7 +62,7 @@ function Chart({ items }: { items: HistoryItem[] }) {
   );
 }
 
-export function Home({ busy, me, profile, onOpenProfile, exams, variant, onSelectVariant, onStart, onReplayIntro, onOpenResult, onPractice, onToggleRating }: Props) {
+export function Home({ busy, me, profile, daily, onDaily, onNotebook, onOpenProfile, exams, variant, onSelectVariant, onStart, onReplayIntro, onOpenResult, onPractice, onToggleRating }: Props) {
   const cur = exams?.find((e) => e.variantId === variant);
   const vnum = (v: string) => v.replace(/^v0?/i, "");
   const hist = me?.history ?? [];
@@ -93,6 +96,21 @@ export function Home({ busy, me, profile, onOpenProfile, exams, variant, onSelec
             <div className="stat"><b>{cur?.durationMin ?? 90}</b><span>daqiqa</span></div>
             <div className="stat"><b>{cur?.best ?? "—"}</b><span>{cur?.best != null ? "eng yaxshi" : "maks. 75"}</span></div>
           </div>
+        </section>
+
+        <section className="daily-cards">
+          <button className="daily-card" onClick={() => { haptic.tap(); onDaily(); }}>
+            <span className="dc-top"><span className="flame">🔥</span><b>{daily?.streak.current ?? 0}</b></span>
+            <span className="dc-title">Kunlik test</span>
+            <span className="dc-sub">
+              {daily?.today?.status === "submitted" ? `Bajarildi · ${daily.today.correct}/${daily.today.total}` : daily?.today?.status === "in_progress" ? "Davom ettirish" : "10 savol · 15 daqiqa"}
+            </span>
+          </button>
+          <button className="daily-card nb" onClick={() => { haptic.tap(); onNotebook(); }}>
+            <span className="dc-top"><span className="flame">📕</span><b>{daily?.notebook ?? 0}</b></span>
+            <span className="dc-title">Xatolar daftari</span>
+            <span className="dc-sub">{daily?.notebook ? "Takrorlash" : "Hozircha bo'sh"}</span>
+          </button>
         </section>
 
         {exams && exams.length > 1 && (

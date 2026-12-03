@@ -62,6 +62,7 @@ export const users = pgTable("users", {
   grade: text("grade"), // "9".."11", "litsey", "talaba", "boshqa"
   targetLevel: text("target_level"), // A+ .. C
   registeredAt: timestamp("registered_at", { withTimezone: true }), // anketa to'ldirilgan vaqt; null = yangi foydalanuvchi
+  dailyReminder: boolean("daily_reminder").notNull().default(true), // kunlik test eslatmasi (bot)
 });
 
 export const attempts = pgTable("attempts", {
@@ -115,3 +116,39 @@ export const questionEdits = pgTable("question_edits", {
   keyChanged: boolean("key_changed").notNull().default(false),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
+
+/** Xatolar daftari: savol (variant + yorliq) bo'yicha. Ketma-ket 2 marta to'g'ri yechilsa — cleared. */
+export const notebook = pgTable(
+  "notebook",
+  {
+    id: serial("id").primaryKey(),
+    userId: integer("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    variantId: text("variant_id").notNull(),
+    label: text("label").notNull(),
+    topic: text("topic"),
+    streak: integer("streak").notNull().default(0), // ketma-ket to'g'ri javoblar
+    misses: integer("misses").notNull().default(1),
+    addedAt: timestamp("added_at", { withTimezone: true }).notNull().defaultNow(),
+    lastSeenAt: timestamp("last_seen_at", { withTimezone: true }),
+    clearedAt: timestamp("cleared_at", { withTimezone: true }),
+  },
+  (t) => [uniqueIndex("notebook_user_question").on(t.userId, t.variantId, t.label)],
+);
+
+/** Kunlik mini-test: kuniga bitta (Toshkent kuni), 10 savol, 15 daqiqa (deadline serverda). */
+export const dailyTests = pgTable(
+  "daily_tests",
+  {
+    id: serial("id").primaryKey(),
+    userId: integer("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    day: text("day").notNull(), // YYYY-MM-DD (Asia/Tashkent)
+    items: jsonb("items").notNull(), // [{ variantId, label }]
+    answers: jsonb("answers").notNull().default({}), // { "0": "B", ... }
+    startedAt: timestamp("started_at", { withTimezone: true }).notNull().defaultNow(),
+    deadlineAt: timestamp("deadline_at", { withTimezone: true }).notNull(),
+    submittedAt: timestamp("submitted_at", { withTimezone: true }),
+    correct: integer("correct"),
+    total: integer("total").notNull(),
+  },
+  (t) => [uniqueIndex("daily_user_day").on(t.userId, t.day)],
+);

@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { api, unitKeys, type AttemptState, type ExamInfo, type MeDto, type ProfileDto, type ResultDto } from "@/lib/api-client";
+import { api, unitKeys, type AttemptState, type DailyOverview, type ExamInfo, type MeDto, type ProfileDto, type ResultDto } from "@/lib/api-client";
 import { haptic, prefs, syncTheme, tg } from "@/lib/tg";
 import { QuestionView } from "@/components/QuestionView";
 import { Onboarding } from "@/components/Onboarding";
@@ -11,9 +11,10 @@ import { PracticeView } from "@/components/PracticeView";
 import { Toast } from "@/components/Sheet";
 import { LoginView, ProfileFormView, ProfileView } from "@/components/Account";
 import { AdminPanel } from "@/components/AdminPanel";
+import { DailyView, NotebookView } from "@/components/Daily";
 import { IconChevronLeft, IconChevronRight, IconGrid, IconLock, IconTimer, IconInfo } from "@/components/icons";
 
-type Phase = "loading" | "welcome" | "login" | "register" | "home" | "profile" | "editProfile" | "admin" | "exam" | "result" | "practice" | "error" | "closed";
+type Phase = "loading" | "welcome" | "login" | "register" | "home" | "profile" | "editProfile" | "admin" | "daily" | "notebook" | "exam" | "result" | "practice" | "error" | "closed";
 type SaveStatus = "idle" | "saving" | "saved" | "failed";
 
 function fmt(sec: number) {
@@ -38,6 +39,7 @@ export default function ExamApp() {
   const [me, setMe] = useState<MeDto | null>(null);
   const [profile, setProfile] = useState<ProfileDto | null>(null);
   const [isEditor, setIsEditor] = useState(false);
+  const [daily, setDaily] = useState<DailyOverview | null>(null);
   const [reportFor, setReportFor] = useState<{ variantId: string; label: string } | null>(null);
   const [exams, setExams] = useState<ExamInfo[] | null>(null);
   const [variant, setVariant] = useState<string>(() => prefs.get("variant") ?? "v07");
@@ -185,6 +187,7 @@ export default function ExamApp() {
       // tanlangan variant ro'yxatda bo'lmasa (masalan o'chirilgan) — birinchisi
       setVariant((v) => (list.some((e) => e.variantId === v) ? v : list[0]?.variantId ?? v));
     }).catch(() => setExams([]));
+    api.daily().then(setDaily).catch(() => {});
     try { const m = await api.me(); setMe(m); setProfile(m.profile); } catch (e: any) { if (e?.status === 403) { setError(e.message); setPhase("closed"); } }
   }, []);
   useEffect(() => { if (phase === "home" || phase === "profile") loadMe(); }, [phase, loadMe]);
@@ -235,6 +238,11 @@ export default function ExamApp() {
       />
     );
 
+  if (phase === "daily")
+    return <DailyView onExit={() => { setPhase("home"); window.scrollTo(0, 0); }} />;
+  if (phase === "notebook")
+    return <NotebookView onExit={() => { setPhase("home"); window.scrollTo(0, 0); }} />;
+
   if (phase === "admin")
     return <AdminPanel onExit={() => { setPhase("profile"); window.scrollTo(0, 0); }} />;
 
@@ -248,6 +256,11 @@ export default function ExamApp() {
           onEdit={() => { setPhase("editProfile"); window.scrollTo(0, 0); }}
           onReplayIntro={() => setPhase("welcome")}
           onOpenAdmin={isEditor ? () => { setPhase("admin"); window.scrollTo(0, 0); } : undefined}
+          daily={daily}
+          onToggleReminder={async (v) => {
+            setDaily((d) => (d ? { ...d, reminder: v } : d));
+            try { await api.setReminder(v); } catch { showToast("Saqlab bo'lmadi"); }
+          }}
         />
         {toast && <Toast text={toast} />}
       </>
@@ -281,6 +294,9 @@ export default function ExamApp() {
         busy={busy}
         me={me}
         profile={profile}
+        daily={daily}
+        onDaily={() => { setPhase("daily"); window.scrollTo(0, 0); }}
+        onNotebook={() => { setPhase("notebook"); window.scrollTo(0, 0); }}
         onOpenProfile={() => { setPhase("profile"); window.scrollTo(0, 0); }}
         exams={exams}
         variant={variant}

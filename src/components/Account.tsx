@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { api, type HistoryItem, type ProfileDto, type ProfileForm } from "@/lib/api-client";
+import { api, type DailyOverview, type HistoryItem, type ProfileDto, type ProfileForm } from "@/lib/api-client";
 import { GRADES, REGIONS, TARGET_LEVELS } from "@/lib/profile";
 import { haptic } from "@/lib/tg";
 import { IconCheck, IconChevronLeft, IconChevronRight, IconDoc, IconFlag, IconLock, IconPencil } from "./icons";
@@ -146,7 +146,7 @@ const fmtDate = (iso: string | null) =>
   iso ? new Date(iso).toLocaleDateString("en-GB", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "Asia/Tashkent" }).replace(/\//g, ".") : "—";
 
 /** Profil sahifasi: ma'lumotlar, statistika, tahrirlash. */
-export function ProfileView({ p, history, onEdit, onBack, onReplayIntro, onOpenAdmin }: { p: ProfileDto; history: HistoryItem[]; onEdit: () => void; onBack: () => void; onReplayIntro: () => void; onOpenAdmin?: () => void }) {
+export function ProfileView({ p, history, onEdit, onBack, onReplayIntro, onOpenAdmin, daily, onToggleReminder }: { p: ProfileDto; history: HistoryItem[]; onEdit: () => void; onBack: () => void; onReplayIntro: () => void; onOpenAdmin?: () => void; daily?: DailyOverview | null; onToggleReminder?: (v: boolean) => void }) {
   const best = history.length ? Math.max(...history.map((h) => h.scaledScore)) : null;
   const avg = history.length ? Math.round((history.reduce((s, h) => s + h.scaledScore, 0) / history.length) * 10) / 10 : null;
   const region = p.region ? REGIONS[p.region as keyof typeof REGIONS] ?? p.region : null;
@@ -167,6 +167,20 @@ export function ProfileView({ p, history, onEdit, onBack, onReplayIntro, onOpenA
       </div>
       {p.targetLevel && best !== null && (
         <p className="section-f" style={{ marginTop: 10 }}>Maqsad: <b>{p.targetLevel}</b> daraja. Natija taxminiy (rasmiy Rasch emas).</p>
+      )}
+
+      {daily && (
+        <section className="section">
+          <h2 className="section-h">Kunlik test</h2>
+          <div className="group">
+            <div className="row"><span className="grow">🔥 Joriy seriya</span><span className="value">{daily.streak.current} kun</span></div>
+            <div className="row"><span className="grow">🏆 Eng uzun seriya</span><span className="value">{daily.streak.best} kun</span></div>
+            <div className="row">
+              <span className="grow">Bot eslatmasi (09:00)</span>
+              <button type="button" role="switch" className="switch" aria-checked={daily.reminder} aria-label="Bot eslatmasi" onClick={() => { haptic.select(); onToggleReminder?.(!daily.reminder); }} />
+            </div>
+          </div>
+        </section>
       )}
 
       <section className="section">

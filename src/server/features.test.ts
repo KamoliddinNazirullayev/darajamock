@@ -211,8 +211,8 @@ describe("bildirishnomalar va kunlik vazifa", () => {
     await saveAnswer(db, u1.id, a1.attemptId, "1", KEY1, at(5));
     const a2 = await startAttempt(db, u2.id, "v07", at(100));
 
-    const res = await dailyJob(db, at(120));
-    expect(res).toEqual({ expired: 1, notified: 1 });
+    const res = await dailyJob(db, at(120), { pauseMs: 0 });
+    expect(res).toMatchObject({ expired: 1, notified: 1 });
     const [row1] = await db.select().from(attempts).where(eq(attempts.id, a1.attemptId));
     const [row2] = await db.select().from(attempts).where(eq(attempts.id, a2.attemptId));
     expect(row1.status).toBe("expired");
@@ -221,7 +221,7 @@ describe("bildirishnomalar va kunlik vazifa", () => {
     expect(sent[0].text).toContain("vaqti tugadi");
     expect((await getResult(db, u1.id, a1.attemptId)).units.find((u) => u.key === "1")!.correct).toBe(true);
 
-    expect(await dailyJob(db, at(130))).toEqual({ expired: 0, notified: 0 }); // qayta ishga tushsa takrorlamaydi
+    expect(await dailyJob(db, at(130), { pauseMs: 0 })).toMatchObject({ expired: 0, notified: 0 }); // qayta ishga tushsa takrorlamaydi
   });
 });
 

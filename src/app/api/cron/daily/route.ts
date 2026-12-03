@@ -6,6 +6,8 @@ import { dailyJob } from "@/server/cron";
  * CRON_SECRET o'rnatilgan bo'lsa Vercel "Authorization: Bearer <CRON_SECRET>" yuboradi va faqat shu qabul qilinadi.
  * O'rnatilmagan bo'lsa faqat Vercel cron user-agent'i qabul qilinadi (vazifa idempotent: begona chaqiruv zarar qilmaydi).
  */
+export const maxDuration = 60; // eslatmalar ko'p bo'lsa
+
 export async function GET(req: Request) {
   const secret = process.env.CRON_SECRET;
   const ok = secret
