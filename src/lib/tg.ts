@@ -13,6 +13,7 @@ export type TgWebApp = {
   onEvent?(event: string, cb: () => void): void;
   offEvent?(event: string, cb: () => void): void;
   isVersionAtLeast?(v: string): boolean;
+  openTelegramLink?(url: string): void;
   HapticFeedback?: {
     impactOccurred(style: "light" | "medium" | "heavy" | "rigid" | "soft"): void;
     notificationOccurred(type: "error" | "success" | "warning"): void;

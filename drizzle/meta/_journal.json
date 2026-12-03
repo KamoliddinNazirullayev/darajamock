@@ -71,6 +71,13 @@
       "when": 1796325996404,
       "tag": "0009_cards",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796326369682,
+      "tag": "0010_parents",
+      "breakpoints": true
     }
   ]
 }

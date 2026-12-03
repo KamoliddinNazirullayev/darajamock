@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 
 /** iOS bottom sheet: grabber, sarlavha, o'ng tomonda yopish tugmasi. */
 export function Sheet({ title, onClose, action, children }: { title: string; onClose: () => void; action?: ReactNode; children: ReactNode }) {
@@ -10,7 +11,8 @@ export function Sheet({ title, onClose, action, children }: { title: string; onC
     window.addEventListener("keydown", onKey);
     return () => { document.body.style.overflow = prev; window.removeEventListener("keydown", onKey); };
   }, [onClose]);
-  return (
+  // body'ga portal: ota elementdagi transform (kirish animatsiyasi) position:fixed ni buzmasin
+  return createPortal(
     <>
       <div className="scrim" onClick={onClose} />
       <div className="sheet" role="dialog" aria-modal="true" aria-label={title}>
@@ -21,7 +23,8 @@ export function Sheet({ title, onClose, action, children }: { title: string; onC
         </div>
         {children}
       </div>
-    </>
+    </>,
+    document.body,
   );
 }
 

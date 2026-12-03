@@ -58,6 +58,7 @@ export type MyAssignment = { id: number; title: string; note: string | null; due
 export type CardsOverview = { total: number; learned: number; due: number; fresh: number; hidden: number; boxes: number[] };
 export type FlashCard = { id: string; text: string; topic: string | null; topicLabel: string | null; variantIds: string[]; box: number };
 export type CardCheck = { id: string; correct: boolean; given: number | null; year: number; box: number; dueDay: string; diff: number | null };
+export type ParentsDto = { parents: Array<{ id: number; name: string; since: string }>; code: { code: string; expiresAt: string } | null; max: number; link: string | null; startCommand: string | null };
 export type ReportReason = "question" | "options" | "answer" | "image" | "other";
 
 function headers(): HeadersInit {
@@ -102,6 +103,9 @@ export const api = {
   setReminder: (reminder: boolean) => call<{ reminder: boolean }>("/api/daily", { method: "PUT", body: JSON.stringify({ reminder }) }),
   notebook: () => call<NotebookDto>("/api/notebook"),
   cards: () => call<CardsOverview>("/api/cards"),
+  parents: () => call<ParentsDto>("/api/parents"),
+  parentCode: () => call<ParentsDto>("/api/parents", { method: "POST" }),
+  removeParent: (id: number) => call<ParentsDto>("/api/parents", { method: "DELETE", body: JSON.stringify({ id }) }),
   cardsSession: () => call<{ cards: FlashCard[] }>("/api/cards/session"),
   cardsCheck: (id: string, answer: string) => call<CardCheck>("/api/cards/check", { method: "POST", body: JSON.stringify({ id, answer }) }),
   notebookQuestions: (topic?: string) => call<Array<QuestionDto & { streak: number }>>(`/api/notebook/questions${topic ? `?topic=${encodeURIComponent(topic)}` : ""}`),

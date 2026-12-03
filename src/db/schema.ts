@@ -226,3 +226,25 @@ export const cardProgress = pgTable(
   },
   (t) => [uniqueIndex("card_progress_user_card").on(t.userId, t.cardId)],
 );
+
+/** Ota-onani ulash kodi: o'quvchi yaratadi (7 kun amal qiladi), ota-ona botda /start p_KOD bilan ulanadi. */
+export const parentCodes = pgTable("parent_codes", {
+  code: text("code").primaryKey(),
+  userId: integer("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+});
+
+/** Ota-ona ↔ o'quvchi: haftalik hisobot bot orqali. O'quvchi istalgan vaqtda uzadi, ota-ona /stop bilan. */
+export const parentLinks = pgTable(
+  "parent_links",
+  {
+    id: serial("id").primaryKey(),
+    studentId: integer("student_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    parentTelegramId: bigint("parent_telegram_id", { mode: "number" }).notNull(),
+    parentName: text("parent_name"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    lastSentAt: timestamp("last_sent_at", { withTimezone: true }),
+  },
+  (t) => [uniqueIndex("parent_links_student_parent").on(t.studentId, t.parentTelegramId)],
+);

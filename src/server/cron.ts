@@ -1,17 +1,19 @@
 import { and, eq, isNull, lt, ne, gt } from "drizzle-orm";
-import { attempts, users } from "@/db/schema";
+import { attempts, parentLinks, users } from "@/db/schema";
 import { GRACE_SEC, expireAttempt, type Db } from "./attempts";
 import { notifyResult, sendStatus } from "./notify";
 import { reminderRecipients } from "./daily";
 import { dueReminders } from "./teacher";
 import { dailyReport, setMeta } from "./monitor";
 import { notifyAdmins } from "./notify";
+import { markSent, weeklyRecipients, weeklyReport } from "./parents";
 
 /**
  * Kunlik vazifa (Vercel Cron, Hobby rejasida kuniga 1 marta):
  * 1) vaqti o'tgan, lekin hech kim ochmagan urinishlarni yakunlaydi (baholaydi);
  * 2) natijasi hali yuborilmagan yakunlangan urinishlar haqida foydalanuvchiga xabar beradi (oxirgi 7 kun);
  * 3) kunlik test eslatmasi (04:00 UTC = 09:00 Toshkent): faol, eslatmasi yoqilgan, bugun test qilmaganlarga.
+ * 4) yakshanba kuni ota-onalarga haftalik hisobot (bloklagan ota-ona bog'lanishi o'chadi).
  *    Telegram limiti (~30 xabar/s) uchun xabarlar orasida pauza; botni bloklaganlarda eslatma o'chiriladi.
  */
 export async function dailyJob(db: Db, now = new Date(), opts: { pauseMs?: number } = {}) {
@@ -41,7 +43,18 @@ export async function dailyJob(db: Db, now = new Date(), opts: { pauseMs?: numbe
     if ((await sendStatus(r.telegramId, r.text)) === "ok") homework++;
     if (pause) await new Promise((res) => setTimeout(res, pause));
   }
-  const result = { expired: overdue.length, notified: sent, reminded, homework };
+  // 4) yakshanba: ota-onalarga haftalik hisobot
+  let parents = 0;
+  for (const l of await weeklyRecipients(db, now)) {
+    const text = await weeklyReport(db, l.studentId, now).catch((e) => { console.error("OTA-ONA HISOBOTI:", e); return null; });
+    if (!text) continue;
+    const st = await sendStatus(l.parentTelegramId, text);
+    if (st === "off") break;
+    if (st === "ok") { parents++; await markSent(db, l.id, now); }
+    if (st === "blocked") await db.delete(parentLinks).where(eq(parentLinks.id, l.id));
+    if (pause) await new Promise((res) => setTimeout(res, pause));
+  }
+  const result = { expired: overdue.length, notified: sent, reminded, homework, parents };
   // kechagi kun hisoboti adminlarga; oxirgi ishga tushish /health uchun
   const report = await dailyReport(db, now);
   await notifyAdmins(report.text);
