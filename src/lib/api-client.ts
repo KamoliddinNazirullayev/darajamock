@@ -43,6 +43,11 @@ export type ExamInfo = { variantId: string; label: string; authors: string[]; du
 export type AdminExam = { variantId: string; label: string; total: number; verified: number; flagged: number };
 export type AdminQuestion = { id: number; variantId: string; position: number; label: string; type: string; payload: any; answerKey: any; flags: string[]; verified: boolean; explanation: string | null; editedAt: string | null; history?: Array<{ at: string; by: number; keyChanged: boolean }> };
 export type QueueItem = { id: number; variantId: string; label: string; verified: boolean; reasons: string[]; reports: number };
+export type DailyOverview = { today: { status: "submitted" | "expired" | "in_progress"; correct: number | null; total: number } | null; streak: { current: number; best: number; doneToday: boolean }; last: Array<{ day: string; correct: number | null; total: number }>; reminder: boolean; notebook: number };
+export type DailyState = { id: number; day: string; status: "submitted" | "in_progress"; secondsLeft: number; questions: Array<QuestionDto & { index: number }>; answers: Record<string, string>; result?: DailyResult };
+export type DailyResult = { correct: number; total: number; items: Array<{ index: number; variantId: string; label: string; correct: boolean; given: string | null; expected: string | null; explanation: string | null }>; streak?: { current: number; best: number } };
+export type NotebookDto = { count: number; cleared: number; topics: Array<{ id: string; label: string; count: number }>; items: Array<{ variantId: string; label: string; topic: string | null; streak: number; misses: number }> };
+export type NotebookCheck = CheckDto & { allCorrect: boolean; streak: number; cleared: boolean; need: number };
 export type ReportReason = "question" | "options" | "answer" | "image" | "other";
 
 function headers(): HeadersInit {
@@ -70,6 +75,14 @@ export const api = {
   saveProfile: (f: ProfileForm) => call<ProfileDto>("/api/profile", { method: "PUT", body: JSON.stringify(f) }),
   setShowInRating: (v: boolean) => call<{ showInRating: boolean }>("/api/me", { method: "PUT", body: JSON.stringify({ showInRating: v }) }),
   exams: () => call<ExamInfo[]>("/api/exams"),
+  daily: () => call<DailyOverview>("/api/daily"),
+  dailyStart: () => call<DailyState>("/api/daily", { method: "POST" }),
+  dailyAnswer: (index: number, value: string) => call<{ ok: true }>("/api/daily/answer", { method: "PUT", body: JSON.stringify({ index, value }) }),
+  dailySubmit: () => call<DailyResult>("/api/daily/submit", { method: "POST" }),
+  setReminder: (reminder: boolean) => call<{ reminder: boolean }>("/api/daily", { method: "PUT", body: JSON.stringify({ reminder }) }),
+  notebook: () => call<NotebookDto>("/api/notebook"),
+  notebookQuestions: (topic?: string) => call<Array<QuestionDto & { streak: number }>>(`/api/notebook/questions${topic ? `?topic=${encodeURIComponent(topic)}` : ""}`),
+  notebookCheck: (variantId: string, label: string, answers: Record<string, string>) => call<NotebookCheck>("/api/notebook/check", { method: "POST", body: JSON.stringify({ variantId, label, answers }) }),
   admin: () => call<{ role: "admin" | "teacher"; exams: AdminExam[] }>("/api/admin"),
   adminQuestions: (variant: string) => call<AdminQuestion[]>(`/api/admin/questions?variant=${encodeURIComponent(variant)}`),
   adminQuestion: (id: number) => call<AdminQuestion>(`/api/admin/questions/${id}`),

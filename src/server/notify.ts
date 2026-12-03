@@ -33,6 +33,21 @@ export async function sendSafe(chatId: number, text: string, extra?: Parameters<
   }
 }
 
+/** Holat bilan yuborish: "blocked" — foydalanuvchi botni bloklagan yoki chat yo'q (403/400 chat not found). */
+export async function sendStatus(chatId: number, text: string): Promise<"ok" | "blocked" | "error" | "off"> {
+  const a = telegramApi();
+  if (!a) return "off";
+  try {
+    await a.sendMessage(chatId, text, { link_preview_options: { is_disabled: true } });
+    return "ok";
+  } catch (e: any) {
+    const code = e?.error_code;
+    if (code === 403 || (code === 400 && /chat not found/i.test(e?.description ?? ""))) return "blocked";
+    console.error(`XABAR YUBORILMADI (${chatId}): ${describeTelegramError(e)}`);
+    return "error";
+  }
+}
+
 export async function notifyAdmins(text: string) {
   await Promise.all([...adminIds()].map((id) => sendSafe(id, text)));
 }
