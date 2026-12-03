@@ -46,6 +46,7 @@ export default function ExamApp() {
   const [marked, setMarkedState] = useState<string[]>([]);
   const [me, setMe] = useState<MeDto | null>(null);
   const [profile, setProfile] = useState<ProfileDto | null>(null);
+  const [practiceTopic, setPracticeTopic] = useState<string | null>(null);
   const [isEditor, setIsEditor] = useState(false);
   const [daily, setDaily] = useState<DailyOverview | null>(null);
   const [isTeacher, setIsTeacher] = useState(false);
@@ -283,6 +284,7 @@ export default function ExamApp() {
       isEditor={isEditor}
       onNav={(id: NavId) => {
         if (id === "notebook" || id === "cards") setBackTo("home");
+        setPracticeTopic(null);
         if (id === "results" || id === "stats" || id === "home" || id === "profile") loadMe();
         setPhase(id); window.scrollTo(0, 0);
       }}
@@ -388,7 +390,8 @@ export default function ExamApp() {
         onSelectVariant={(v) => { setVariant(v); prefs.set("variant", v); }}
         onStart={() => begin(variant)}
         onOpenResult={(id) => { setBackTo("home"); openResult(id); }}
-        onPractice={() => { setPhase("practice"); window.scrollTo(0, 0); }}
+        onPractice={(t) => { setPracticeTopic(t ?? null); setPhase("practice"); window.scrollTo(0, 0); }}
+        onGoalChanged={(level) => setProfile((p) => (p ? { ...p, targetLevel: level } : p))}
         onToggleRating={async (v) => {
           setMe((m) => (m ? { ...m, showInRating: v } : m));
           try { await api.setShowInRating(v); await loadMe(); } catch { showToast("Saqlab bo'lmadi"); loadMe(); }
@@ -401,7 +404,7 @@ export default function ExamApp() {
   if (phase === "practice")
     return wrap(
       <>
-        <PracticeView onExit={() => { setPhase("home"); window.scrollTo(0, 0); }} onReport={report} />
+        <PracticeView topic={practiceTopic} onExit={() => { setPracticeTopic(null); setPhase("home"); window.scrollTo(0, 0); }} onReport={report} />
         {reportSheet}
         {toast && <Toast text={toast} />}
       </>

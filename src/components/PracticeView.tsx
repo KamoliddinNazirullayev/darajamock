@@ -10,7 +10,7 @@ import { IconCheck, IconChevronLeft, IconChevronRight, IconInfo } from "./icons"
  * Mashq rejimi: mavzu tanlanadi, savollar birma-bir; "Tekshirish" javobni darhol baholaydi.
  * Vaqt yo'q, javoblar saqlanmaydi va natijaga kirmaydi.
  */
-export function PracticeView({ onExit, onReport }: { onExit: () => void; onReport: (variantId: string, label: string) => void }) {
+export function PracticeView({ onExit, onReport, topic }: { onExit: () => void; onReport: (variantId: string, label: string) => void; topic?: string | null }) {
   const [topics, setTopics] = useState<PracticeDto["topics"] | null>(null);
   const [hidden, setHidden] = useState(0);
   const [set, setSet] = useState<PracticeDto | null>(null);
@@ -22,7 +22,13 @@ export function PracticeView({ onExit, onReport }: { onExit: () => void; onRepor
   const [error, setError] = useState("");
 
   useEffect(() => {
-    api.practice().then((d) => { setTopics(d.topics); setHidden(d.hidden ?? 0); }).catch((e) => setError(e.message));
+    api.practice().then((d) => {
+      setTopics(d.topics); setHidden(d.hidden ?? 0);
+      // Maqsadim rejasidan: zaif mavzu darhol ochiladi
+      const t = topic ? d.topics.find((x) => x.id === topic) : undefined;
+      if (t) pick(t.id, t.label);
+    }).catch((e) => setError(e.message));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   useEffect(() => { window.scrollTo(0, 0); }, [idx, set]);
 

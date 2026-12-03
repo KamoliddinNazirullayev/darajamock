@@ -61,6 +61,7 @@ export const users = pgTable("users", {
   school: text("school"),
   grade: text("grade"), // "9".."11", "litsey", "talaba", "boshqa"
   targetLevel: text("target_level"), // A+ .. C
+  examDate: text("exam_date"), // Maqsadim: rejalashtirilgan imtihon kuni YYYY-MM-DD (Toshkent)
   registeredAt: timestamp("registered_at", { withTimezone: true }), // anketa to'ldirilgan vaqt; null = yangi foydalanuvchi
   dailyReminder: boolean("daily_reminder").notNull().default(true), // kunlik test eslatmasi (bot)
 });
