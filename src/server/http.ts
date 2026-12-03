@@ -2,6 +2,8 @@ import { ApiError } from "./attempts";
 import { getDb } from "@/db/client";
 import { authenticate } from "./auth";
 import type { Db } from "./attempts";
+import { reportErrorSafe } from "./monitor";
+import { defer } from "./notify";
 
 export function json(data: unknown, status = 200) {
   return Response.json(data, { status, headers: { "Cache-Control": "no-store" } });
@@ -19,6 +21,8 @@ export async function handle(req: Request, fn: (ctx: { db: Db; userId: number })
       return json(fields ? { error: e.message, fields } : { error: e.message }, e.status);
     }
     console.error(e);
+    const route = `${req.method} ${new URL(req.url).pathname}`;
+    defer(() => reportErrorSafe(getDb, route, e)); // adminlarga (10 daqiqada bir imzo)
     return json({ error: "Ichki xatolik" }, 500);
   }
 }

@@ -6,6 +6,7 @@ import { invites } from "@/db/schema";
 import { examStats, groupsText, overviewText, statsText, teacherGroups } from "@/server/stats";
 import { listReports, REPORT_REASONS, resolveReport, type ReportReason } from "@/server/reports";
 import { normalizeCode } from "@/server/access";
+import { health } from "@/server/monitor";
 import { botToken } from "./secret";
 
 let cached: ReturnType<typeof createBot> | null = null;
@@ -31,6 +32,7 @@ function dbReports(): ReportsPort {
       const s = await examStats(getDb(), id);
       return s ? statsText(s) : `${arg} varianti topilmadi.`;
     },
+    health: async () => (await health(getDb())).text,
     reports: async () => {
       const rows = await listReports(getDb(), { openOnly: true });
       if (!rows.length) return "Ochiq xato xabarlari yo'q ✅";

@@ -4,6 +4,8 @@ import { GRACE_SEC, expireAttempt, type Db } from "./attempts";
 import { notifyResult, sendStatus } from "./notify";
 import { reminderRecipients } from "./daily";
 import { dueReminders } from "./teacher";
+import { dailyReport, setMeta } from "./monitor";
+import { notifyAdmins } from "./notify";
 
 /**
  * Kunlik vazifa (Vercel Cron, Hobby rejasida kuniga 1 marta):
@@ -39,5 +41,10 @@ export async function dailyJob(db: Db, now = new Date(), opts: { pauseMs?: numbe
     if ((await sendStatus(r.telegramId, r.text)) === "ok") homework++;
     if (pause) await new Promise((res) => setTimeout(res, pause));
   }
-  return { expired: overdue.length, notified: sent, reminded, homework };
+  const result = { expired: overdue.length, notified: sent, reminded, homework };
+  // kechagi kun hisoboti adminlarga; oxirgi ishga tushish /health uchun
+  const report = await dailyReport(db, now);
+  await notifyAdmins(report.text);
+  await setMeta(db, "cron.last", result, now);
+  return result;
 }

@@ -2,6 +2,7 @@ import { and, asc, desc, eq, isNotNull, ne, sql } from "drizzle-orm";
 import { attempts, exams, invites, users } from "@/db/schema";
 import { ApiError, type Db } from "./attempts";
 import { displayName, validateProfile } from "@/lib/profile";
+import { track } from "./monitor";
 
 const finished = ne(attempts.status, "in_progress");
 
@@ -99,6 +100,7 @@ export async function saveProfile(db: Db, userId: number, raw: unknown, now = ne
     .update(users)
     .set({ ...v.value, registeredAt: cur?.at ?? now })
     .where(eq(users.id, userId));
+  if (!cur?.at) await track(db, userId, "profile_done", now);
   return profile(db, userId);
 }
 

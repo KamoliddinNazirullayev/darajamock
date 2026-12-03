@@ -6,6 +6,7 @@ import { unitsFromRows } from "./units";
 import type { Unit } from "@/lib/exam-schema";
 import { topicLabel, TOPIC_IDS } from "@/lib/topics";
 import { addAttemptMistakes } from "./daily";
+import { track } from "./monitor";
 
 export type Db = PgDatabase<PgQueryResultHKT>;
 
@@ -178,7 +179,11 @@ async function finalize(db: Db, attemptId: number, status: "submitted" | "expire
     finalizedNow = done.length > 0;
   });
   // xato savollar xatolar daftariga (faqat shu chaqiruv yakunlagan bo'lsa — takrorlanmasin)
-  if (finalizedNow) await addAttemptMistakes(db, attemptId, at);
+  if (finalizedNow) {
+    await addAttemptMistakes(db, attemptId, at);
+    const [a] = await db.select({ u: attempts.userId }).from(attempts).where(eq(attempts.id, attemptId));
+    if (a) await track(db, a.u, "exam_finished", at);
+  }
 }
 
 export async function submitAttempt(db: Db, userId: number, attemptId: number, now = new Date()) {
