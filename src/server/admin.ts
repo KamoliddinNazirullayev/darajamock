@@ -264,9 +264,9 @@ export async function reviewQueue(db: Db, opts: { minAttempts?: number; maxRate?
 }
 
 /** Panel: savolga tegishli ochiq xato xabarlarini hal qilingan deb belgilash. */
-export async function resolveQuestionReports(db: Db, variantId: string, label: string) {
-  const rows = await db.update(reports).set({ resolved: true })
+export async function resolveQuestionReports(db: Db, variantId: string, label: string, now = new Date()) {
+  const rows = await db.update(reports).set({ resolved: true, resolvedAt: now })
     .where(and(eq(reports.variantId, variantId), eq(reports.questionLabel, label), eq(reports.resolved, false)))
     .returning({ id: reports.id });
-  return { resolved: rows.length };
+  return { resolved: rows.length, ids: rows.map((r) => r.id) };
 }

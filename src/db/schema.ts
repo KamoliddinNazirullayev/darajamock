@@ -105,6 +105,8 @@ export const reports = pgTable("reports", {
   message: text("message"),
   resolved: boolean("resolved").notNull().default(false),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  resolvedAt: timestamp("resolved_at", { withTimezone: true }),
+  seenAt: timestamp("seen_at", { withTimezone: true }), // o'quvchi javobni "Mening xabarlarim"da ko'rgan
 });
 
 /** Savol tahrirlari tarixi (admin/o'qituvchi paneli). */

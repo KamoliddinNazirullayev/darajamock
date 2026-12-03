@@ -1,6 +1,8 @@
-import { and, desc, eq, gt, sql } from "drizzle-orm";
+import { and, desc, eq, gt, inArray, isNull, sql } from "drizzle-orm";
 import { exams, questions, reports, users } from "@/db/schema";
 import { ApiError, type Db } from "./attempts";
+import { sendSafe } from "./notify";
+import { variantNames } from "./variants";
 
 export const REPORT_REASONS = {
   question: "Savol matnida xato",
@@ -56,9 +58,84 @@ export async function listReports(db: Db, opts: { openOnly?: boolean; limit?: nu
     .limit(opts.limit ?? 15);
 }
 
-export async function resolveReport(db: Db, id: number) {
-  const rows = await db.update(reports).set({ resolved: true }).where(eq(reports.id, id)).returning({ id: reports.id });
-  return rows.length > 0;
+/** Bot /resolve ID. Yangi yopilgan bo'lsa — o'quvchiga xabar. */
+export async function resolveReport(db: Db, id: number, now = new Date()) {
+  const [r] = await db.select({ id: reports.id, resolved: reports.resolved }).from(reports).where(eq(reports.id, id));
+  if (!r) return false;
+  if (!r.resolved) {
+    await db.update(reports).set({ resolved: true, resolvedAt: now }).where(and(eq(reports.id, id), eq(reports.resolved, false)));
+    await notifyResolved(db, [id]);
+  }
+  return true;
+}
+
+export type ReportStatus = "open" | "fixed" | "reviewed";
+
+/** Holat: hal qilinmagan — "open"; xabardan keyin savol tahrirlangan — "fixed"; aks holda — "reviewed" (xato topilmadi yoki tuzatish kerak emas). */
+async function withStatus(db: Db, rows: Array<typeof reports.$inferSelect>) {
+  if (!rows.length) return [];
+  const qs = await db
+    .select({ v: exams.variantId, label: questions.label, editedAt: questions.editedAt })
+    .from(questions).innerJoin(exams, eq(exams.id, questions.examId))
+    .where(inArray(exams.variantId, [...new Set(rows.map((r) => r.variantId))]));
+  const edited = new Map(qs.map((q) => [`${q.v}:${q.label}`, q.editedAt]));
+  return rows.map((r) => {
+    const e = edited.get(`${r.variantId}:${r.questionLabel}`);
+    const status: ReportStatus = !r.resolved ? "open" : e && e > r.createdAt ? "fixed" : "reviewed";
+    return { r, status };
+  });
+}
+
+const STATUS_TEXT: Record<Exclude<ReportStatus, "open">, string> = { fixed: "savol tuzatildi", reviewed: "ko'rib chiqildi, o'zgartirish kerak emas" };
+
+/** Yangi yopilgan xabarlar egalariga bitta xabar (foydalanuvchi bo'yicha). Xato bo'lsa jim. */
+export async function notifyResolved(db: Db, ids: number[]) {
+  if (!ids.length) return;
+  try {
+    const rows = await db.select().from(reports).where(inArray(reports.id, ids));
+    const list = await withStatus(db, rows);
+    const vn = await variantNames(db);
+    const byUser = new Map<number, string[]>();
+    for (const { r, status } of list) {
+      if (status === "open") continue;
+      const line = `• ${vn(r.variantId)}, ${r.questionLabel}-topshiriq — ${STATUS_TEXT[status]}`;
+      byUser.set(r.userId, [...(byUser.get(r.userId) ?? []), line]);
+    }
+    if (!byUser.size) return;
+    const us = await db.select({ id: users.id, tg: users.telegramId }).from(users).where(inArray(users.id, [...byUser.keys()]));
+    for (const u of us) {
+      const lines = byUser.get(u.id)!;
+      await sendSafe(u.tg, `✅ ${lines.length > 1 ? "Xabarlaringiz" : "Xabaringiz"} ko'rib chiqildi:
+${lines.join("\n")}\n\nRahmat! Savollarni yaxshilashga yordam beryapsiz. Profil → Mening xabarlarim`);
+    }
+  } catch (e) {
+    console.error("notifyResolved:", e);
+  }
+}
+
+/** O'quvchi: o'z xabarlari va holati (yangisi tepada). */
+export async function myReports(db: Db, userId: number) {
+  const rows = await db.select().from(reports).where(eq(reports.userId, userId)).orderBy(desc(reports.createdAt), desc(reports.id)).limit(100);
+  const list = await withStatus(db, rows);
+  const vn = await variantNames(db);
+  const items = list.map(({ r, status }) => ({
+    id: r.id, variantId: r.variantId, variantName: vn(r.variantId), label: r.questionLabel,
+    reason: REPORT_REASONS[r.reason as ReportReason] ?? r.reason, message: r.message,
+    status, createdAt: r.createdAt, resolvedAt: r.resolvedAt, fresh: status !== "open" && !r.seenAt,
+  }));
+  return {
+    items,
+    open: items.filter((i) => i.status === "open").length,
+    fixed: items.filter((i) => i.status === "fixed").length,
+    fresh: items.filter((i) => i.fresh).length,
+  };
+}
+
+/** Javoblar ko'rildi (yangi belgisi o'chadi). */
+export async function markReportsSeen(db: Db, userId: number, now = new Date()) {
+  await db.update(reports).set({ seenAt: now })
+    .where(and(eq(reports.userId, userId), eq(reports.resolved, true), isNull(reports.seenAt)));
+  return { ok: true };
 }
 
 /** Adminlarga yuboriladigan qisqa matn. */

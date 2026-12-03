@@ -14,12 +14,13 @@ import { AdminPanel } from "@/components/AdminPanel";
 import { DailyView, NotebookView } from "@/components/Daily";
 import { CardsView } from "@/components/Cards";
 import { SavedView } from "@/components/Saved";
+import { ReportsView } from "@/components/Reports";
 import { BadgesView, ResultsListView, StatsView } from "@/components/Stats";
 import { setVariantNames } from "@/lib/variants";
 import { TeacherPanel } from "@/components/TeacherPanel";
 import { IconBookmark, IconChevronLeft, IconChevronRight, IconGrid, IconLock, IconTimer, IconInfo } from "@/components/icons";
 
-type Phase = "loading" | "welcome" | "login" | "register" | "home" | "profile" | "editProfile" | "admin" | "daily" | "notebook" | "cards" | "saved" | "stats" | "results" | "badges" | "teacher" | "exam" | "result" | "practice" | "error" | "closed";
+type Phase = "loading" | "welcome" | "login" | "register" | "home" | "profile" | "editProfile" | "admin" | "daily" | "notebook" | "cards" | "saved" | "reports" | "stats" | "results" | "badges" | "teacher" | "exam" | "result" | "practice" | "error" | "closed";
 type SaveStatus = "idle" | "saving" | "saved" | "failed";
 
 function fmt(sec: number) {
@@ -278,6 +279,8 @@ export default function ExamApp() {
     return <CardsView onExit={() => nav(backTo)} />;
   if (phase === "notebook")
     return <NotebookView onExit={() => nav(backTo)} />;
+  if (phase === "reports")
+    return <ReportsView onBack={() => nav("profile")} />;
   if (phase === "saved")
     return <SavedView onExit={() => nav("profile")} />;
   if (phase === "stats")
@@ -303,6 +306,7 @@ export default function ExamApp() {
           daily={daily}
           nav={{
             onSaved: () => nav("saved"),
+            onReports: () => nav("reports"),
             onStats: () => nav("stats"),
             onResults: () => nav("results"),
             onBadges: () => nav("badges"),

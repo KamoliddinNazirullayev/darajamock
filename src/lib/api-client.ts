@@ -75,6 +75,8 @@ export type MyStats = {
 export type SavedItem = QuestionDto & { variantId: string; topicLabel: string; savedAt: string };
 export type SavedDto = { items: SavedItem[]; hidden: number; total: number };
 export type SavedCheck = { allCorrect: boolean; units: Array<{ key: string; given: string | null; correct: boolean; expected: string }>; explanation: string | null };
+export type MyReport = { id: number; variantId: string; variantName: string; label: string; reason: string; message: string | null; status: "open" | "fixed" | "reviewed"; createdAt: string; resolvedAt: string | null; fresh: boolean };
+export type MyReportsDto = { items: MyReport[]; open: number; fixed: number; fresh: number };
 export type ReportReason = "question" | "options" | "answer" | "image" | "other";
 
 function headers(): HeadersInit {
@@ -101,6 +103,8 @@ export const api = {
   result: (id: number) => call<ResultDto>(`/api/attempts/${id}/result`),
   me: () => call<MeDto>("/api/me"),
   myStats: () => call<MyStats>("/api/me/stats"),
+  myReports: () => call<MyReportsDto>("/api/me/reports"),
+  myReportsSeen: () => call<{ ok: true }>("/api/me/reports/seen", { method: "POST" }),
   saved: () => call<SavedDto>("/api/saved"),
   savedKeys: () => call<{ keys: string[] }>("/api/saved?keys=1"),
   saveQuestion: (variantId: string, label: string) => call<{ saved: boolean }>("/api/saved", { method: "POST", body: JSON.stringify({ variantId, label }) }),
