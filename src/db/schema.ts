@@ -278,3 +278,15 @@ export const savedQuestions = pgTable(
   },
   (t) => [uniqueIndex("saved_questions_user_question").on(t.userId, t.variantId, t.label)],
 );
+
+/** Imtihondan keyingi fikr: har bir yakunlangan urinishga bitta (o'zgartirish mumkin). */
+export const examFeedback = pgTable("exam_feedback", {
+  id: serial("id").primaryKey(),
+  attemptId: integer("attempt_id").notNull().unique().references(() => attempts.id, { onDelete: "cascade" }),
+  userId: integer("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  rating: integer("rating").notNull(), // 1..5
+  tags: jsonb("tags").notNull().default([]), // FEEDBACK_TAGS kalitlari
+  comment: text("comment"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});

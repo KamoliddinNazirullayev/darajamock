@@ -207,6 +207,7 @@ describe("bot: admin hisobotlari va o'qituvchi", () => {
       stats: async () => "STATS",
       health: async () => "HEALTH",
       reports: async () => "REPORTS",
+      feedback: async (d) => `FEEDBACK ${d ?? "-"}`,
       resolve: async (id) => { resolved.push(id); return id === 5; },
       setTeacher: async (code, id) => { teachers.push([code, id]); return code.toUpperCase() === "DRJ-AAAA22"; },
       groups: async (id) => `GROUPS ${id}`,
@@ -233,6 +234,10 @@ describe("bot: admin hisobotlari va o'qituvchi", () => {
     expect(t.last()).toBe("STATS");
     await t.send("/reports");
     expect(t.last()).toBe("REPORTS");
+    await t.send("/feedback");
+    expect(t.last()).toBe("FEEDBACK -");
+    await t.send("/feedback 7");
+    expect(t.last()).toBe("FEEDBACK 7");
     await t.send("/resolve 5");
     expect(t.last()).toContain("hal qilindi");
     await t.send("/resolve 6");

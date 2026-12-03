@@ -1,5 +1,6 @@
 "use client";
 import { tg } from "./tg";
+import type { FeedbackDto } from "./feedback";
 
 export type QuestionDto = { position: number; label: string; type: string; payload: any; variantId?: string; explanation?: string | null };
 export type AttemptState = {
@@ -110,6 +111,8 @@ export const api = {
   result: (id: number) => call<ResultDto>(`/api/attempts/${id}/result`),
   me: () => call<MeDto>("/api/me"),
   myStats: () => call<MyStats>("/api/me/stats"),
+  feedback: (attemptId: number) => call<{ feedback: FeedbackDto | null }>(`/api/attempts/${attemptId}/feedback`),
+  sendFeedback: (attemptId: number, f: FeedbackDto) => call<{ feedback: FeedbackDto }>(`/api/attempts/${attemptId}/feedback`, { method: "PUT", body: JSON.stringify(f) }),
   goal: () => call<GoalDto>("/api/me/goal"),
   setGoal: (level: string | null, examDate: string | null) => call<GoalDto>("/api/me/goal", { method: "PUT", body: JSON.stringify({ level, examDate }) }),
   myReports: () => call<MyReportsDto>("/api/me/reports"),
