@@ -468,3 +468,23 @@ dl { margin: 0; } dl > div { display: flex; gap: 10px; margin: 6px 0; } dt { fon
 .parent-link { margin-top: 16px; padding: 14px; border-radius: 14px; background: var(--bg-2); }
 .pl-url { margin-top: 6px; font-size: 15px; font-weight: 600; word-break: break-all; color: var(--tint); }
 .tile.bg-green { font-size: 17px; }
+
+/* Yutuqlar */
+.badge-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.badge { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px 6px 12px; border: 0; border-radius: 16px; background: var(--bg-2); color: inherit; font: inherit; cursor: pointer; }
+.badge .b-emoji { font-size: 34px; line-height: 40px; filter: grayscale(1); opacity: .35; }
+.badge.on .b-emoji { filter: none; opacity: 1; }
+.badge .b-title { font-size: 12px; line-height: 15px; font-weight: 600; text-align: center; color: var(--label-2); }
+.badge.on .b-title { color: inherit; }
+.badge.fresh { box-shadow: 0 0 0 2px var(--orange); animation: pop .4s var(--ease); }
+.b-bar { width: 70%; height: 4px; border-radius: 2px; background: var(--fill); overflow: hidden; }
+.b-bar i { display: block; height: 100%; background: var(--tint); border-radius: 2px; }
+.b-bar.big { width: 100%; height: 8px; border-radius: 4px; margin-top: 8px; }
+.badge-detail { text-align: center; padding-bottom: 8px; }
+.bd-emoji { font-size: 72px; line-height: 88px; }
+.bd-emoji.off { filter: grayscale(1); opacity: .4; }
+.new-badges { display: flex; align-items: center; gap: 12px; margin-top: 12px; padding: 12px 14px; border-radius: 16px; background: linear-gradient(135deg, color-mix(in srgb, var(--orange) 22%, var(--bg-2)), color-mix(in srgb, var(--purple) 18%, var(--bg-2))); }
+.nb-emoji { font-size: 28px; }
+.nb-text { display: flex; flex-direction: column; align-items: flex-start; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; padding: 0; }
+.nb-text b { font-size: 16px; } .nb-text span { font-size: 13px; color: var(--label-2); }
+.nb-close { border: 0; background: none; color: var(--label-2); font-size: 16px; padding: 6px; cursor: pointer; }

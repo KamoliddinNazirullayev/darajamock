@@ -248,3 +248,16 @@ export const parentLinks = pgTable(
   },
   (t) => [uniqueIndex("parent_links_student_parent").on(t.studentId, t.parentTelegramId)],
 );
+
+/** Yutuqlar: qachon olingani va o'quvchi ko'rganmi (yangi yutuq bildirishnomasi uchun). */
+export const userBadges = pgTable(
+  "user_badges",
+  {
+    id: serial("id").primaryKey(),
+    userId: integer("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    badge: text("badge").notNull(),
+    earnedAt: timestamp("earned_at", { withTimezone: true }).notNull().defaultNow(),
+    seenAt: timestamp("seen_at", { withTimezone: true }),
+  },
+  (t) => [uniqueIndex("user_badges_user_badge").on(t.userId, t.badge)],
+);

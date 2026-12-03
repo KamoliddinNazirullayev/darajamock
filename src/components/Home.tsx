@@ -2,6 +2,7 @@
 import type { DailyOverview, ExamInfo, HistoryItem, MeDto, MyAssignment, ProfileDto } from "@/lib/api-client";
 import { Avatar } from "./Account";
 import { haptic } from "@/lib/tg";
+import { NewBadgesBanner } from "./Badges";
 import { IconCheck, IconChevronRight, IconCloudCheck, IconDoc, IconInfo, IconListCheck, IconPencil, IconTarget, IconTimer, IconTrophy } from "./icons";
 
 const STRUCTURE = [
@@ -100,6 +101,8 @@ export function Home({ busy, me, profile, daily, tasks, onTask, onDaily, onNoteb
             <div className="stat"><b>{cur?.best ?? "—"}</b><span>{cur?.best != null ? "eng yaxshi" : "maks. 75"}</span></div>
           </div>
         </section>
+
+        <NewBadgesBanner onOpen={onOpenProfile} />
 
         <section className="daily-cards">
           <button className="daily-card" onClick={() => { haptic.tap(); onDaily(); }}>

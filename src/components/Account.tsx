@@ -4,6 +4,7 @@ import { api, type DailyOverview, type HistoryItem, type ProfileDto, type Profil
 import { GRADES, REGIONS, TARGET_LEVELS } from "@/lib/profile";
 import { haptic } from "@/lib/tg";
 import { ParentsSection } from "./Parents";
+import { BadgesSection } from "./Badges";
 import { IconCheck, IconChevronLeft, IconChevronRight, IconDoc, IconFlag, IconLock, IconPencil } from "./icons";
 
 /** Telegram rasmi yoki bosh harflar (rang telegram id'dan). */
@@ -183,6 +184,8 @@ export function ProfileView({ p, history, onEdit, onBack, onReplayIntro, onOpenA
           </div>
         </section>
       )}
+
+      <BadgesSection />
 
       <ParentsSection />
 
