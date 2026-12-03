@@ -1,15 +1,16 @@
 # DARAJA — tarix fanidan milliy sertifikat mock imtihoni
 
 Telegram Mini App (bot kirish eshigi) + Next.js. Stek: TypeScript, Next.js (App Router), Drizzle ORM, PostgreSQL, grammY, Vitest, zod.
-Pilot: yopiq, ~20–50 foydalanuvchi, bepul. Kontent: faqat v07 (data/exams/v07.json), qolgan variantlar keyin JSON import bilan.
+Pilot: yopiq, ~20–50 foydalanuvchi, bepul. Kontent: 7 variant — v07, v08, v09, v11 (Alijonov/Usmonov TMS), v12, v13 (muallif noma'lum), v15 (Tilavaddinov) — data/exams/*.json.
 
 ## Buyruqlar
 - `npm test` — barcha testlar (PGlite xotirada, DB shart emas)
 - `npm run typecheck`, `npm run build`
-- `DATABASE_URL=... npm run import:exam -- data/exams/v07.json` — variantni bazaga yozish (idempotent)
+- `DATABASE_URL=... npm run import:exam -- data/exams` — papkadagi barcha variantlarni bazaga yozish (idempotent; avval hammasi tekshiriladi)
+- Yangi variant: `scripts/build_vXX.py` (yordamchilar `scripts/exambuild.py`: `fix()` apostroflarni oʻ/gʻ/ʼ qiladi, `crop()` PDF'dan rasm qirqadi — `pymupdf` kerak) → `python3 scripts/build_vXX.py <pdf>` → `data/exams/vXX.json` + `public/exam-img/`. Manba PDF'lar repoga qo'shilmaydi (mualliflik)
 - `npx drizzle-kit generate` / `migrate` — migratsiyalar (drizzle/)
 - `TELEGRAM_BOT_TOKEN=... APP_URL=https://... npm run bot:webhook` — webhook, menyu tugmasi va buyruqlarni o'rnatadi (`-- --delete` o'chiradi)
-- Vercel `vercel-build`: `db:deploy` (`scripts/migrate.ts` — drizzle-kit o'rniga, ulanish xatosini aniq yozadi; + v07 import, idempotent; javoblar urinishga bog'langan, o'chmaydi) → `next build` → production'da webhook (xato bo'lsa faqat ogohlantirish)
+- Vercel `vercel-build`: `db:deploy` (`scripts/migrate.ts` — drizzle-kit o'rniga, ulanish xatosini aniq yozadi; + `data/exams` dagi barcha variantlar importi, idempotent; javoblar urinishga bog'langan, o'chmaydi) → `next build` → production'da webhook (xato bo'lsa faqat ogohlantirish)
 - Webhook maxfiy kaliti `TELEGRAM_WEBHOOK_SECRET` yoki tokendan HMAC (`src/bot/secret.ts`)
 - Muhit o'zgaruvchilari: `.env.example`
 
@@ -29,7 +30,10 @@ Pilot: yopiq, ~20–50 foydalanuvchi, bepul. Kontent: faqat v07 (data/exams/v07.
 - Guruh = taklif kodi (`users.invite_code`); `invites.teacher_id` — o'qituvchi. Reyting faqat guruh ichida, ism `users.show_in_rating` bilan
 - `src/server/`: `reports.ts` ("Savolda xato bor", soatiga 20 ta), `stats.ts` (/stats, eng qiyin birliklar, /guruh), `me.ts` (tarix, reyting), `practice.ts` (mashq: vaqtsiz, saqlanmaydi), `notify.ts` (bot xabarlari, `after()`), `cron.ts` (kunlik: vaqti o'tganlarni yakunlash + natija xabari)
 - `vercel.json` cron: `/api/cron/daily` har kuni 04:00 UTC (Hobby: kuniga 1 marta). `CRON_SECRET` bo'lsa Bearer tekshiriladi
-- Mavzular: `src/lib/topics.ts`; v07 teglari `scripts/build_v07.py` dagi `TOPICS` (taxminiy, o'qituvchi tekshirsin)
+- Mavzular: `src/lib/topics.ts`; teglar har bir `scripts/build_vXX.py` dagi `TOPICS` (taxminiy, o'qituvchi tekshirsin)
+- Variantlar: `src/server/exams.ts` + `GET /api/exams` (bosh sahifada tanlash, tanlov localStorage'da); mashq rejimi barcha variantlardan; `/stats` — umumiy, `/stats v08` — batafsil
+- `src/db/variants.test.ts` — har bir variant: sxema, 55 birlik, verified=false, kalit payload'da yo'q, rasmlar bor
+- Lokal PGlite socket serveri bilan `DATABASE_POOL_MAX=1` (parallel ulanishlarni aralashtiradi)
 - `src/app/api/bot/route.ts` — webhook; `X-Telegram-Bot-Api-Secret-Token` ≠ `TELEGRAM_WEBHOOK_SECRET` bo'lsa 401
 
 ## Qoidalar (buzmang)
@@ -45,7 +49,8 @@ Pilot: yopiq, ~20–50 foydalanuvchi, bepul. Kontent: faqat v07 (data/exams/v07.
 Savol turlari uchun `data/exams/v07.json` ga qarang. O'zbek lotin interfeys.
 
 ## Ochiq muammolar
-- v07 da 14 ta `flags` (Q33 faktik xato, Q25 noaniq, Q41b javob 1868 tekshirilsin, ...) — o'qituvchi tekshiruvi kerak
+- Barcha variantlarda `flags` bor (v07: 11 savol, v08–v15: 5–9 tadan; kalit shubhalari, manba imlo xatolari) — o'qituvchi tekshiruvi kerak
+- v12, v13 muallifi noma'lum; v15 xaritasida 'Tilavaddinov' suv belgisi; v15 ballari manbada yo'q (standart ballar)
 - Q17 xaritasida "@tarixplaton" suv belgisi — almashtirish kerak
 - Daraja chegaralari va maks. ball qoidasi rasmiy tasdiqlanmagan
 Qo'shimcha hujjatlar: claude.ai "Daraja" Project (01–06 hujjatlar).

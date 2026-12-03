@@ -12,7 +12,7 @@ const C = 2 * Math.PI * R;
 const tone = (p: number) => (p >= 70 ? "hi" : p >= 40 ? "mid" : "lo");
 
 /** Natija: halqa, daraja, statistika, mavzular tahlili, xatolarni ko'rib chiqish, kartochka. */
-export function ResultView({ r, onHome, onReport }: { r: ResultDto; onHome: () => void; onReport: (label: string) => void }) {
+export function ResultView({ r, onHome, onReport }: { r: ResultDto; onHome: () => void; onReport: (variantId: string, label: string) => void }) {
   const [shown, setShown] = useState(0); // halqa va chiziqlar 0 dan to'lib boradi
   const [review, setReview] = useState<string | null>(null); // ko'rilayotgan savol yorlig'i
   const [card, setCard] = useState(false);
@@ -48,7 +48,8 @@ export function ResultView({ r, onHome, onReport }: { r: ResultDto; onHome: () =
   return (
     <>
       <main className="screen enter">
-        <h1 className="t-large" style={{ marginTop: 8 }}>Natija</h1>
+        <p className="t-foot muted" style={{ margin: "8px 0 0", textTransform: "uppercase", fontWeight: 600 }}>{r.variantId.toUpperCase()}</p>
+        <h1 className="t-large">Natija</h1>
 
         <section className="ring-card">
           <div className="ring" role="img" aria-label={`${r.scaledScore} ball, 75 dan`}>
@@ -150,7 +151,7 @@ export function ResultView({ r, onHome, onReport }: { r: ResultDto; onHome: () =
 
       {reviewQ && (
         <Sheet title={`${reviewQ.label}-topshiriq`} onClose={() => setReview(null)}>
-          <QuestionView q={reviewQ} answers={answers} marks={marks} onChange={() => {}} onReport={() => onReport(reviewQ.label)} />
+          <QuestionView q={reviewQ} answers={answers} marks={marks} onChange={() => {}} onReport={() => onReport(r.variantId, reviewQ.label)} />
           <div className="btn-row">
             <button className="btn" disabled={idx <= 0} onClick={() => setReview(wrongLabels[idx - 1])}>Oldingi xato</button>
             <button className="btn" disabled={idx >= wrongLabels.length - 1} onClick={() => setReview(wrongLabels[idx + 1])}>Keyingi xato</button>

@@ -3,7 +3,7 @@ import { accessMode, adminIds, createInvite, disableInvite, hasAccess, listInvit
 import { appUrlFromEnv, createBot, type AccessPort, type ReportsPort } from "./bot";
 import { eq } from "drizzle-orm";
 import { invites } from "@/db/schema";
-import { examStats, groupsText, statsText, teacherGroups } from "@/server/stats";
+import { examStats, groupsText, overviewText, statsText, teacherGroups } from "@/server/stats";
 import { listReports, REPORT_REASONS, resolveReport, type ReportReason } from "@/server/reports";
 import { normalizeCode } from "@/server/access";
 import { botToken } from "./secret";
@@ -25,9 +25,11 @@ function dbAccess(): AccessPort {
 
 function dbReports(): ReportsPort {
   return {
-    stats: async () => {
-      const s = await examStats(getDb());
-      return s ? statsText(s) : "Variant topilmadi.";
+    stats: async (arg) => {
+      if (!arg) return overviewText(getDb());
+      const id = /^\d+$/.test(arg) ? `v${arg.padStart(2, "0")}` : arg.toLowerCase();
+      const s = await examStats(getDb(), id);
+      return s ? statsText(s) : `${arg} varianti topilmadi.`;
     },
     reports: async () => {
       const rows = await listReports(getDb(), { openOnly: true });

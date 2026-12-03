@@ -92,6 +92,7 @@ export async function getAttemptState(db: Db, userId: number, attemptId: number,
   const saved = await db.select().from(answers).where(eq(answers.attemptId, a.id));
   return {
     attemptId: a.id,
+    variantId: exam.variantId,
     status: a.status,
     title: exam.title,
     durationMin: exam.durationMin,
@@ -183,6 +184,7 @@ export async function getResult(db: Db, userId: number, attemptId: number, now =
   if (a.status === "in_progress") throw new ApiError(409, "Imtihon hali yakunlanmagan");
 
   const rows = await loadExamRows(db, a.examId);
+  const [exam] = await db.select({ variantId: exams.variantId }).from(exams).where(eq(exams.id, a.examId));
   const units = unitsFromRows(rows);
   const index = unitIndex(rows);
   const saved = await db.select().from(answers).where(eq(answers.attemptId, a.id));
@@ -204,6 +206,7 @@ export async function getResult(db: Db, userId: number, attemptId: number, now =
   });
   return {
     attemptId: a.id,
+    variantId: exam.variantId,
     status: a.status,
     rawScore: Number(a.rawScore),
     maxRaw: Math.round(units.reduce((s, u) => s + u.points, 0) * 100) / 100,

@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { api, unitKeys, type AttemptState, type MeDto, type ResultDto } from "@/lib/api-client";
+import { api, unitKeys, type AttemptState, type ExamInfo, type MeDto, type ResultDto } from "@/lib/api-client";
 import { haptic, prefs, syncTheme, tg } from "@/lib/tg";
 import { QuestionView } from "@/components/QuestionView";
 import { Onboarding } from "@/components/Onboarding";
@@ -34,7 +34,10 @@ export default function ExamApp() {
   const [busy, setBusy] = useState(false);
   const [mapOpen, setMapOpen] = useState(false);
   const [me, setMe] = useState<MeDto | null>(null);
-  const [reportFor, setReportFor] = useState<string | null>(null);
+  const [reportFor, setReportFor] = useState<{ variantId: string; label: string } | null>(null);
+  const [exams, setExams] = useState<ExamInfo[] | null>(null);
+  const [variant, setVariant] = useState<string>(() => prefs.get("variant") ?? "v07");
+  const report = (variantId: string, label: string) => setReportFor({ variantId, label });
   const [toast, setToast] = useState("");
   const deadline = useRef(0);
   const pending = useRef(new Map<string, string>()); // yuborilmagan javoblar (qayta urinish uchun)
@@ -49,11 +52,11 @@ export default function ExamApp() {
     return off;
   }, []);
 
-  const begin = useCallback(async () => {
+  const begin = useCallback(async (variantId: string) => {
     setBusy(true);
     haptic.tap("medium");
     try {
-      const { attemptId } = await api.start();
+      const { attemptId } = await api.start(variantId);
       const s = await api.state(attemptId);
       if (s.status !== "in_progress") {
         setResult(await api.result(attemptId));
@@ -163,13 +166,18 @@ export default function ExamApp() {
 
   // bosh sahifa: natijalar tarixi va reyting (xato bo'lsa jim: asosiy oqimga xalaqit bermaydi)
   const loadMe = useCallback(async () => {
+    api.exams().then((list) => {
+      setExams(list);
+      // tanlangan variant ro'yxatda bo'lmasa (masalan o'chirilgan) — birinchisi
+      setVariant((v) => (list.some((e) => e.variantId === v) ? v : list[0]?.variantId ?? v));
+    }).catch(() => setExams([]));
     try { setMe(await api.me()); } catch (e: any) { if (e?.status === 403) { setError(e.message); setPhase("closed"); } }
   }, []);
   useEffect(() => { if (phase === "home") loadMe(); }, [phase, loadMe]);
 
   const showToast = (t: string) => { setToast(t); setTimeout(() => setToast(""), 2200); };
   const reportSheet = reportFor && (
-    <ReportSheet label={reportFor} onClose={() => setReportFor(null)} onSent={() => { setReportFor(null); showToast("Rahmat! Xabaringiz yuborildi"); }} />
+    <ReportSheet variantId={reportFor.variantId} label={reportFor.label} onClose={() => setReportFor(null)} onSent={() => { setReportFor(null); showToast("Rahmat! Xabaringiz yuborildi"); }} />
   );
 
   const openResult = async (attemptId: number) => {
@@ -218,7 +226,10 @@ export default function ExamApp() {
       <Home
         busy={busy}
         me={me}
-        onStart={begin}
+        exams={exams}
+        variant={variant}
+        onSelectVariant={(v) => { setVariant(v); prefs.set("variant", v); }}
+        onStart={() => begin(variant)}
         onReplayIntro={() => setPhase("welcome")}
         onOpenResult={openResult}
         onPractice={() => { setPhase("practice"); window.scrollTo(0, 0); }}
@@ -232,7 +243,7 @@ export default function ExamApp() {
   if (phase === "practice")
     return (
       <>
-        <PracticeView onExit={() => { setPhase("home"); window.scrollTo(0, 0); }} onReport={setReportFor} />
+        <PracticeView onExit={() => { setPhase("home"); window.scrollTo(0, 0); }} onReport={report} />
         {reportSheet}
         {toast && <Toast text={toast} />}
       </>
@@ -241,7 +252,7 @@ export default function ExamApp() {
   if (phase === "result" && result)
     return (
       <>
-        <ResultView r={result} onReport={setReportFor} onHome={() => { setResult(null); setState(null); setPhase("home"); window.scrollTo(0, 0); }} />
+        <ResultView r={result} onReport={report} onHome={() => { setResult(null); setState(null); setPhase("home"); window.scrollTo(0, 0); }} />
         {reportSheet}
         {toast && <Toast text={toast} />}
       </>
@@ -265,7 +276,7 @@ export default function ExamApp() {
       </header>
 
       <main className="exam-body">
-        {q && <div key={q.label} className="enter"><QuestionView q={q} answers={answers} onChange={onChange} onReport={() => setReportFor(q.label)} /></div>}
+        {q && <div key={q.label} className="enter"><QuestionView q={q} answers={answers} onChange={onChange} onReport={() => state && report(state.variantId, q.label)} /></div>}
       </main>
 
       <div className="dock">

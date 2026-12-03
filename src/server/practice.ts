@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { eq, ne } from "drizzle-orm";
 import { exams } from "@/db/schema";
 import { gradeUnits } from "@/lib/scoring";
 import { TOPIC_IDS, topicLabel } from "@/lib/topics";
@@ -16,21 +16,32 @@ async function examRows(db: Db, variantId: string) {
   return loadExamRows(db, exam.id);
 }
 
-export async function practiceSet(db: Db, variantId: string, topic: string | null) {
-  const rows = await examRows(db, variantId);
+const num = (v: string) => Number(v.replace(/\D/g, "")) || 0;
+
+/**
+ * Mavzular ro'yxati va tanlangan mavzu savollari. variantId berilmasa — barcha variantlardan
+ * (har bir savolda variantId bor: tekshiruvda kerak).
+ */
+export async function practiceSet(db: Db, variantId: string | null, topic: string | null) {
+  const list = (await db.select().from(exams).where(ne(exams.status, "draft")))
+    .filter((e) => !variantId || e.variantId === variantId)
+    .sort((a, b) => num(a.variantId) - num(b.variantId));
+  if (variantId && !list.length) throw new ApiError(404, "Imtihon topilmadi");
+  const all: Array<{ variantId: string; row: Awaited<ReturnType<typeof loadExamRows>>[number] }> = [];
+  for (const e of list) for (const row of await loadExamRows(db, e.id)) all.push({ variantId: e.variantId, row });
+
+  const topicOf = (r: { payload: unknown }) => (((r.payload as any).topic as string | null) ?? "other");
   const counts = new Map<string, number>();
-  for (const r of rows) {
-    const t = ((r.payload as any).topic as string | null) ?? "other";
-    counts.set(t, (counts.get(t) ?? 0) + 1);
-  }
+  for (const { row } of all) counts.set(topicOf(row), (counts.get(topicOf(row)) ?? 0) + 1);
+  const order = (id: string) => { const i = (TOPIC_IDS as readonly string[]).indexOf(id); return i < 0 ? 99 : i; };
   const topics = [...counts.entries()]
     .map(([id, count]) => ({ id, label: topicLabel(id), count }))
-    .sort((a, b) => (TOPIC_IDS as readonly string[]).indexOf(a.id) - (TOPIC_IDS as readonly string[]).indexOf(b.id));
-  const picked = topic ? rows.filter((r) => (((r.payload as any).topic as string | null) ?? "other") === topic) : [];
+    .sort((a, b) => order(a.id) - order(b.id));
+  const picked = topic ? all.filter(({ row }) => topicOf(row) === topic) : [];
   return {
     variantId,
     topics,
-    questions: picked.map((r) => ({ position: r.position, label: r.label, type: r.type, payload: r.payload })),
+    questions: picked.map(({ variantId, row: r }) => ({ variantId, position: r.position, label: r.label, type: r.type, payload: r.payload })),
   };
 }
 
