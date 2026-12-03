@@ -60,7 +60,7 @@ export async function resultPdf(r: Result, who: { name: string; school?: string 
   text("DARAJA", M, A4[1] - 52, 22, bold, rgb(1, 1, 1));
   text("Tarix · milliy sertifikat mock imtihoni natijasi", M, A4[1] - 74, 11, reg, rgb(1, 1, 1));
   const date = (r.submittedAt ? new Date(r.submittedAt) : now).toLocaleDateString("en-GB", { timeZone: "Asia/Tashkent" }).replace(/\//g, ".");
-  text(`${r.variantId.toUpperCase()} · ${date}`, M, A4[1] - 94, 10, reg, rgb(1, 1, 1));
+  text(`${r.variantName} · ${date}`, M, A4[1] - 94, 10, reg, rgb(1, 1, 1));
   y = A4[1] - 140;
 
   text(who.name, M, y, 16, bold); y -= 18;
@@ -121,5 +121,5 @@ export async function resultPdf(r: Result, who: { name: string; school?: string 
   footer();
   const bytes = await doc.save();
   const safe = who.name.replace(/[^\p{L}\p{N}]+/gu, "_").slice(0, 40) || "natija";
-  return { bytes, fileName: `DARAJA_${r.variantId.toUpperCase()}_${safe}.pdf` };
+  return { bytes, fileName: `DARAJA_${r.variantName.replace(/[^\w-]+/g, "")}_${safe}.pdf` };
 }

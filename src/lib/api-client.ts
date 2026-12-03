@@ -18,6 +18,7 @@ export type TopicDto = { id: string; label: string; score: number; max: number; 
 export type ResultDto = {
   attemptId: number;
   variantId: string;
+  variantName: string;
   status: string;
   rawScore: number;
   maxRaw: number;
@@ -42,7 +43,7 @@ export type ProfileForm = { fullName: string; region: string; school: string; gr
 export type MeDto = { showInRating: boolean; profile: ProfileDto; history: HistoryItem[]; rating: RatingDto };
 export type PracticeDto = { variantId: string; topics: Array<{ id: string; label: string; count: number }>; questions: QuestionDto[] };
 export type CheckDto = { label: string; explanation?: string | null; units: Array<{ key: string; given: string | null; correct: boolean; expected: string }> };
-export type ExamInfo = { variantId: string; label: string; authors: string[]; durationMin: number; questions: number; best: number | null; attempts: number; inProgress: boolean };
+export type ExamInfo = { variantId: string; label: string; durationMin: number; questions: number; best: number | null; attempts: number; inProgress: boolean };
 export type AdminExam = { variantId: string; label: string; total: number; verified: number; flagged: number };
 export type AdminQuestion = { id: number; variantId: string; position: number; label: string; type: string; payload: any; answerKey: any; flags: string[]; verified: boolean; explanation: string | null; editedAt: string | null; history?: Array<{ at: string; by: number; keyChanged: boolean }> };
 export type QueueItem = { id: number; variantId: string; label: string; verified: boolean; reasons: string[]; reports: number };

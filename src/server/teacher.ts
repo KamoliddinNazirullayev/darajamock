@@ -5,6 +5,7 @@ import { GRADES, REGIONS } from "@/lib/profile";
 import { TOPIC_IDS, topicLabel } from "@/lib/topics";
 import { adminIds } from "./access";
 import { ApiError, getResult, loadExamRows, unitIndex, type Db } from "./attempts";
+import { variantNames } from "./variants";
 import { history } from "./me";
 import { tashkentDay } from "./daily";
 import { unitsFromRows } from "./units";
@@ -167,8 +168,8 @@ export async function createAssignment(db: Db, userId: number, input: any, now =
   return a;
 }
 
-export function assignmentTitle(a: { kind: string; variantId: string | null; topic: string | null; target: number }) {
-  return a.kind === "variant" ? `${a.variantId?.toUpperCase()} variantini to'liq yechish` : `${topicLabel(a.topic)}: ${a.target} ta mashq savoli`;
+export function assignmentTitle(a: { kind: string; variantId: string | null; topic: string | null; target: number }, vn: (id: string | null) => string = (id) => id?.toUpperCase() ?? "") {
+  return a.kind === "variant" ? `${vn(a.variantId)}ni to'liq yechish` : `${topicLabel(a.topic)}: ${a.target} ta mashq savoli`;
 }
 
 /** Vazifa bo'yicha har bir a'zoning bajarilishi (avtomatik: variant — yakunlangan urinish; mavzu — mashqdagi turli savollar soni). */
@@ -194,18 +195,20 @@ async function memberIds(db: Db, code: string) {
 }
 
 export async function assignmentProgress(db: Db, code: string) {
+  const vn = await variantNames(db);
   const list = await db.select().from(assignments).where(eq(assignments.inviteCode, code)).orderBy(desc(assignments.createdAt)).limit(20);
   const ids = await memberIds(db, code);
   const out = [];
   for (const a of list) {
     const p = await progressFor(db, a, ids);
-    out.push({ id: a.id, title: assignmentTitle(a), note: a.note, dueDay: a.dueDay, kind: a.kind, target: a.target, done: [...p.values()].filter((x) => x.done).length, total: ids.length, members: Object.fromEntries(p) });
+    out.push({ id: a.id, title: assignmentTitle(a, vn), note: a.note, dueDay: a.dueDay, kind: a.kind, target: a.target, done: [...p.values()].filter((x) => x.done).length, total: ids.length, members: Object.fromEntries(p) });
   }
   return out;
 }
 
 /** O'quvchining vazifalari (o'z guruhidan, muddati o'tmagan yoki 3 kun ichida o'tgan). */
 export async function myAssignments(db: Db, userId: number, now = new Date()) {
+  const vn = await variantNames(db);
   const [u] = await db.select({ code: users.inviteCode }).from(users).where(eq(users.id, userId));
   if (!u?.code) return [];
   const since = new Date(Date.parse(tashkentDay(now) + "T00:00:00Z") - 3 * 86400_000).toISOString().slice(0, 10);
@@ -213,20 +216,22 @@ export async function myAssignments(db: Db, userId: number, now = new Date()) {
   const out = [];
   for (const a of list) {
     const p = (await progressFor(db, a, [userId])).get(userId)!;
-    out.push({ id: a.id, title: assignmentTitle(a), note: a.note, dueDay: a.dueDay, kind: a.kind, variantId: a.variantId, topic: a.topic, target: a.target, ...p, overdue: a.dueDay < tashkentDay(now) && !p.done });
+    out.push({ id: a.id, title: assignmentTitle(a, vn), note: a.note, dueDay: a.dueDay, kind: a.kind, variantId: a.variantId, topic: a.topic, target: a.target, ...p, overdue: a.dueDay < tashkentDay(now) && !p.done });
   }
   return out;
 }
 
 /** Yangi vazifa haqida guruhga xabar matnlari. */
 export async function assignmentMessages(db: Db, a: typeof assignments.$inferSelect) {
+  const vn = await variantNames(db);
   const rows = await db.select({ tg: users.telegramId }).from(users).where(and(eq(users.inviteCode, a.inviteCode), isNotNull(users.accessGrantedAt)));
-  const text = `📝 Yangi uyga vazifa: ${assignmentTitle(a)}\nMuddat: ${a.dueDay.split("-").reverse().join(".")}${a.note ? `\nIzoh: ${a.note}` : ""}\n\nIlovada "Vazifalar" bo'limida ko'ring.`;
+  const text = `📝 Yangi uyga vazifa: ${assignmentTitle(a, vn)}\nMuddat: ${a.dueDay.split("-").reverse().join(".")}${a.note ? `\nIzoh: ${a.note}` : ""}\n\nIlovada "Vazifalar" bo'limida ko'ring.`;
   return rows.map((r) => ({ telegramId: r.tg, text }));
 }
 
 /** Ertaga muddati tugaydigan, hali bajarmaganlarga eslatma (kunlik cron). Har vazifa uchun bir marta. */
 export async function dueReminders(db: Db, now = new Date()) {
+  const vn = await variantNames(db);
   const tomorrow = new Date(Date.parse(tashkentDay(now) + "T00:00:00Z") + 86400_000).toISOString().slice(0, 10);
   const list = await db.select().from(assignments).where(and(eq(assignments.dueDay, tomorrow), isNull(assignments.remindedAt)));
   const out: Array<{ telegramId: number; text: string }> = [];
@@ -236,7 +241,7 @@ export async function dueReminders(db: Db, now = new Date()) {
     const todo = ids.filter((id) => !p.get(id)?.done);
     if (todo.length) {
       const tgs = await db.select({ tg: users.telegramId }).from(users).where(inArray(users.id, todo));
-      for (const t of tgs) out.push({ telegramId: t.tg, text: `⏰ Eslatma: ertaga uyga vazifa muddati tugaydi — ${assignmentTitle(a)}.` });
+      for (const t of tgs) out.push({ telegramId: t.tg, text: `⏰ Eslatma: ertaga uyga vazifa muddati tugaydi — ${assignmentTitle(a, vn)}.` });
     }
     await db.update(assignments).set({ remindedAt: now }).where(eq(assignments.id, a.id));
   }

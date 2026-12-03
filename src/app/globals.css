@@ -488,3 +488,20 @@ dl { margin: 0; } dl > div { display: flex; gap: 10px; margin: 6px 0; } dt { fon
 .nb-text { display: flex; flex-direction: column; align-items: flex-start; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; padding: 0; }
 .nb-text b { font-size: 16px; } .nb-text span { font-size: 13px; color: var(--label-2); }
 .nb-close { border: 0; background: none; color: var(--label-2); font-size: 16px; padding: 6px; cursor: pointer; }
+
+/* Bosh sahifa: "Bugun" bloki */
+.today { margin-top: 14px; padding: 16px; border-radius: 20px; background: var(--bg-2); }
+.today-head { display: flex; align-items: center; justify-content: space-between; }
+.today-head h2 { margin: 0; }
+.today-head .pill { font-size: 13px; padding: 4px 10px; color: var(--tint); background: color-mix(in srgb, var(--tint) 12%, transparent); }
+.today-head .pill.ok { color: var(--green); background: color-mix(in srgb, var(--green) 14%, transparent); }
+.today-bar { height: 4px; margin: 12px 0 4px; border-radius: 2px; background: var(--fill); overflow: hidden; }
+.today-bar i { display: block; height: 100%; background: var(--tint); border-radius: 2px; transition: width .6s var(--ease); }
+.today-list { display: grid; gap: 8px; margin-top: 10px; }
+.today-item { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px; border: 0; border-radius: 14px; background: var(--bg); color: inherit; font: inherit; text-align: left; cursor: pointer; transition: transform .15s var(--ease); }
+.today-item:active { transform: scale(.98); }
+.ti-icon { width: 36px; height: 36px; flex-shrink: 0; display: grid; place-items: center; border-radius: 10px; font-size: 20px; background: var(--bg-2); }
+.today-item.done .ti-icon { background: color-mix(in srgb, var(--green) 16%, transparent); color: var(--green); }
+.ti-title { display: block; font-size: 16px; font-weight: 600; }
+.today-item.done .ti-title { color: var(--label-2); }
+.ti-sub { display: block; font-size: 13px; color: var(--label-2); margin-top: 1px; }

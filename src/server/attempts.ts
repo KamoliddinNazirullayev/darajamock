@@ -7,6 +7,7 @@ import type { Unit } from "@/lib/exam-schema";
 import { topicLabel, TOPIC_IDS } from "@/lib/topics";
 import { addAttemptMistakes } from "./daily";
 import { track } from "./monitor";
+import { variantNames } from "./variants";
 
 export type Db = PgDatabase<PgQueryResultHKT>;
 
@@ -102,6 +103,7 @@ export async function getAttemptState(db: Db, userId: number, attemptId: number,
   return {
     attemptId: a.id,
     variantId: exam.variantId,
+    variantName: (await variantNames(db))(exam.variantId),
     status: a.status,
     title: exam.title,
     durationMin: exam.durationMin,
@@ -242,6 +244,7 @@ export async function getResult(db: Db, userId: number, attemptId: number, now =
   return {
     attemptId: a.id,
     variantId: exam.variantId,
+    variantName: (await variantNames(db))(exam.variantId),
     status: a.status,
     rawScore: Number(a.rawScore),
     maxRaw: Math.round(units.reduce((s, u) => s + u.points, 0) * 100) / 100,

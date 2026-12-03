@@ -13,6 +13,7 @@ import { LoginView, ProfileFormView, ProfileView } from "@/components/Account";
 import { AdminPanel } from "@/components/AdminPanel";
 import { DailyView, NotebookView } from "@/components/Daily";
 import { CardsView } from "@/components/Cards";
+import { setVariantNames } from "@/lib/variants";
 import { TeacherPanel } from "@/components/TeacherPanel";
 import { IconBookmark, IconChevronLeft, IconChevronRight, IconGrid, IconLock, IconTimer, IconInfo } from "@/components/icons";
 
@@ -203,6 +204,7 @@ export default function ExamApp() {
   // bosh sahifa: natijalar tarixi va reyting (xato bo'lsa jim: asosiy oqimga xalaqit bermaydi)
   const loadMe = useCallback(async () => {
     api.exams().then((list) => {
+      setVariantNames(list.map((e) => e.variantId));
       setExams(list);
       // tanlangan variant ro'yxatda bo'lmasa (masalan o'chirilgan) — birinchisi
       setVariant((v) => (list.some((e) => e.variantId === v) ? v : list[0]?.variantId ?? v));
@@ -284,7 +286,6 @@ export default function ExamApp() {
           history={me?.history ?? []}
           onBack={() => { setPhase("home"); window.scrollTo(0, 0); }}
           onEdit={() => { setPhase("editProfile"); window.scrollTo(0, 0); }}
-          onReplayIntro={() => setPhase("welcome")}
           onOpenAdmin={isEditor ? () => { setPhase("admin"); window.scrollTo(0, 0); } : undefined}
           onOpenTeacher={isTeacher ? () => { setPhase("teacher"); window.scrollTo(0, 0); } : undefined}
           daily={daily}
@@ -339,7 +340,6 @@ export default function ExamApp() {
         variant={variant}
         onSelectVariant={(v) => { setVariant(v); prefs.set("variant", v); }}
         onStart={() => begin(variant)}
-        onReplayIntro={() => setPhase("welcome")}
         onOpenResult={openResult}
         onPractice={() => { setPhase("practice"); window.scrollTo(0, 0); }}
         onToggleRating={async (v) => {

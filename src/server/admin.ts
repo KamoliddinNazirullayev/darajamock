@@ -4,6 +4,7 @@ import { gradeUnits, type AnswerMap } from "@/lib/scoring";
 import { TOPIC_IDS } from "@/lib/topics";
 import { adminIds } from "./access";
 import { ApiError, loadExamRows, unitIndex, type Db } from "./attempts";
+import { variantNames } from "./variants";
 import { unitsFromRows } from "./units";
 import { REPORT_REASONS, type ReportReason } from "./reports";
 
@@ -204,12 +205,13 @@ export async function regradeMessages(db: Db, variantId: string, changed: Array<
   const ids = [...new Set(changed.map((c) => c.userId))];
   const us = await db.select({ id: users.id, tg: users.telegramId }).from(users).where(inArray(users.id, ids));
   const tg = new Map(us.map((u) => [u.id, u.tg]));
+  const vn = await variantNames(db);
   return ids.map((uid) => {
     const mine = changed.filter((c) => c.userId === uid);
     const lines = mine.map((c) => `${c.before} → ${c.after} ball (${c.level})`).join("\n");
     return {
       telegramId: tg.get(uid)!,
-      text: `🔄 ${variantId.toUpperCase()} variantida savol kaliti tuzatildi, natijangiz qayta hisoblandi:\n${lines}\n\nTaxminiy natija: rasmiy Rasch hisobi emas.`,
+      text: `🔄 ${vn(variantId)} da savol kaliti tuzatildi, natijangiz qayta hisoblandi:\n${lines}\n\nTaxminiy natija: rasmiy Rasch hisobi emas.`,
     };
   });
 }
