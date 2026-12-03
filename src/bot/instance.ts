@@ -9,6 +9,7 @@ import { examStats, groupsText, overviewText, statsText, teacherGroups } from "@
 import { listReports, REPORT_REASONS, resolveReport, type ReportReason } from "@/server/reports";
 import { normalizeCode } from "@/server/access";
 import { health } from "@/server/monitor";
+import { feedbackSummary } from "@/server/feedback";
 import { botToken } from "./secret";
 
 let cached: ReturnType<typeof createBot> | null = null;
@@ -42,6 +43,7 @@ function dbReports(): ReportsPort {
         .map((r) => `#${r.id} · ${r.label}-topshiriq · ${REPORT_REASONS[r.reason as ReportReason] ?? r.reason}${r.message ? `\n   «${r.message}»` : ""}\n   ${r.user}`)
         .join("\n") + "\n\nHal qilingach: /resolve ID";
     },
+    feedback: async (days) => (await feedbackSummary(getDb(), days)).text,
     resolve: (id) => resolveReport(getDb(), id),
     setTeacher: async (raw, teacherId) => {
       const code = normalizeCode(raw);

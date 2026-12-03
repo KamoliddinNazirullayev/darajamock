@@ -4,6 +4,7 @@ import type { CompareDto, ResultDto } from "@/lib/api-client";
 import { haptic } from "@/lib/tg";
 import { QuestionView, type Mark } from "./QuestionView";
 import { ResultCard } from "./ResultCard";
+import { FeedbackCard } from "./Feedback";
 import { Sheet } from "./Sheet";
 import { IconChevronRight, IconDoc, IconInfo, IconShare, IconTarget } from "./icons";
 import { api } from "@/lib/api-client";
@@ -102,6 +103,8 @@ export function ResultView({ r, onHome, onReport, targetLevel, allowPdf = true, 
             {r.status === "expired" && <> Vaqt tugadi, javoblaringiz avtomatik baholandi.</>}
           </div>
         </div>
+
+        {allowPdf && <FeedbackCard attemptId={r.attemptId} />}
 
         {topics.length > 0 && (
           <section className="section">

@@ -26,6 +26,8 @@ export type ReportsPort = {
   stats(variant?: string): Promise<string>;
   health(): Promise<string>;
   reports(): Promise<string>;
+  /** imtihondan keyingi fikrlar (oxirgi N kun, standart 30) */
+  feedback(days?: number): Promise<string>;
   resolve(id: number): Promise<boolean>;
   setTeacher(code: string, teacherId: number | null): Promise<boolean>;
   groups(teacherId: number): Promise<string>;
@@ -161,7 +163,7 @@ export function createBot({ token, webAppUrl, access, reports, parents, botInfo 
         "Admin buyruqlari:\n(savollarni tahrirlash: ilovada Profil → Kontent paneli)\n" +
           "/invite 30 11-A — taklif havolasi (30 joy)\n/invites — kodlar ro'yxati\n/disable KOD — kodni o'chirish\n" +
           (reports
-            ? "/health — server holati (baza, cron, webhook, xatolar)\n/stats — barcha variantlar · /stats v08 — batafsil, eng qiyin savollar\n/reports — xato xabarlari\n/resolve ID — xabarni hal qilindi deb belgilash\n" +
+            ? "/health — server holati (baza, cron, webhook, xatolar)\n/stats — barcha variantlar · /stats v08 — batafsil, eng qiyin savollar\n/reports — xato xabarlari\n/feedback — imtihon fikrlari (30 kun) · /feedback 7\n/resolve ID — xabarni hal qilindi deb belgilash\n" +
               "/teacher KOD TELEGRAM_ID — guruhga o'qituvchi biriktirish (o'qituvchi /guruh bilan natijalarni ko'radi)\n/teacher KOD - — biriktirishni olib tashlash"
             : ""),
       ),
@@ -171,6 +173,10 @@ export function createBot({ token, webAppUrl, access, reports, parents, botInfo 
       admin.command("health", async (ctx) => ctx.reply(await reports.health()));
       admin.command("stats", async (ctx) => ctx.reply(await reports.stats(ctx.match.trim() || undefined)));
       admin.command("reports", async (ctx) => ctx.reply(await reports.reports()));
+      admin.command("feedback", async (ctx) => {
+        const n = Number(ctx.match.trim());
+        return ctx.reply(await reports.feedback(Number.isInteger(n) && n > 0 && n <= 365 ? n : undefined));
+      });
       admin.command("resolve", async (ctx) => {
         const id = Number(ctx.match.trim());
         if (!Number.isInteger(id) || id <= 0) return ctx.reply("Foydalanish: /resolve 12");

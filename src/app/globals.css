@@ -647,3 +647,20 @@ dl { margin: 0; } dl > div { display: flex; gap: 10px; margin: 6px 0; } dt { fon
 .gp.done .gp-bar i { background: var(--green); }
 .gp-n { font-size: 13px; color: var(--label-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .gp .grow { flex: 1; min-width: 0; }
+
+/* ---- Imtihondan keyingi fikr (natija) ---- */
+.fb { display: flex; flex-direction: column; margin-top: 14px; padding: 16px; border-radius: 20px; background: var(--bg-2); text-align: center; }
+.fb > b { font-size: 17px; }
+.fb > .t-foot { margin-top: 2px; }
+.fb-stars { display: flex; justify-content: center; gap: 6px; margin-top: 12px; }
+.fb-stars button { width: 44px; height: 44px; border: 0; background: none; font-size: 34px; line-height: 1; color: var(--fill-strong, color-mix(in srgb, var(--label) 18%, transparent)); cursor: pointer; transition: transform .15s var(--ease), color .15s; }
+.fb-stars button.on { color: #FFB800; }
+.fb-stars button:active { transform: scale(.88); }
+.fb-word { margin-top: 2px; font-size: 13px; font-weight: 600; color: var(--label-2); }
+.fb-tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 14px; }
+.fb-tag { padding: 7px 12px; border: 0; border-radius: 16px; background: var(--fill); color: var(--label); font: 500 14px var(--font); cursor: pointer; }
+.fb-tag.on { background: color-mix(in srgb, var(--tint) 16%, transparent); color: var(--tint); }
+.fb-text { margin-top: 12px; min-height: 76px; resize: vertical; font-size: 15px; text-align: left; }
+.fb .btn-row { grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); }
+.fb-done { flex-direction: row; align-items: center; gap: 12px; text-align: left; }
+.fb-done b { display: block; font-size: 15px; }
