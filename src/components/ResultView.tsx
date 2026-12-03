@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
-import type { ResultDto } from "@/lib/api-client";
+import type { CompareDto, ResultDto } from "@/lib/api-client";
 import { haptic } from "@/lib/tg";
 import { QuestionView, type Mark } from "./QuestionView";
 import { ResultCard } from "./ResultCard";
@@ -48,6 +48,7 @@ export function ResultView({ r, onHome, onReport, targetLevel, allowPdf = true }
     return { answers, marks };
   }, [r]);
   const idx = review ? wrongLabels.indexOf(review) : -1;
+  const labelOf = useMemo(() => new Map(r.units.map((u) => [u.key, u.label])), [r]);
 
   return (
     <>
@@ -80,6 +81,8 @@ export function ResultView({ r, onHome, onReport, targetLevel, allowPdf = true }
           <div className="mini bad"><b>{wrong.length - empty}</b><span>xato</span></div>
           <div className="mini"><b>{empty}</b><span>javobsiz</span></div>
         </div>
+
+        {r.compare && <CompareCard c={r.compare} labelOf={labelOf} onOpen={(l) => { haptic.tap(); setReview(l); }} />}
 
         {targetLevel && targetMin !== null && (
           <div className="weak" style={{ display: "flex", gap: 10, alignItems: "center" }}>
@@ -182,13 +185,60 @@ export function ResultView({ r, onHome, onReport, targetLevel, allowPdf = true }
         <Sheet title={`${reviewQ.label}-topshiriq`} onClose={() => setReview(null)}>
           <QuestionView q={reviewQ} answers={answers} marks={marks} onChange={() => {}} onReport={() => onReport(r.variantId, reviewQ.label)} />
           {reviewQ.explanation && <div className="explain"><b>Izoh</b>{reviewQ.explanation}</div>}
-          <div className="btn-row">
+          {idx >= 0 && <div className="btn-row">
             <button className="btn" disabled={idx <= 0} onClick={() => setReview(wrongLabels[idx - 1])}>Oldingi xato</button>
             <button className="btn" disabled={idx >= wrongLabels.length - 1} onClick={() => setReview(wrongLabels[idx + 1])}>Keyingi xato</button>
-          </div>
+          </div>}
         </Sheet>
       )}
       {card && <ResultCard r={r} onClose={() => setCard(false)} />}
     </>
+  );
+}
+
+const uniq = (keys: string[], labelOf: Map<string, string>) => [...new Set(keys.map((k) => labelOf.get(k) ?? k))];
+
+/** Qayta topshirish: oldingi urinish bilan solishtirish (ball farqi, tuzatilgan/yangi xatolar, mavzular). */
+function CompareCard({ c, labelOf, onOpen }: { c: CompareDto; labelOf: Map<string, string>; onOpen: (label: string) => void }) {
+  const fixed = uniq(c.fixed, labelOf);
+  const lost = uniq(c.lost, labelOf);
+  const date = c.prevSubmittedAt ? new Date(c.prevSubmittedAt).toLocaleDateString("ru-RU", { day: "2-digit", month: "2-digit" }) : null;
+  const sign = c.delta > 0 ? "up" : c.delta < 0 ? "down" : "same";
+  return (
+    <section className="section">
+      <h2 className="section-h">{c.attemptNo}-urinish · oldingisi bilan solishtirish</h2>
+      <div className="group">
+        <div className="row compare-head">
+          <div className="grow">
+            <div className="t-foot muted">Oldingi{date ? ` (${date})` : ""}</div>
+            <div className="cmp-prev">{c.prevScore} ball{c.prevLevel && c.prevLevel !== "—" ? ` · ${c.prevLevel}` : ""}</div>
+          </div>
+          <div className={`cmp-delta ${sign}`}>{c.delta > 0 ? `+${c.delta}` : c.delta === 0 ? "±0" : c.delta}</div>
+        </div>
+        <div className="row">
+          <div className="grow">
+            <div><b className="good-t">{c.fixed.length}</b> ta xato tuzatildi{c.lost.length > 0 && <> · <b className="bad-t">{c.lost.length}</b> ta yangi xato</>}</div>
+            {fixed.length > 0 && <Chips labels={fixed} kind="good" onOpen={onOpen} />}
+            {lost.length > 0 && <Chips labels={lost} kind="bad" onOpen={onOpen} />}
+          </div>
+        </div>
+        {c.topics.slice(0, 4).map((t) => (
+          <div className="row cmp-topic" key={t.id}>
+            <span className="grow">{t.label}</span>
+            <span className="muted">{t.before}% → </span>
+            <b className={t.after > t.before ? "good-t" : "bad-t"}>{t.after}%</b>
+          </div>
+        ))}
+      </div>
+      <p className="section-f">{c.delta > 0 ? "Zo'r, o'sish bor! " : c.delta < 0 ? "Bu safar pastroq — yangi xatolarni ko'rib chiqing. " : ""}Yashil — oldin xato, endi to'g'ri; qizil — oldin to'g'ri, endi xato. Bosing: savolni ko'rish.</p>
+    </section>
+  );
+}
+
+function Chips({ labels, kind, onOpen }: { labels: string[]; kind: "good" | "bad"; onOpen: (label: string) => void }) {
+  return (
+    <div className="chips">
+      {labels.map((l) => <button key={l} className={`chip ${kind}`} onClick={() => onOpen(l)}>{l}</button>)}
+    </div>
   );
 }

@@ -28,7 +28,9 @@ export type ResultDto = {
   units: UnitDto[];
   topics: TopicDto[];
   questions: QuestionDto[];
+  compare: CompareDto | null;
 };
+export type CompareDto = { attemptNo: number; prevAttemptId: number; prevSubmittedAt: string | null; prevScore: number; prevLevel: string | null; delta: number; fixed: string[]; lost: string[]; topics: Array<{ id: string; label: string; before: number; after: number }> };
 export type HistoryItem = { attemptId: number; variantId: string; status: string; submittedAt: string | null; scaledScore: number; level: string | null };
 export type RatingDto = { group: string | null; rows: Array<{ place: number; name: string; best: number; isMe: boolean }>; me: { place: number; best: number } | null; size: number };
 export type ProfileDto = {
