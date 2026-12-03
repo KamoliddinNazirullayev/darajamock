@@ -50,6 +50,15 @@ export const users = pgTable("users", {
   accessGrantedAt: timestamp("access_granted_at", { withTimezone: true }), // null = kirish yo'q (invite rejimida)
   inviteCode: text("invite_code").references(() => invites.code), // = guruh
   showInRating: boolean("show_in_rating").notNull().default(false), // reytingda ism ko'rinsinmi
+  // Profil (Mini App ichidagi "Telegram orqali kirish" + anketa)
+  lastName: text("last_name"),
+  photoUrl: text("photo_url"), // Telegram initData'dan (foydalanuvchi ruxsat bergan bo'lsa)
+  fullName: text("full_name"), // anketa: ism-familiya
+  region: text("region"), // viloyat id (src/lib/profile.ts)
+  school: text("school"),
+  grade: text("grade"), // "9".."11", "litsey", "talaba", "boshqa"
+  targetLevel: text("target_level"), // A+ .. C
+  registeredAt: timestamp("registered_at", { withTimezone: true }), // anketa to'ldirilgan vaqt; null = yangi foydalanuvchi
 });
 
 export const attempts = pgTable("attempts", {

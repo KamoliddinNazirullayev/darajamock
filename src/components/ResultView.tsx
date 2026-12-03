@@ -5,14 +5,16 @@ import { haptic } from "@/lib/tg";
 import { QuestionView, type Mark } from "./QuestionView";
 import { ResultCard } from "./ResultCard";
 import { Sheet } from "./Sheet";
-import { IconChevronRight, IconInfo, IconShare } from "./icons";
+import { IconChevronRight, IconInfo, IconShare, IconTarget } from "./icons";
+import { LEVEL_THRESHOLDS } from "@/lib/scoring";
 
 const R = 84;
 const C = 2 * Math.PI * R;
 const tone = (p: number) => (p >= 70 ? "hi" : p >= 40 ? "mid" : "lo");
 
 /** Natija: halqa, daraja, statistika, mavzular tahlili, xatolarni ko'rib chiqish, kartochka. */
-export function ResultView({ r, onHome, onReport }: { r: ResultDto; onHome: () => void; onReport: (variantId: string, label: string) => void }) {
+export function ResultView({ r, onHome, onReport, targetLevel }: { r: ResultDto; onHome: () => void; onReport: (variantId: string, label: string) => void; targetLevel?: string | null }) {
+  const targetMin = targetLevel ? LEVEL_THRESHOLDS.find(([, l]) => l === targetLevel)?.[0] ?? null : null;
   const [shown, setShown] = useState(0); // halqa va chiziqlar 0 dan to'lib boradi
   const [review, setReview] = useState<string | null>(null); // ko'rilayotgan savol yorlig'i
   const [card, setCard] = useState(false);
@@ -76,6 +78,17 @@ export function ResultView({ r, onHome, onReport }: { r: ResultDto; onHome: () =
           <div className="mini bad"><b>{wrong.length - empty}</b><span>xato</span></div>
           <div className="mini"><b>{empty}</b><span>javobsiz</span></div>
         </div>
+
+        {targetLevel && targetMin !== null && (
+          <div className="weak" style={{ display: "flex", gap: 10, alignItems: "center" }}>
+            <IconTarget size={22} className="tint" />
+            <span>
+              {r.scaledScore >= targetMin
+                ? <>Maqsadingizga erishdingiz: <b>{targetLevel}</b> ({targetMin}+ ball) 🎉</>
+                : <>Maqsad <b>{targetLevel}</b> uchun yana <b>{Math.round((targetMin - r.scaledScore) * 10) / 10} ball</b> kerak ({targetMin}+).</>}
+            </span>
+          </div>
+        )}
 
         <div className="notice t-foot">
           <IconInfo />

@@ -17,11 +17,18 @@ export class ApiError extends Error {
   }
 }
 
-export async function upsertUser(db: Db, tg: { id: number; username?: string; first_name?: string; language_code?: string }) {
+type TgProfile = { id: number; username?: string; first_name?: string; last_name?: string; language_code?: string; photo_url?: string };
+
+/** Telegram ma'lumotlarini yangilaydi. last_name/photo_url faqat kelganda yoziladi (bot update'larida bo'lmaydi). */
+export async function upsertUser(db: Db, tg: TgProfile) {
+  const photo = typeof tg.photo_url === "string" && /^https:\/\//.test(tg.photo_url) ? tg.photo_url : undefined;
+  const set: Record<string, unknown> = { username: tg.username ?? null, firstName: tg.first_name ?? null };
+  if (tg.last_name !== undefined) set.lastName = tg.last_name;
+  if (photo) set.photoUrl = photo;
   const [u] = await db
     .insert(users)
-    .values({ telegramId: tg.id, username: tg.username ?? null, firstName: tg.first_name ?? null })
-    .onConflictDoUpdate({ target: users.telegramId, set: { username: tg.username ?? null, firstName: tg.first_name ?? null } })
+    .values({ telegramId: tg.id, username: tg.username ?? null, firstName: tg.first_name ?? null, lastName: tg.last_name ?? null, photoUrl: photo ?? null })
+    .onConflictDoUpdate({ target: users.telegramId, set })
     .returning();
   return u;
 }

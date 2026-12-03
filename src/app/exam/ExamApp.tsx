@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { api, unitKeys, type AttemptState, type ExamInfo, type MeDto, type ResultDto } from "@/lib/api-client";
+import { api, unitKeys, type AttemptState, type ExamInfo, type MeDto, type ProfileDto, type ResultDto } from "@/lib/api-client";
 import { haptic, prefs, syncTheme, tg } from "@/lib/tg";
 import { QuestionView } from "@/components/QuestionView";
 import { Onboarding } from "@/components/Onboarding";
@@ -9,9 +9,10 @@ import { ResultView } from "@/components/ResultView";
 import { ReportSheet } from "@/components/ReportSheet";
 import { PracticeView } from "@/components/PracticeView";
 import { Toast } from "@/components/Sheet";
+import { LoginView, ProfileFormView, ProfileView } from "@/components/Account";
 import { IconChevronLeft, IconChevronRight, IconGrid, IconLock, IconTimer, IconInfo } from "@/components/icons";
 
-type Phase = "loading" | "welcome" | "home" | "exam" | "result" | "practice" | "error" | "closed";
+type Phase = "loading" | "welcome" | "login" | "register" | "home" | "profile" | "editProfile" | "exam" | "result" | "practice" | "error" | "closed";
 type SaveStatus = "idle" | "saving" | "saved" | "failed";
 
 function fmt(sec: number) {
@@ -34,6 +35,7 @@ export default function ExamApp() {
   const [busy, setBusy] = useState(false);
   const [mapOpen, setMapOpen] = useState(false);
   const [me, setMe] = useState<MeDto | null>(null);
+  const [profile, setProfile] = useState<ProfileDto | null>(null);
   const [reportFor, setReportFor] = useState<{ variantId: string; label: string } | null>(null);
   const [exams, setExams] = useState<ExamInfo[] | null>(null);
   const [variant, setVariant] = useState<string>(() => prefs.get("variant") ?? "v07");
@@ -48,7 +50,17 @@ export default function ExamApp() {
     app?.ready();
     app?.expand();
     const off = syncTheme();
-    setPhase(prefs.get("onboarded") ? "home" : "welcome");
+    // Kim kiryapti: ro'yxatdan o'tgan -> bosh sahifa; yangi -> tanishtiruv -> Telegram orqali kirish -> anketa
+    api.profile()
+      .then((p) => {
+        setProfile(p);
+        if (p.registered) setPhase("home");
+        else setPhase(prefs.get("onboarded") ? "login" : "welcome");
+      })
+      .catch((e: any) => {
+        setError(e instanceof Error ? e.message : "Xatolik");
+        setPhase(e?.status === 403 ? "closed" : "error");
+      });
     return off;
   }, []);
 
@@ -171,9 +183,9 @@ export default function ExamApp() {
       // tanlangan variant ro'yxatda bo'lmasa (masalan o'chirilgan) — birinchisi
       setVariant((v) => (list.some((e) => e.variantId === v) ? v : list[0]?.variantId ?? v));
     }).catch(() => setExams([]));
-    try { setMe(await api.me()); } catch (e: any) { if (e?.status === 403) { setError(e.message); setPhase("closed"); } }
+    try { const m = await api.me(); setMe(m); setProfile(m.profile); } catch (e: any) { if (e?.status === 403) { setError(e.message); setPhase("closed"); } }
   }, []);
-  useEffect(() => { if (phase === "home") loadMe(); }, [phase, loadMe]);
+  useEffect(() => { if (phase === "home" || phase === "profile") loadMe(); }, [phase, loadMe]);
 
   const showToast = (t: string) => { setToast(t); setTimeout(() => setToast(""), 2200); };
   const reportSheet = reportFor && (
@@ -198,7 +210,40 @@ export default function ExamApp() {
     return <main className="state"><div className="spinner" /></main>;
 
   if (phase === "welcome")
-    return <Onboarding onDone={() => { prefs.set("onboarded", "1"); setPhase("home"); window.scrollTo(0, 0); }} />;
+    return <Onboarding onDone={() => { prefs.set("onboarded", "1"); setPhase(profile && !profile.registered ? "login" : "home"); window.scrollTo(0, 0); }} />;
+
+  if (phase === "login" && profile)
+    return <LoginView p={profile} onContinue={() => { setPhase("register"); window.scrollTo(0, 0); }} />;
+
+  if ((phase === "register" || phase === "editProfile") && profile)
+    return (
+      <ProfileFormView
+        p={profile}
+        mode={phase === "register" ? "register" : "edit"}
+        onBack={phase === "editProfile" ? () => setPhase("profile") : undefined}
+        onSaved={(p) => {
+          setProfile(p);
+          if (phase === "register") showToast(`Xush kelibsiz, ${p.displayName.split(" ")[0]}!`);
+          else showToast("Saqlandi");
+          setPhase(phase === "register" ? "home" : "profile");
+          window.scrollTo(0, 0);
+        }}
+      />
+    );
+
+  if (phase === "profile" && profile)
+    return (
+      <>
+        <ProfileView
+          p={profile}
+          history={me?.history ?? []}
+          onBack={() => { setPhase("home"); window.scrollTo(0, 0); }}
+          onEdit={() => { setPhase("editProfile"); window.scrollTo(0, 0); }}
+          onReplayIntro={() => setPhase("welcome")}
+        />
+        {toast && <Toast text={toast} />}
+      </>
+    );
 
   // 403: yopiq pilot, taklif kodi yo'q. Qayta urinish foyda bermaydi, kodni botga yuborish kerak
   if (phase === "closed")
@@ -223,9 +268,12 @@ export default function ExamApp() {
 
   if (phase === "home")
     return (
+      <>
       <Home
         busy={busy}
         me={me}
+        profile={profile}
+        onOpenProfile={() => { setPhase("profile"); window.scrollTo(0, 0); }}
         exams={exams}
         variant={variant}
         onSelectVariant={(v) => { setVariant(v); prefs.set("variant", v); }}
@@ -238,6 +286,8 @@ export default function ExamApp() {
           try { await api.setShowInRating(v); await loadMe(); } catch { showToast("Saqlab bo'lmadi"); loadMe(); }
         }}
       />
+      {toast && <Toast text={toast} />}
+      </>
     );
 
   if (phase === "practice")
@@ -252,7 +302,7 @@ export default function ExamApp() {
   if (phase === "result" && result)
     return (
       <>
-        <ResultView r={result} onReport={report} onHome={() => { setResult(null); setState(null); setPhase("home"); window.scrollTo(0, 0); }} />
+        <ResultView r={result} targetLevel={profile?.targetLevel} onReport={report} onHome={() => { setResult(null); setState(null); setPhase("home"); window.scrollTo(0, 0); }} />
         {reportSheet}
         {toast && <Toast text={toast} />}
       </>

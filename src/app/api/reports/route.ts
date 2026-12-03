@@ -11,7 +11,7 @@ export async function POST(req: Request) {
     const row = await createReport(db, userId, body);
     defer(async () => {
       const [u] = await db.select().from(users).where(eq(users.id, userId));
-      const who = u?.username ? `@${u.username}` : `${u?.firstName ?? "?"} (id ${u?.telegramId})`;
+      const who = `${u?.fullName ?? u?.firstName ?? "?"}${u?.username ? ` (@${u.username})` : ` (id ${u?.telegramId})`}`;
       await notifyAdmins(reportText(row, who));
     });
     return { ok: true, id: row.id };

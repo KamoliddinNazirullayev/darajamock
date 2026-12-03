@@ -379,3 +379,25 @@ dl { margin: 0; } dl > div { display: flex; gap: 10px; margin: 6px 0; } dt { fon
 .feedback { margin-top: 12px; padding: 12px 14px; border-radius: 12px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
 .feedback.ok { background: color-mix(in srgb, var(--green) 15%, transparent); color: var(--green); }
 .feedback.bad { background: color-mix(in srgb, var(--red) 13%, transparent); color: var(--red); }
+
+/* ---------- Akkaunt / profil ---------- */
+.avatar { display: inline-grid; place-items: center; flex: none; border-radius: 50%; object-fit: cover; background: var(--fill); }
+.avatar.initials { color: #fff; font-weight: 600; letter-spacing: 0; }
+.avatar-btn { flex: none; margin-top: 10px; padding: 0; border: 0; background: none; border-radius: 50%; cursor: pointer; transition: transform .15s; }
+.avatar-btn:active { transform: scale(.92); }
+.home-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.login-avatar { position: relative; display: inline-block; }
+.login-avatar .avatar { box-shadow: 0 10px 30px rgba(0,0,0,.15); }
+.tg-badge { position: absolute; right: -2px; bottom: -2px; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: #2AABEE; color: #fff; box-shadow: 0 0 0 3px var(--bg); }
+.tg-btn { background: #2AABEE !important; }
+.profile-head { display: flex; flex-direction: column; align-items: center; text-align: center; margin-top: 4px; }
+.field.solid { background: var(--bg-2); }
+.field.invalid, .select-wrap.invalid .field { box-shadow: 0 0 0 2px var(--red); }
+.select-wrap { position: relative; }
+.select-wrap select { appearance: none; -webkit-appearance: none; padding-right: 36px; cursor: pointer; }
+.select-wrap select:invalid, .select-wrap select option[value=""] { color: var(--label-3); }
+.select-chev { position: absolute; right: 14px; top: 50%; transform: translateY(-50%) rotate(90deg); color: var(--label-3); pointer-events: none; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip-btn { min-height: 36px; padding: 0 14px; border: 0; border-radius: 18px; background: var(--bg-2); font-size: 15px; cursor: pointer; transition: background .2s, color .2s; }
+.chip-btn[aria-checked="true"] { background: var(--tint); color: #fff; font-weight: 600; }
+.section-f.err { color: var(--red); }
