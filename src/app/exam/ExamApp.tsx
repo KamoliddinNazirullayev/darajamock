@@ -302,15 +302,15 @@ export default function ExamApp() {
   if (phase === "cards")
     return wrap(<CardsView onExit={() => nav(backTo)} />);
   if (phase === "notebook")
-    return wrap(<NotebookView onExit={() => nav(backTo)} />);
+    return wrap(<NotebookView onExit={() => nav(backTo)} onDaily={() => nav("daily")} />);
   if (phase === "reports")
     return wrap(<ReportsView onBack={() => nav("profile")} />);
   if (phase === "saved")
-    return wrap(<SavedView onExit={() => nav("profile")} />);
+    return wrap(<SavedView onExit={() => nav("profile")} onPractice={() => nav("practice")} />);
   if (phase === "stats")
-    return wrap(<StatsView history={me?.history ?? []} onBack={() => nav("profile")} onPractice={() => nav("practice")} />);
+    return wrap(<StatsView history={me?.history ?? []} onBack={() => nav("profile")} onPractice={() => nav("practice")} onExam={() => nav("home")} />);
   if (phase === "results")
-    return wrap(<ResultsListView history={me?.history ?? []} onBack={() => nav("profile")} onOpen={(id) => { setBackTo("results"); openResult(id); }} />);
+    return wrap(<ResultsListView history={me?.history ?? []} onBack={() => nav("profile")} onExam={() => nav("home")} onOpen={(id) => { setBackTo("results"); openResult(id); }} />);
   if (phase === "badges")
     return wrap(<BadgesView onBack={() => nav("profile")} />);
 

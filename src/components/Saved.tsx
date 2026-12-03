@@ -4,7 +4,8 @@ import { api, unitKeys, type SavedCheck, type SavedDto, type SavedItem } from "@
 import { haptic } from "@/lib/tg";
 import { vname } from "@/lib/variants";
 import { QuestionView } from "./QuestionView";
-import { IconCheck, IconChevronLeft, IconChevronRight, IconGrid, IconInfo, IconStar } from "./icons";
+import { IconCheck, IconChevronLeft, IconChevronRight, IconGrid, IconInfo, IconStar, IconTarget } from "./icons";
+import { EmptyState } from "./Empty";
 
 const snippet = (q: SavedItem) => {
   const p = q.payload ?? {};
@@ -13,7 +14,7 @@ const snippet = (q: SavedItem) => {
 };
 
 /** Saqlanganlar: o'quvchi belgilagan savollar; qayta yechish (ballga ta'sir qilmaydi). */
-export function SavedView({ onExit }: { onExit: () => void }) {
+export function SavedView({ onExit, onPractice }: { onExit: () => void; onPractice?: () => void }) {
   const [d, setD] = useState<SavedDto | null>(null);
   const [qs, setQs] = useState<SavedItem[] | null>(null);
   const [idx, setIdx] = useState(0);
@@ -88,13 +89,13 @@ export function SavedView({ onExit }: { onExit: () => void }) {
       <main className="screen enter">
         <button className="btn plain back-btn" style={{ marginLeft: -8 }} onClick={onExit}><IconChevronLeft size={20} />Profil</button>
         <h1 className="t-large">Saqlanganlar</h1>
-        <p className="t-sub muted" style={{ margin: "6px 0 0" }}>Mashq yoki natija tahlilida ☆ Saqlash tugmasini bosing — savol shu yerga tushadi. Bu yerda qayta yechasiz, ballga ta&apos;sir qilmaydi.</p>
+        {items.length > 0 && <p className="t-sub muted" style={{ margin: "6px 0 0" }}>Mashq yoki natija tahlilida ☆ Saqlash tugmasini bosing — savol shu yerga tushadi. Bu yerda qayta yechasiz, ballga ta&apos;sir qilmaydi.</p>}
         {!d && !error && <div className="spinner" style={{ margin: "40px auto" }} />}
         {d && items.length === 0 && (
-          <div className="empty">
-            <div className="glyph"><IconStar /></div>
-            <p className="t-sub muted">Hali saqlangan savol yo&apos;q.</p>
-          </div>
+          <EmptyState icon={<IconStar />} tone="orange" title="Saqlanganlar bo'sh"
+            text="Qiyin yoki qiziq savollarni keyinroq qayta yechish uchun saqlab qo'ying."
+            steps={["Mashq, xatolar daftari yoki natija tahlilida savolni oching", "Sarlavhadagi ☆ Saqlash tugmasini bosing", "Savol shu yerda — istalgan payt qayta yeching, ballga ta'sir qilmaydi"]}
+            actions={onPractice ? [{ label: "Mashqqa o'tish", icon: <IconTarget size={18} />, onClick: onPractice, primary: true }] : []} />
         )}
         {items.length > 0 && (
           <section className="section">

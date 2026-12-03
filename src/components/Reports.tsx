@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { api, type MyReportsDto } from "@/lib/api-client";
 import { haptic } from "@/lib/tg";
 import { IconChevronLeft, IconFlag } from "./icons";
+import { EmptyState } from "./Empty";
 
 const STATUS = {
   open: { label: "Ko'rib chiqilmoqda", cls: "st-open" },
@@ -25,14 +26,13 @@ export function ReportsView({ onBack }: { onBack: () => void }) {
     <main className="screen enter">
       <button className="btn plain back-btn" style={{ marginLeft: -8 }} onClick={() => { haptic.select(); onBack(); }}><IconChevronLeft size={20} />Profil</button>
       <h1 className="t-large">Mening xabarlarim</h1>
-      <p className="t-sub muted" style={{ margin: "6px 0 0" }}>Savolda xato topsangiz, savol sarlavhasidagi ⚑ Xato bor tugmasini bosing. Mualliflar tekshiradi, javobi shu yerda va botda chiqadi.</p>
+      {!!d?.items.length && <p className="t-sub muted" style={{ margin: "6px 0 0" }}>Savolda xato topsangiz, savol sarlavhasidagi ⚑ Xato bor tugmasini bosing. Mualliflar tekshiradi, javobi shu yerda va botda chiqadi.</p>}
       {error && <p className="err t-foot">{error}</p>}
       {!d && !error && <div className="spinner" style={{ margin: "40px auto" }} />}
       {d && d.items.length === 0 && (
-        <div className="empty">
-          <div className="glyph"><IconFlag /></div>
-          <p className="t-sub muted">Hali xabar yubormagansiz.</p>
-        </div>
+        <EmptyState icon={<IconFlag />} tone="indigo" title="Hali xabar yo'q"
+          text="Savolda xato ko'rsangiz, bizga yozing — mualliflar tekshiradi va tuzatadi."
+          steps={["Savol sarlavhasidagi ⚑ Xato bor tugmasini bosing", "Sababini tanlang, kerak bo'lsa izoh yozing", "Holati shu yerda va botda ko'rinadi"]} />
       )}
       {d && d.items.length > 0 && (
         <>
