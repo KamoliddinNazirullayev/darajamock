@@ -61,3 +61,6 @@ export const IconShare = (p: P) => (
 export const IconClock = (p: P) => (
   <svg {...base(p)}><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" /></svg>
 );
+export const IconBookmark = ({ filled, ...p }: P & { filled?: boolean }) => (
+  <svg {...base(p)} fill={filled ? "currentColor" : "none"}><path d="M6.5 3.5h11v17l-5.5-4-5.5 4Z" /></svg>
+);

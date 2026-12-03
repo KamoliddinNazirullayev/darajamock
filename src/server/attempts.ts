@@ -110,7 +110,24 @@ export async function getAttemptState(db: Db, userId: number, attemptId: number,
     secondsLeft: Math.max(0, Math.floor((a.deadlineAt.getTime() - now.getTime()) / 1000)),
     questions: rows.map((r) => ({ position: r.position, label: r.label, type: r.type, payload: r.payload })),
     answers: Object.fromEntries(saved.map((s) => [s.unitKey, s.value])) as AnswerMap,
+    marked: (a.marked as string[]) ?? [],
   };
+}
+
+/** Savolni "keyin qaytaman" deb belgilash/olib tashlash (faqat davom etayotgan imtihonda). */
+export async function setMarked(db: Db, userId: number, attemptId: number, label: unknown, on: unknown, now = new Date()) {
+  const a = await loadAttempt(db, attemptId, userId);
+  if (a.status !== "in_progress") throw new ApiError(409, "Imtihon yakunlangan");
+  if (await expireIfNeeded(db, a, now)) throw new ApiError(409, "Vaqt tugadi");
+  if (typeof label !== "string" || typeof on !== "boolean") throw new ApiError(400, "label va on kerak");
+  const rows = await loadExamRows(db, a.examId);
+  if (!rows.some((r) => r.label === label)) throw new ApiError(400, "Noma'lum topshiriq");
+  const cur = new Set((a.marked as string[]) ?? []);
+  if (on) cur.add(label); else cur.delete(label);
+  const order = new Map(rows.map((r) => [r.label, r.position]));
+  const marked = [...cur].sort((x, y) => (order.get(x) ?? 0) - (order.get(y) ?? 0));
+  await db.update(attempts).set({ marked }).where(eq(attempts.id, a.id));
+  return { marked };
 }
 
 function validateValue(unit: Unit, value: string): string {

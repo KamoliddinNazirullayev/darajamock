@@ -77,6 +77,7 @@ export const attempts = pgTable("attempts", {
   scaledScore: numeric("scaled_score", { precision: 5, scale: 1 }),
   level: text("level"),
   notifiedAt: timestamp("notified_at", { withTimezone: true }), // natija botga yuborilgan vaqt
+  marked: jsonb("marked").notNull().default([]), // imtihonda "keyin qaytaman" deb belgilangan savollar (yorliqlar)
 });
 
 /** Bitta birlik (key) uchun bitta javob: "1".."35", "36a", "36b"... */
