@@ -48,6 +48,10 @@ export type DailyState = { id: number; day: string; status: "submitted" | "in_pr
 export type DailyResult = { correct: number; total: number; items: Array<{ index: number; variantId: string; label: string; correct: boolean; given: string | null; expected: string | null; explanation: string | null }>; streak?: { current: number; best: number } };
 export type NotebookDto = { count: number; cleared: number; topics: Array<{ id: string; label: string; count: number }>; items: Array<{ variantId: string; label: string; topic: string | null; streak: number; misses: number }> };
 export type NotebookCheck = CheckDto & { allCorrect: boolean; streak: number; cleared: boolean; need: number };
+export type TeacherMember = { userId: number; name: string; username: string | null; school: string | null; attempts: number; best: number | null; last: { score: number; level: string | null; at: string } | null; lastActive: string | null; topics: Record<string, number> };
+export type TeacherAssignment = { id: number; title: string; note: string | null; dueDay: string; kind: string; target: number; done: number; total: number; members: Record<string, { done: boolean; progress: number }> };
+export type TeacherGroup = { code: string; note: string | null; members: TeacherMember[]; topics: Array<{ id: string; label: string }>; assignments: TeacherAssignment[] };
+export type MyAssignment = { id: number; title: string; note: string | null; dueDay: string; kind: "variant" | "topic"; variantId: string | null; topic: string | null; target: number; done: boolean; progress: number; overdue: boolean };
 export type ReportReason = "question" | "options" | "answer" | "image" | "other";
 
 function headers(): HeadersInit {
@@ -75,6 +79,14 @@ export const api = {
   saveProfile: (f: ProfileForm) => call<ProfileDto>("/api/profile", { method: "PUT", body: JSON.stringify(f) }),
   setShowInRating: (v: boolean) => call<{ showInRating: boolean }>("/api/me", { method: "PUT", body: JSON.stringify({ showInRating: v }) }),
   exams: () => call<ExamInfo[]>("/api/exams"),
+  teacher: () => call<{ admin: boolean; groups: Array<{ code: string; note: string | null; size: number; active: number; avgBest: number | null }> }>("/api/teacher"),
+  teacherGroup: (code: string) => call<TeacherGroup>(`/api/teacher/group?code=${encodeURIComponent(code)}`),
+  teacherStudent: (id: number) => call<{ userId: number; name: string; school: string | null; history: HistoryItem[] }>(`/api/teacher/student?id=${id}`),
+  teacherResult: (attemptId: number) => call<ResultDto>(`/api/teacher/result?attempt=${attemptId}`),
+  teacherExport: (code: string) => call<{ ok: true; fileName: string }>("/api/teacher/export", { method: "POST", body: JSON.stringify({ code }) }),
+  teacherAssign: (body: { code: string; kind: "variant" | "topic"; variantId?: string; topic?: string; target?: number; dueDay: string; note?: string }) =>
+    call<{ notified: number; list: TeacherAssignment[] }>("/api/teacher/assignments", { method: "POST", body: JSON.stringify(body) }),
+  myAssignments: () => call<MyAssignment[]>("/api/assignments"),
   daily: () => call<DailyOverview>("/api/daily"),
   dailyStart: () => call<DailyState>("/api/daily", { method: "POST" }),
   dailyAnswer: (index: number, value: string) => call<{ ok: true }>("/api/daily/answer", { method: "PUT", body: JSON.stringify({ index, value }) }),

@@ -146,7 +146,7 @@ const fmtDate = (iso: string | null) =>
   iso ? new Date(iso).toLocaleDateString("en-GB", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "Asia/Tashkent" }).replace(/\//g, ".") : "—";
 
 /** Profil sahifasi: ma'lumotlar, statistika, tahrirlash. */
-export function ProfileView({ p, history, onEdit, onBack, onReplayIntro, onOpenAdmin, daily, onToggleReminder }: { p: ProfileDto; history: HistoryItem[]; onEdit: () => void; onBack: () => void; onReplayIntro: () => void; onOpenAdmin?: () => void; daily?: DailyOverview | null; onToggleReminder?: (v: boolean) => void }) {
+export function ProfileView({ p, history, onEdit, onBack, onReplayIntro, onOpenAdmin, onOpenTeacher, daily, onToggleReminder }: { p: ProfileDto; history: HistoryItem[]; onEdit: () => void; onBack: () => void; onReplayIntro: () => void; onOpenAdmin?: () => void; onOpenTeacher?: () => void; daily?: DailyOverview | null; onToggleReminder?: (v: boolean) => void }) {
   const best = history.length ? Math.max(...history.map((h) => h.scaledScore)) : null;
   const avg = history.length ? Math.round((history.reduce((s, h) => s + h.scaledScore, 0) / history.length) * 10) / 10 : null;
   const region = p.region ? REGIONS[p.region as keyof typeof REGIONS] ?? p.region : null;
@@ -200,6 +200,11 @@ export function ProfileView({ p, history, onEdit, onBack, onReplayIntro, onOpenA
           <button className="row with-icon" onClick={() => { haptic.tap(); onEdit(); }}>
             <span className="tile bg-blue"><IconPencil /></span><span className="grow">Profilni tahrirlash</span><IconChevronRight className="chev" size={18} />
           </button>
+          {onOpenTeacher && (
+            <button className="row with-icon" onClick={() => { haptic.tap(); onOpenTeacher(); }}>
+              <span className="tile bg-indigo"><IconDoc /></span><span className="grow">O&apos;qituvchi paneli</span><IconChevronRight className="chev" size={18} />
+            </button>
+          )}
           {onOpenAdmin && (
             <button className="row with-icon" onClick={() => { haptic.tap(); onOpenAdmin(); }}>
               <span className="tile bg-orange"><IconFlag /></span><span className="grow">Kontent paneli</span><IconChevronRight className="chev" size={18} />

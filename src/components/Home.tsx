@@ -1,5 +1,5 @@
 "use client";
-import type { DailyOverview, ExamInfo, HistoryItem, MeDto, ProfileDto } from "@/lib/api-client";
+import type { DailyOverview, ExamInfo, HistoryItem, MeDto, MyAssignment, ProfileDto } from "@/lib/api-client";
 import { Avatar } from "./Account";
 import { haptic } from "@/lib/tg";
 import { IconCheck, IconChevronRight, IconCloudCheck, IconDoc, IconInfo, IconListCheck, IconPencil, IconTarget, IconTimer, IconTrophy } from "./icons";
@@ -23,6 +23,8 @@ type Props = {
   me: MeDto | null;
   profile: ProfileDto | null;
   daily: DailyOverview | null;
+  tasks: MyAssignment[];
+  onTask: (t: MyAssignment) => void;
   onDaily: () => void;
   onNotebook: () => void;
   onOpenProfile: () => void;
@@ -62,7 +64,7 @@ function Chart({ items }: { items: HistoryItem[] }) {
   );
 }
 
-export function Home({ busy, me, profile, daily, onDaily, onNotebook, onOpenProfile, exams, variant, onSelectVariant, onStart, onReplayIntro, onOpenResult, onPractice, onToggleRating }: Props) {
+export function Home({ busy, me, profile, daily, tasks, onTask, onDaily, onNotebook, onOpenProfile, exams, variant, onSelectVariant, onStart, onReplayIntro, onOpenResult, onPractice, onToggleRating }: Props) {
   const cur = exams?.find((e) => e.variantId === variant);
   const vnum = (v: string) => v.replace(/^v0?/i, "");
   const hist = me?.history ?? [];
@@ -112,6 +114,28 @@ export function Home({ busy, me, profile, daily, onDaily, onNotebook, onOpenProf
             <span className="dc-sub">{daily?.notebook ? "Takrorlash" : "Hozircha bo'sh"}</span>
           </button>
         </section>
+
+        {tasks.length > 0 && (
+          <section className="section">
+            <h2 className="section-h">Uyga vazifalar · {tasks.filter((t) => !t.done).length}</h2>
+            <div className="group">
+              {tasks.map((t) => (
+                <button className="row with-icon" key={t.id} onClick={() => { haptic.tap(); onTask(t); }}>
+                  <span className={`tile ${t.done ? "bg-green" : t.overdue ? "bg-red" : "bg-indigo"}`}>{t.done ? <IconCheck /> : <IconPencil />}</span>
+                  <span className="grow">
+                    <span style={{ display: "block" }}>{t.title}</span>
+                    <span className="t-foot muted">
+                      {t.done ? "Bajarildi ✓" : t.overdue ? "Muddati o'tgan" : `Muddat: ${t.dueDay.split("-").reverse().join(".")}`}
+                      {t.kind === "topic" && !t.done ? ` · ${t.progress}/${t.target}` : ""}{t.note ? ` · ${t.note}` : ""}
+                    </span>
+                  </span>
+                  <IconChevronRight className="chev" size={16} />
+                </button>
+              ))}
+            </div>
+            <p className="section-f">Bajarilish avtomatik: variantni yakunlang yoki mashq rejimida shu mavzudan savollar yeching.</p>
+          </section>
+        )}
 
         {exams && exams.length > 1 && (
           <section className="section">

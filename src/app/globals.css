@@ -419,3 +419,9 @@ dl { margin: 0; } dl > div { display: flex; gap: 10px; margin: 6px 0; } dt { fon
 .dc-title { margin-top: 6px; font-size: 17px; font-weight: 600; }
 .dc-sub { font-size: 13px; opacity: .85; }
 .daily-card.nb .dc-sub { color: var(--label-2); opacity: 1; }
+
+/* ---------- O'qituvchi paneli ---------- */
+.heatmap { display: grid; gap: 4px; align-items: center; overflow-x: auto; padding-bottom: 4px; }
+.hm-h { font-size: 10px; line-height: 12px; color: var(--label-2); text-align: center; writing-mode: vertical-rl; transform: rotate(180deg); justify-self: center; max-height: 80px; }
+.hm-name { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 4px; }
+.hm-cell { display: grid; place-items: center; height: 30px; border-radius: 7px; font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }

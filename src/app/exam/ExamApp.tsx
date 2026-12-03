@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { api, unitKeys, type AttemptState, type DailyOverview, type ExamInfo, type MeDto, type ProfileDto, type ResultDto } from "@/lib/api-client";
+import { api, unitKeys, type AttemptState, type DailyOverview, type ExamInfo, type MeDto, type MyAssignment, type ProfileDto, type ResultDto } from "@/lib/api-client";
 import { haptic, prefs, syncTheme, tg } from "@/lib/tg";
 import { QuestionView } from "@/components/QuestionView";
 import { Onboarding } from "@/components/Onboarding";
@@ -12,9 +12,10 @@ import { Toast } from "@/components/Sheet";
 import { LoginView, ProfileFormView, ProfileView } from "@/components/Account";
 import { AdminPanel } from "@/components/AdminPanel";
 import { DailyView, NotebookView } from "@/components/Daily";
+import { TeacherPanel } from "@/components/TeacherPanel";
 import { IconChevronLeft, IconChevronRight, IconGrid, IconLock, IconTimer, IconInfo } from "@/components/icons";
 
-type Phase = "loading" | "welcome" | "login" | "register" | "home" | "profile" | "editProfile" | "admin" | "daily" | "notebook" | "exam" | "result" | "practice" | "error" | "closed";
+type Phase = "loading" | "welcome" | "login" | "register" | "home" | "profile" | "editProfile" | "admin" | "daily" | "notebook" | "teacher" | "exam" | "result" | "practice" | "error" | "closed";
 type SaveStatus = "idle" | "saving" | "saved" | "failed";
 
 function fmt(sec: number) {
@@ -40,6 +41,8 @@ export default function ExamApp() {
   const [profile, setProfile] = useState<ProfileDto | null>(null);
   const [isEditor, setIsEditor] = useState(false);
   const [daily, setDaily] = useState<DailyOverview | null>(null);
+  const [isTeacher, setIsTeacher] = useState(false);
+  const [tasks, setTasks] = useState<MyAssignment[]>([]);
   const [reportFor, setReportFor] = useState<{ variantId: string; label: string } | null>(null);
   const [exams, setExams] = useState<ExamInfo[] | null>(null);
   const [variant, setVariant] = useState<string>(() => prefs.get("variant") ?? "v07");
@@ -188,11 +191,16 @@ export default function ExamApp() {
       setVariant((v) => (list.some((e) => e.variantId === v) ? v : list[0]?.variantId ?? v));
     }).catch(() => setExams([]));
     api.daily().then(setDaily).catch(() => {});
+    api.myAssignments().then(setTasks).catch(() => {});
     try { const m = await api.me(); setMe(m); setProfile(m.profile); } catch (e: any) { if (e?.status === 403) { setError(e.message); setPhase("closed"); } }
   }, []);
   useEffect(() => { if (phase === "home" || phase === "profile") loadMe(); }, [phase, loadMe]);
   // kontent paneliga ruxsat (403 bo'lsa jim)
-  useEffect(() => { if (phase === "profile") api.admin().then(() => setIsEditor(true)).catch(() => setIsEditor(false)); }, [phase]);
+  useEffect(() => {
+    if (phase !== "profile") return;
+    api.admin().then(() => setIsEditor(true)).catch(() => setIsEditor(false));
+    api.teacher().then(() => setIsTeacher(true)).catch(() => setIsTeacher(false));
+  }, [phase]);
 
   const showToast = (t: string) => { setToast(t); setTimeout(() => setToast(""), 2200); };
   const reportSheet = reportFor && (
@@ -238,6 +246,9 @@ export default function ExamApp() {
       />
     );
 
+  if (phase === "teacher")
+    return <TeacherPanel exams={exams} onExit={() => { setPhase("profile"); window.scrollTo(0, 0); }} />;
+
   if (phase === "daily")
     return <DailyView onExit={() => { setPhase("home"); window.scrollTo(0, 0); }} />;
   if (phase === "notebook")
@@ -256,6 +267,7 @@ export default function ExamApp() {
           onEdit={() => { setPhase("editProfile"); window.scrollTo(0, 0); }}
           onReplayIntro={() => setPhase("welcome")}
           onOpenAdmin={isEditor ? () => { setPhase("admin"); window.scrollTo(0, 0); } : undefined}
+          onOpenTeacher={isTeacher ? () => { setPhase("teacher"); window.scrollTo(0, 0); } : undefined}
           daily={daily}
           onToggleReminder={async (v) => {
             setDaily((d) => (d ? { ...d, reminder: v } : d));
@@ -295,6 +307,11 @@ export default function ExamApp() {
         me={me}
         profile={profile}
         daily={daily}
+        tasks={tasks}
+        onTask={(t) => {
+          if (t.kind === "variant" && t.variantId) { setVariant(t.variantId); prefs.set("variant", t.variantId); window.scrollTo({ top: 0, behavior: "smooth" }); }
+          else { setPhase("practice"); window.scrollTo(0, 0); }
+        }}
         onDaily={() => { setPhase("daily"); window.scrollTo(0, 0); }}
         onNotebook={() => { setPhase("notebook"); window.scrollTo(0, 0); }}
         onOpenProfile={() => { setPhase("profile"); window.scrollTo(0, 0); }}

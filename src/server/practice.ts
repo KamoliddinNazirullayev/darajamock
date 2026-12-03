@@ -62,6 +62,7 @@ export async function checkPractice(db: Db, variantId: string, label: unknown, g
   const graded = gradeUnits(units, map);
   return {
     label,
+    topic: ((row?.payload as any)?.topic as string | null) ?? null,
     explanation: row?.verified ? row.explanation : null,
     units: graded.units.map((r, i) => {
       const u = units[i];
