@@ -32,6 +32,7 @@ type Props = {
   onDaily: () => void;
   onNotebook: () => void;
   onOpenProfile: () => void;
+  onBadges?: () => void;
   onCards: () => void;
   exams: ExamInfo[] | null;
   variant: string;
@@ -46,7 +47,7 @@ const fmtDate = (iso: string | null) =>
   iso ? new Date(iso).toLocaleDateString("en-GB", { day: "2-digit", month: "2-digit", timeZone: "Asia/Tashkent" }).replace("/", ".") : "";
 
 /** O'sish grafigi: ball (0..75) urinishlar bo'yicha. */
-function Chart({ items }: { items: HistoryItem[] }) {
+export function Chart({ items }: { items: HistoryItem[] }) {
   const W = 320, H = 96, pad = 6;
   const xs = (i: number) => (items.length === 1 ? W / 2 : pad + (i * (W - 2 * pad)) / (items.length - 1));
   const ys = (v: number) => H - pad - (v / 75) * (H - 2 * pad);
@@ -68,7 +69,7 @@ function Chart({ items }: { items: HistoryItem[] }) {
   );
 }
 
-export function Home({ busy, me, profile, daily, tasks, onTask, onDaily, onNotebook, onCards, onOpenProfile, exams, variant, onSelectVariant, onStart, onOpenResult, onPractice, onToggleRating }: Props) {
+export function Home({ busy, me, profile, daily, tasks, onTask, onDaily, onNotebook, onCards, onOpenProfile, onBadges, exams, variant, onSelectVariant, onStart, onOpenResult, onPractice, onToggleRating }: Props) {
   const [rules, setRules] = useState(false);
   const cur = exams?.find((e) => e.variantId === variant);
   const hist = me?.history ?? [];
@@ -120,7 +121,7 @@ export function Home({ busy, me, profile, daily, tasks, onTask, onDaily, onNoteb
           </div>
         </section>
 
-        <NewBadgesBanner onOpen={onOpenProfile} />
+        <NewBadgesBanner onOpen={onBadges ?? onOpenProfile} />
 
         <section className="today">
           <div className="today-head">

@@ -13,11 +13,12 @@ import { LoginView, ProfileFormView, ProfileView } from "@/components/Account";
 import { AdminPanel } from "@/components/AdminPanel";
 import { DailyView, NotebookView } from "@/components/Daily";
 import { CardsView } from "@/components/Cards";
+import { BadgesView, ResultsListView, StatsView } from "@/components/Stats";
 import { setVariantNames } from "@/lib/variants";
 import { TeacherPanel } from "@/components/TeacherPanel";
 import { IconBookmark, IconChevronLeft, IconChevronRight, IconGrid, IconLock, IconTimer, IconInfo } from "@/components/icons";
 
-type Phase = "loading" | "welcome" | "login" | "register" | "home" | "profile" | "editProfile" | "admin" | "daily" | "notebook" | "cards" | "teacher" | "exam" | "result" | "practice" | "error" | "closed";
+type Phase = "loading" | "welcome" | "login" | "register" | "home" | "profile" | "editProfile" | "admin" | "daily" | "notebook" | "cards" | "stats" | "results" | "badges" | "teacher" | "exam" | "result" | "practice" | "error" | "closed";
 type SaveStatus = "idle" | "saving" | "saved" | "failed";
 
 function fmt(sec: number) {
@@ -51,6 +52,7 @@ export default function ExamApp() {
   const [variant, setVariant] = useState<string>(() => prefs.get("variant") ?? "v07");
   const report = (variantId: string, label: string) => setReportFor({ variantId, label });
   const [toast, setToast] = useState("");
+  const [backTo, setBackTo] = useState<Phase>("home"); // kartochka/daftar/natija qayerdan ochilgan
   const deadline = useRef(0);
   const pending = useRef(new Map<string, string>()); // yuborilmagan javoblar (qayta urinish uchun)
   const submitting = useRef(false);
@@ -268,12 +270,19 @@ export default function ExamApp() {
   if (phase === "teacher")
     return <TeacherPanel exams={exams} onExit={() => { setPhase("profile"); window.scrollTo(0, 0); }} />;
 
+  const nav = (p: Phase) => { setPhase(p); window.scrollTo(0, 0); };
   if (phase === "daily")
-    return <DailyView onExit={() => { setPhase("home"); window.scrollTo(0, 0); }} />;
+    return <DailyView onExit={() => nav("home")} />;
   if (phase === "cards")
-    return <CardsView onExit={() => { setPhase("home"); window.scrollTo(0, 0); }} />;
+    return <CardsView onExit={() => nav(backTo)} />;
   if (phase === "notebook")
-    return <NotebookView onExit={() => { setPhase("home"); window.scrollTo(0, 0); }} />;
+    return <NotebookView onExit={() => nav(backTo)} />;
+  if (phase === "stats")
+    return <StatsView history={me?.history ?? []} onBack={() => nav("profile")} onPractice={() => nav("practice")} />;
+  if (phase === "results")
+    return <ResultsListView history={me?.history ?? []} onBack={() => nav("profile")} onOpen={(id) => { setBackTo("results"); openResult(id); }} />;
+  if (phase === "badges")
+    return <BadgesView onBack={() => nav("profile")} />;
 
   if (phase === "admin")
     return <AdminPanel onExit={() => { setPhase("profile"); window.scrollTo(0, 0); }} />;
@@ -289,6 +298,13 @@ export default function ExamApp() {
           onOpenAdmin={isEditor ? () => { setPhase("admin"); window.scrollTo(0, 0); } : undefined}
           onOpenTeacher={isTeacher ? () => { setPhase("teacher"); window.scrollTo(0, 0); } : undefined}
           daily={daily}
+          nav={{
+            onStats: () => nav("stats"),
+            onResults: () => nav("results"),
+            onBadges: () => nav("badges"),
+            onNotebook: () => { setBackTo("profile"); nav("notebook"); },
+            onCards: () => { setBackTo("profile"); nav("cards"); },
+          }}
           onToggleReminder={async (v) => {
             setDaily((d) => (d ? { ...d, reminder: v } : d));
             try { await api.setReminder(v); } catch { showToast("Saqlab bo'lmadi"); }
@@ -333,14 +349,15 @@ export default function ExamApp() {
           else { setPhase("practice"); window.scrollTo(0, 0); }
         }}
         onDaily={() => { setPhase("daily"); window.scrollTo(0, 0); }}
-        onNotebook={() => { setPhase("notebook"); window.scrollTo(0, 0); }}
-        onCards={() => { setPhase("cards"); window.scrollTo(0, 0); }}
+        onNotebook={() => { setBackTo("home"); setPhase("notebook"); window.scrollTo(0, 0); }}
+        onCards={() => { setBackTo("home"); setPhase("cards"); window.scrollTo(0, 0); }}
+        onBadges={() => { setPhase("badges"); window.scrollTo(0, 0); }}
         onOpenProfile={() => { setPhase("profile"); window.scrollTo(0, 0); }}
         exams={exams}
         variant={variant}
         onSelectVariant={(v) => { setVariant(v); prefs.set("variant", v); }}
         onStart={() => begin(variant)}
-        onOpenResult={openResult}
+        onOpenResult={(id) => { setBackTo("home"); openResult(id); }}
         onPractice={() => { setPhase("practice"); window.scrollTo(0, 0); }}
         onToggleRating={async (v) => {
           setMe((m) => (m ? { ...m, showInRating: v } : m));
@@ -363,7 +380,7 @@ export default function ExamApp() {
   if (phase === "result" && result)
     return (
       <>
-        <ResultView r={result} targetLevel={profile?.targetLevel} onReport={report} onHome={() => { setResult(null); setState(null); setPhase("home"); window.scrollTo(0, 0); }} />
+        <ResultView r={result} targetLevel={profile?.targetLevel} homeLabel={backTo === "results" ? "Natijalarimga qaytish" : undefined} onReport={report} onHome={() => { setResult(null); setState(null); setPhase(backTo === "results" ? "results" : "home"); setBackTo("home"); window.scrollTo(0, 0); }} />
         {reportSheet}
         {toast && <Toast text={toast} />}
       </>
