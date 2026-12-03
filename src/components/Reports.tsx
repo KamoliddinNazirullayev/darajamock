@@ -1,0 +1,66 @@
+"use client";
+import { useEffect, useState } from "react";
+import { api, type MyReportsDto } from "@/lib/api-client";
+import { haptic } from "@/lib/tg";
+import { IconChevronLeft, IconFlag } from "./icons";
+
+const STATUS = {
+  open: { label: "Ko'rib chiqilmoqda", cls: "st-open" },
+  fixed: { label: "Tuzatildi", cls: "st-fixed" },
+  reviewed: { label: "Ko'rib chiqildi", cls: "st-reviewed" },
+} as const;
+
+const fmt = (iso: string) =>
+  new Date(iso).toLocaleDateString("en-GB", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "Asia/Tashkent" }).replace(/\//g, ".");
+
+/** Mening xabarlarim: "Savolda xato bor" xabarlari va ularning holati. */
+export function ReportsView({ onBack }: { onBack: () => void }) {
+  const [d, setD] = useState<MyReportsDto | null>(null);
+  const [error, setError] = useState("");
+  useEffect(() => {
+    api.myReports().then((r) => { setD(r); if (r.fresh) api.myReportsSeen().catch(() => {}); }).catch((e) => setError(e.message));
+  }, []);
+
+  return (
+    <main className="screen enter">
+      <button className="btn plain" style={{ marginLeft: -8 }} onClick={() => { haptic.select(); onBack(); }}><IconChevronLeft size={20} />Profil</button>
+      <h1 className="t-large">Mening xabarlarim</h1>
+      <p className="t-sub muted" style={{ margin: "6px 0 0" }}>Savolda xato topsangiz, savol sarlavhasidagi ⚑ Xato bor tugmasini bosing. Mualliflar tekshiradi, javobi shu yerda va botda chiqadi.</p>
+      {error && <p className="err t-foot">{error}</p>}
+      {!d && !error && <div className="spinner" style={{ margin: "40px auto" }} />}
+      {d && d.items.length === 0 && (
+        <div className="empty">
+          <div className="glyph"><IconFlag /></div>
+          <p className="t-sub muted">Hali xabar yubormagansiz.</p>
+        </div>
+      )}
+      {d && d.items.length > 0 && (
+        <>
+          <div className="mini-stats">
+            <div className="mini"><b>{d.items.length}</b><span>yuborilgan</span></div>
+            <div className="mini good"><b>{d.fixed}</b><span>tuzatildi</span></div>
+            <div className="mini"><b>{d.open}</b><span>kutilmoqda</span></div>
+          </div>
+          <section className="section">
+            <div className="group">
+              {d.items.map((r) => (
+                <div className="row report-row" key={r.id}>
+                  <span className="grow">
+                    <span className="rr-top">
+                      <b>{r.variantName}, {r.label}-topshiriq</b>
+                      {r.fresh && <span className="dot" aria-label="yangi" />}
+                    </span>
+                    <span className="t-foot muted" style={{ display: "block" }}>{r.reason}{r.message ? ` · «${r.message}»` : ""}</span>
+                    <span className="t-cap muted">{fmt(r.createdAt)}{r.resolvedAt && r.status !== "open" ? ` → ${fmt(r.resolvedAt)}` : ""}</span>
+                  </span>
+                  <span className={`status ${STATUS[r.status].cls}`}>{STATUS[r.status].label}</span>
+                </div>
+              ))}
+            </div>
+            <p className="section-f">&quot;Ko&apos;rib chiqildi&quot; — tekshirildi, lekin savolni o&apos;zgartirish kerak bo&apos;lmadi.</p>
+          </section>
+        </>
+      )}
+    </main>
+  );
+}

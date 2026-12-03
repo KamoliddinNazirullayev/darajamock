@@ -523,3 +523,12 @@ dl { margin: 0; } dl > div { display: flex; gap: 10px; margin: 6px 0; } dt { fon
 .q-meta .flag-btn { padding: 3px 6px; }
 .q-meta .save-btn { margin-left: auto; }
 @media (max-width: 380px) { .q-meta .save-btn ~ .flag-btn .lbl { display: none; } }
+.report-row { align-items: flex-start; }
+.report-row .rr-top { display: flex; align-items: center; gap: 6px; font-size: 15px; }
+.report-row .rr-top b { font-weight: 600; }
+.status { flex: none; padding: 3px 9px; border-radius: 99px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.st-open { background: var(--fill); color: var(--label-2); }
+.st-fixed { background: color-mix(in srgb, var(--green) 16%, transparent); color: var(--green); }
+.st-reviewed { background: color-mix(in srgb, var(--tint) 14%, transparent); color: var(--tint); }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--red); flex: none; }
+.count-dot { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: var(--red); color: #fff; font-size: 12px; font-weight: 700; }

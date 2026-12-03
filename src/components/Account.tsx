@@ -146,7 +146,7 @@ export function ProfileFormView({ p, mode, onSaved, onBack }: { p: ProfileDto; m
 const fmtDate = (iso: string | null) =>
   iso ? new Date(iso).toLocaleDateString("en-GB", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "Asia/Tashkent" }).replace(/\//g, ".") : "—";
 
-type Nav = { onSaved: () => void; onStats: () => void; onResults: () => void; onBadges: () => void; onNotebook: () => void; onCards: () => void };
+type Nav = { onReports: () => void; onSaved: () => void; onStats: () => void; onResults: () => void; onBadges: () => void; onNotebook: () => void; onCards: () => void };
 
 /** Profil to'ldirilganligi: ism, viloyat, kim, maktab, maqsad. */
 export function completion(p: ProfileDto) {
@@ -174,10 +174,12 @@ const THEMES: Array<[ThemePref, string]> = [["auto", "Avtomatik"], ["light", "Yo
 /** Profil: guruhlangan menyu — o'qishim, odatlar, ota-ona, sozlamalar. */
 export function ProfileView({ p, history, onEdit, onBack, onOpenAdmin, onOpenTeacher, daily, onToggleReminder, nav }: { p: ProfileDto; history: HistoryItem[]; onEdit: () => void; onBack: () => void; onOpenAdmin?: () => void; onOpenTeacher?: () => void; daily?: DailyOverview | null; onToggleReminder?: (v: boolean) => void; nav: Nav }) {
   const [badges, setBadges] = useState<{ earned: number; total: number } | null>(null);
+  const [reports, setReports] = useState<{ total: number; fresh: number } | null>(null);
   const [theme, setTheme] = useState<ThemePref>("auto");
   useEffect(() => {
     setTheme(themePref());
     api.badges().then((b) => setBadges({ earned: b.earned, total: b.total })).catch(() => {});
+    api.myReports().then((r) => setReports({ total: r.items.length, fresh: r.fresh })).catch(() => {});
   }, []);
   const done = history.filter((h) => h.status !== "in_progress");
   const best = done.length ? Math.max(...done.map((h) => h.scaledScore)) : null;
@@ -245,6 +247,13 @@ export function ProfileView({ p, history, onEdit, onBack, onOpenAdmin, onOpenTea
           </div>
         </section>
       )}
+
+      <section className="section">
+        <div className="group">
+          <MenuRow tile="bg-red" icon={<IconFlag />} label="Mening xabarlarim" sub="Savollardagi xatolar haqida"
+            value={reports?.fresh ? <span className="count-dot">{reports.fresh}</span> : reports?.total || undefined} onClick={nav.onReports} />
+        </div>
+      </section>
 
       <ParentsSection />
 
