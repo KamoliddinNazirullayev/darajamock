@@ -4,7 +4,8 @@ import { useEffect, useState } from "react";
 import { api, unitKeys, type CheckDto, type PracticeDto } from "@/lib/api-client";
 import { haptic } from "@/lib/tg";
 import { QuestionView, type Mark } from "./QuestionView";
-import { IconCheck, IconChevronLeft, IconChevronRight, IconInfo } from "./icons";
+import { IconCheck, IconChevronLeft, IconChevronRight, IconInfo, IconTarget } from "./icons";
+import { EmptyState } from "./Empty";
 
 /**
  * Mashq rejimi: mavzu tanlanadi, savollar birma-bir; "Tekshirish" javobni darhol baholaydi.
@@ -54,7 +55,12 @@ export function PracticeView({ onExit, onReport, topic }: { onExit: () => void; 
         <button className="btn plain back-btn" style={{ marginLeft: -8 }} onClick={onExit}><IconChevronLeft size={20} />Orqaga</button>
         <h1 className="t-large">Mashq</h1>
         <p className="t-sub muted" style={{ margin: "6px 0 0" }}>Mavzuni tanlang. Vaqt yo&apos;q, har bir javob darhol tekshiriladi va natijaga kirmaydi.</p>
-        <section className="section">
+        {topics?.length === 0 && (
+          <EmptyState icon={<IconTarget />} tone="green" title="Hozircha mashq savoli yo'q"
+            text={hidden > 0 ? "Hozir yechayotgan imtihoningiz varianti tugaguncha mashqda yopiq. Imtihonni yakunlang — savollar qaytadi." : "Savollar bazasi hali yuklanmagan. Birozdan so'ng qayta urinib ko'ring."}
+            actions={[{ label: "Orqaga", onClick: onExit, primary: true }]} />
+        )}
+        {topics?.length !== 0 && <section className="section">
           <h2 className="section-h">Mavzular</h2>
           <div className="group">
             {!topics && !error && <div className="row"><div className="spinner" style={{ margin: "8px auto" }} /></div>}
@@ -68,7 +74,7 @@ export function PracticeView({ onExit, onReport, topic }: { onExit: () => void; 
           </div>
           {hidden > 0 && <p className="section-f">Hozir yechayotgan imtihoningiz varianti tugaguncha mashqda yo&apos;q.</p>}
           {error && <p className="err t-foot" style={{ margin: "8px 16px 0" }}>{error}</p>}
-        </section>
+        </section>}
       </main>
     );
   }

@@ -4,7 +4,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { api, unitKeys, type DailyResult, type DailyState, type NotebookCheck, type NotebookDto, type QuestionDto } from "@/lib/api-client";
 import { haptic } from "@/lib/tg";
 import { QuestionView, type Mark } from "./QuestionView";
-import { IconCheck, IconChevronLeft, IconChevronRight, IconGrid, IconInfo, IconTimer } from "./icons";
+import { IconCheck, IconChevronLeft, IconChevronRight, IconGrid, IconInfo, IconListCheck, IconTimer } from "./icons";
+import { EmptyState } from "./Empty";
 
 const fmt = (sec: number) => `${String(Math.floor(sec / 60)).padStart(2, "0")}:${String(sec % 60).padStart(2, "0")}`;
 
@@ -136,7 +137,7 @@ function DailyResultView({ st, r, onExit }: { st: DailyState; r: DailyResult; on
 }
 
 /** Xatolar daftari: mavzular bo'yicha, savolma-savol takrorlash. */
-export function NotebookView({ onExit }: { onExit: () => void }) {
+export function NotebookView({ onExit, onDaily }: { onExit: () => void; onDaily?: () => void }) {
   const [nb, setNb] = useState<NotebookDto | null>(null);
   const [qs, setQs] = useState<Array<QuestionDto & { streak: number }> | null>(null);
   const [idx, setIdx] = useState(0);
@@ -205,12 +206,12 @@ export function NotebookView({ onExit }: { onExit: () => void }) {
       <main className="screen enter">
         <button className="btn plain back-btn" style={{ marginLeft: -8 }} onClick={onExit}><IconChevronLeft size={20} />Orqaga</button>
         <h1 className="t-large">Xatolar daftari</h1>
-        <p className="t-sub muted" style={{ margin: "6px 0 0" }}>Xato qilgan savollaringiz shu yerda. Har birini ketma-ket 2 marta to&apos;g&apos;ri yeching — daftardan chiqadi.</p>
-        <div className="mini-stats">
+        {(!nb || nb.count > 0 || nb.cleared > 0) && <p className="t-sub muted" style={{ margin: "6px 0 0" }}>Xato qilgan savollaringiz shu yerda. Har birini ketma-ket 2 marta to&apos;g&apos;ri yeching — daftardan chiqadi.</p>}
+        {(!nb || nb.count > 0) && <div className="mini-stats">
           <div className="mini bad"><b>{nb?.count ?? "—"}</b><span>qolgan</span></div>
           <div className="mini good"><b>{nb?.cleared ?? "—"}</b><span>o&apos;zlashtirilgan</span></div>
           <div className="mini"><b>{nb?.topics.length ?? "—"}</b><span>mavzu</span></div>
-        </div>
+        </div>}
         {nb && nb.count > 0 && (
           <section className="section">
             <h2 className="section-h">Mavzular</h2>
@@ -223,7 +224,16 @@ export function NotebookView({ onExit }: { onExit: () => void }) {
             </div>
           </section>
         )}
-        {nb?.count === 0 && <p className="section-f" style={{ marginTop: 24 }}>Daftar bo&apos;sh ✅ Imtihon yoki kunlik testdagi xatolar shu yerga tushadi.</p>}
+        {nb?.count === 0 && (nb.cleared > 0 ? (
+          <EmptyState icon="🎉" tone="green" title="Daftar toza!"
+            text={`Barcha xatolar o'zlashtirildi: ${nb.cleared} ta savol. Yangi xatolar imtihon va kunlik testdan keyin shu yerga tushadi.`}
+            actions={onDaily ? [{ label: "Kunlik testni yechish", onClick: onDaily, primary: true }] : []} />
+        ) : (
+          <EmptyState icon={<IconListCheck />} tone="red" title="Xatolar daftari bo'sh"
+            text="Bu yerda xato qilgan savollaringiz to'planadi — ularni takrorlab o'zlashtirasiz."
+            steps={["Imtihon yoki kunlik testni yeching", "Xato savollar avtomatik shu yerga tushadi", "Ketma-ket 2 marta to'g'ri yechsangiz — daftardan chiqadi"]}
+            actions={onDaily ? [{ label: "Kunlik testdan boshlash", onClick: onDaily, primary: true }] : []} />
+        ))}
         {error && <p className="err t-foot">{error}</p>}
       </main>
       {nb && nb.count > 0 && <div className="dock"><div><button className="btn filled block" onClick={() => startReview()}><IconGrid size={20} /> Hammasini takrorlash</button></div></div>}

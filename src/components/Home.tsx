@@ -4,6 +4,7 @@ import { Avatar } from "./Account";
 import { haptic } from "@/lib/tg";
 import { NewBadgesBanner } from "./Badges";
 import { GoalCard } from "./Goal";
+import { EmptyState } from "./Empty";
 import { useState } from "react";
 import { Sheet } from "./Sheet";
 import { vname } from "@/lib/variants";
@@ -213,6 +214,11 @@ export function Home({ busy, me, profile, daily, tasks, onTask, onDaily, onNoteb
               ))}
             </div>
           </section>
+        )}
+
+        {me && !last && (
+          <EmptyState card icon="📝" tone="indigo" title="Birinchi imtihoningiz"
+            text={`${cur?.durationMin ?? 90} daqiqa, 45 topshiriq. Pastdagi "Imtihonni boshlash" tugmasini bosing — yakunlagach ball, daraja, mavzular tahlili va o'sish grafigi shu yerda chiqadi.`} />
         )}
 
         {last && (

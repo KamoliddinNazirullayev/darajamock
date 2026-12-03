@@ -5,7 +5,8 @@ import { haptic } from "@/lib/tg";
 import { vname } from "@/lib/variants";
 import { Chart } from "./Home";
 import { BadgesSection } from "./Badges";
-import { IconChart, IconChevronLeft, IconChevronRight } from "./icons";
+import { IconChart, IconChevronLeft, IconChevronRight, IconListCheck, IconPencil, IconTarget } from "./icons";
+import { EmptyState } from "./Empty";
 
 const tone = (p: number) => (p >= 70 ? "hi" : p >= 45 ? "mid" : "lo");
 const fmtDate = (iso: string | null) =>
@@ -15,15 +16,6 @@ function Back({ label, onBack }: { label: string; onBack: () => void }) {
   return <button className="btn plain back-btn" style={{ marginLeft: -8 }} onClick={() => { haptic.select(); onBack(); }}><IconChevronLeft size={20} />{label}</button>;
 }
 
-function Empty({ text, onStart }: { text: string; onStart?: () => void }) {
-  return (
-    <div className="empty">
-      <div className="glyph"><IconChart /></div>
-      <p className="t-sub muted">{text}</p>
-      {onStart && <button className="btn filled" onClick={() => { haptic.tap(); onStart(); }}>Bosh sahifaga</button>}
-    </div>
-  );
-}
 
 function Bars({ items }: { items: MyStats["topics"] }) {
   return (
@@ -40,7 +32,7 @@ function Bars({ items }: { items: MyStats["topics"] }) {
 }
 
 /** Statistika: barcha yakunlangan imtihonlar bo'yicha o'sish, bo'limlar, mavzular va faollik. */
-export function StatsView({ history, onBack, onPractice }: { history: HistoryItem[]; onBack: () => void; onPractice?: () => void }) {
+export function StatsView({ history, onBack, onPractice, onExam }: { history: HistoryItem[]; onBack: () => void; onPractice?: () => void; onExam?: () => void }) {
   const [s, setS] = useState<MyStats | null>(null);
   const [error, setError] = useState("");
   useEffect(() => { api.myStats().then(setS).catch((e) => setError(e.message)); }, []);
@@ -77,7 +69,12 @@ export function StatsView({ history, onBack, onPractice }: { history: HistoryIte
 
           {s.exams === 0 ? (
             <>
-              <Empty text="Birinchi mock imtihonni yakunlang — bo'limlar va mavzular bo'yicha tahlil shu yerda paydo bo'ladi." onStart={onBack} />
+              <EmptyState icon={<IconChart />} tone="blue" title="Statistika hali bo'sh"
+                text="Birinchi mock imtihonni yakunlang — o'sish grafigi, bo'limlar va zaif mavzular shu yerda paydo bo'ladi."
+                actions={[
+                  ...(onExam ? [{ label: "Imtihonga o'tish", icon: <IconPencil size={18} />, onClick: onExam, primary: true }] : []),
+                  ...(onPractice ? [{ label: "Mashq qilish", icon: <IconTarget size={18} />, onClick: onPractice }] : []),
+                ]} />
               {activity}
             </>
           ) : (
@@ -136,14 +133,16 @@ export function StatsView({ history, onBack, onPractice }: { history: HistoryIte
 }
 
 /** Natijalarim: barcha urinishlar ro'yxati (yangisi tepada). */
-export function ResultsListView({ history, onBack, onOpen }: { history: HistoryItem[]; onBack: () => void; onOpen: (attemptId: number) => void }) {
+export function ResultsListView({ history, onBack, onOpen, onExam }: { history: HistoryItem[]; onBack: () => void; onOpen: (attemptId: number) => void; onExam?: () => void }) {
   const list = [...history].filter((h) => h.status !== "in_progress").reverse();
   return (
     <main className="screen enter">
       <Back label="Profil" onBack={onBack} />
       <h1 className="t-large">Natijalarim</h1>
       {list.length === 0 ? (
-        <Empty text="Hali yakunlangan imtihon yo'q. Natijalar shu yerda saqlanadi." onStart={onBack} />
+        <EmptyState icon={<IconListCheck />} tone="purple" title="Hali natija yo'q"
+          text="Har bir yakunlangan imtihon shu yerda saqlanadi: ball, daraja, xatolar tahlili va PDF."
+          actions={onExam ? [{ label: "Birinchi imtihonga o'tish", icon: <IconPencil size={18} />, onClick: onExam, primary: true }] : []} />
       ) : (
         <section className="section">
           <div className="group">

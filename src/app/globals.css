@@ -512,10 +512,6 @@ dl { margin: 0; } dl > div { display: flex; gap: 10px; margin: 6px 0; } dt { fon
 .complete-card { display: flex; align-items: center; gap: 12px; width: 100%; margin-top: 10px; padding: 12px 16px; border: 0; border-radius: var(--r-card); background: var(--bg-2); text-align: left; color: inherit; cursor: pointer; }
 .complete-card b { display: block; font-size: 15px; font-weight: 600; }
 .complete-card .bar { margin-top: 8px; }
-.empty { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; padding: 36px 16px 8px; }
-.empty .glyph { width: 56px; height: 56px; display: grid; place-items: center; border-radius: 16px; background: var(--fill); color: var(--label-2); }
-.empty .glyph svg { width: 28px; height: 28px; }
-.empty p { margin: 0; max-width: 320px; }
 .flag-btn + .flag-btn { margin-left: 0; }
 .save-btn.on { color: var(--orange); }
 .saved-text { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 15px; line-height: 20px; }
@@ -664,3 +660,28 @@ dl { margin: 0; } dl > div { display: flex; gap: 10px; margin: 6px 0; } dt { fon
 .fb .btn-row { grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); }
 .fb-done { flex-direction: row; align-items: center; gap: 12px; text-align: left; }
 .fb-done b { display: block; font-size: 15px; }
+
+/* ---- Bo'sh holatlar (EmptyState) ---- */
+.empty-state { --es: var(--tint); display: flex; flex-direction: column; align-items: center; text-align: center; padding: 40px 20px 12px; }
+.empty-state[data-tone="green"] { --es: var(--green); } .empty-state[data-tone="orange"] { --es: var(--orange); }
+.empty-state[data-tone="purple"] { --es: var(--purple); } .empty-state[data-tone="red"] { --es: var(--red); }
+.empty-state[data-tone="indigo"] { --es: var(--indigo); } .empty-state[data-tone="teal"] { --es: var(--teal); }
+.empty-state.card { margin-top: 14px; padding: 24px 18px 18px; border-radius: 20px; background: var(--bg-2); }
+.es-art { position: relative; width: 96px; height: 96px; display: grid; place-items: center; }
+.es-ring { position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--es) 22%, transparent), color-mix(in srgb, var(--es) 6%, transparent) 70%); }
+.es-ring::after { content: ""; position: absolute; inset: -10px; border-radius: 50%; border: 1.5px dashed color-mix(in srgb, var(--es) 28%, transparent); animation: es-spin 24s linear infinite; }
+.es-icon { position: relative; display: grid; place-items: center; width: 60px; height: 60px; border-radius: 18px; background: var(--es); color: #fff; font-size: 30px; line-height: 1; box-shadow: 0 8px 20px color-mix(in srgb, var(--es) 35%, transparent); transform: rotate(-6deg); }
+.es-icon svg { width: 30px; height: 30px; }
+.empty-state.card .es-art { width: 76px; height: 76px; }
+.empty-state.card .es-icon { width: 50px; height: 50px; border-radius: 15px; font-size: 24px; }
+.empty-state.card .es-icon svg { width: 24px; height: 24px; }
+.es-title { margin: 18px 0 0; font-size: 20px; font-weight: 700; letter-spacing: -.3px; }
+.empty-state.card .es-title { margin-top: 14px; font-size: 17px; }
+.es-text { margin: 6px 0 0; max-width: 340px; font-size: 15px; line-height: 20px; color: var(--label-2); }
+.es-steps { list-style: none; margin: 16px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; width: 100%; max-width: 340px; text-align: left; }
+.es-steps li { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; background: var(--fill); font-size: 14px; line-height: 18px; }
+.es-steps li span { flex: none; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: color-mix(in srgb, var(--es) 16%, transparent); color: var(--es); font-size: 12px; font-weight: 700; }
+.es-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 20px; width: 100%; max-width: 360px; }
+.es-actions .btn { flex: 1 1 auto; white-space: nowrap; gap: 6px; }
+@keyframes es-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .es-ring::after { animation: none; } }
