@@ -119,7 +119,7 @@ function DailyResultView({ st, r, onExit }: { st: DailyState; r: DailyResult; on
                   const marks: Record<string, Mark> = { [q.label]: { correct: it.correct, expected: it.expected ?? "" } };
                   return (
                     <div style={{ width: "100%", marginTop: 10 }} onClick={(e) => e.stopPropagation()}>
-                      <QuestionView q={q} answers={it.given ? { [q.label]: it.given } : {}} marks={marks} onChange={() => {}} />
+                      <QuestionView q={q} answers={it.given ? { [q.label]: it.given } : {}} marks={marks} onChange={() => {}} saveVariant={it.variantId} />
                       {it.explanation && <div className="explain"><b>Izoh</b>{it.explanation}</div>}
                     </div>
                   );
@@ -175,7 +175,7 @@ export function NotebookView({ onExit }: { onExit: () => void }) {
         <main className="exam-body">
           <div key={`${q.variantId}:${q.label}`} className="enter">
             <div className="t-foot muted" style={{ margin: "0 4px 6px", fontWeight: 600 }}>{vname(q.variantId)}</div>
-            <QuestionView q={q} answers={ans} marks={marks} onChange={(k, v) => setAns((a) => { const n = { ...a }; if (v) n[k] = v; else delete n[k]; return n; })} />
+            <QuestionView q={q} answers={ans} marks={marks} saveVariant={q.variantId} onChange={(k, v) => setAns((a) => { const n = { ...a }; if (v) n[k] = v; else delete n[k]; return n; })} />
             {res && (
               <div className={`feedback ${res.allCorrect ? "ok" : "bad"}`}>
                 {res.allCorrect ? <><IconCheck size={20} />{res.cleared ? "Daftardan chiqdi! 🎉" : `To'g'ri! Yana ${res.need} marta — va daftardan chiqadi`}</> : <><IconInfo size={20} />Xato. Hisob qaytadan boshlandi.</>}

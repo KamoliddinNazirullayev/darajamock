@@ -64,3 +64,6 @@ export const IconClock = (p: P) => (
 export const IconBookmark = ({ filled, ...p }: P & { filled?: boolean }) => (
   <svg {...base(p)} fill={filled ? "currentColor" : "none"}><path d="M6.5 3.5h11v17l-5.5-4-5.5 4Z" /></svg>
 );
+export const IconStar = ({ filled, ...p }: P & { filled?: boolean }) => (
+  <svg {...base(p)} fill={filled ? "currentColor" : "none"}><path d="m12 3.6 2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8Z" /></svg>
+);

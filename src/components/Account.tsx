@@ -4,7 +4,7 @@ import { api, type DailyOverview, type HistoryItem, type ProfileDto, type Profil
 import { GRADES, REGIONS, TARGET_LEVELS } from "@/lib/profile";
 import { haptic, setThemePref, themePref, type ThemePref } from "@/lib/tg";
 import { ParentsSection } from "./Parents";
-import { IconBookmark, IconChart, IconCheck, IconChevronLeft, IconChevronRight, IconClock, IconDoc, IconFlag, IconListCheck, IconLock, IconTrophy } from "./icons";
+import { IconBookmark, IconChart, IconCheck, IconChevronLeft, IconChevronRight, IconClock, IconDoc, IconFlag, IconListCheck, IconLock, IconStar, IconTrophy } from "./icons";
 
 /** Telegram rasmi yoki bosh harflar (rang telegram id'dan). */
 export function Avatar({ p, size = 40 }: { p: Pick<ProfileDto, "photoUrl" | "displayName" | "telegramId">; size?: number }) {
@@ -146,7 +146,7 @@ export function ProfileFormView({ p, mode, onSaved, onBack }: { p: ProfileDto; m
 const fmtDate = (iso: string | null) =>
   iso ? new Date(iso).toLocaleDateString("en-GB", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "Asia/Tashkent" }).replace(/\//g, ".") : "—";
 
-type Nav = { onStats: () => void; onResults: () => void; onBadges: () => void; onNotebook: () => void; onCards: () => void };
+type Nav = { onSaved: () => void; onStats: () => void; onResults: () => void; onBadges: () => void; onNotebook: () => void; onCards: () => void };
 
 /** Profil to'ldirilganligi: ism, viloyat, kim, maktab, maqsad. */
 export function completion(p: ProfileDto) {
@@ -222,8 +222,9 @@ export function ProfileView({ p, history, onEdit, onBack, onOpenAdmin, onOpenTea
         <h2 className="section-h">O&apos;qishim</h2>
         <div className="group">
           <MenuRow tile="bg-blue" icon={<IconListCheck />} label="Natijalarim" value={done.length || undefined} onClick={nav.onResults} />
+          <MenuRow tile="bg-orange" icon={<IconStar filled />} label="Saqlanganlar" onClick={nav.onSaved} />
           <MenuRow tile="bg-indigo" icon={<IconChart />} label="Statistika" sub="Bo'limlar, mavzular, o'sish" onClick={nav.onStats} />
-          <MenuRow tile="bg-orange" icon={<IconTrophy />} label="Yutuqlar" value={badges ? `${badges.earned} / ${badges.total}` : undefined} onClick={nav.onBadges} />
+          <MenuRow tile="bg-purple" icon={<IconTrophy />} label="Yutuqlar" value={badges ? `${badges.earned} / ${badges.total}` : undefined} onClick={nav.onBadges} />
           <MenuRow tile="bg-red" icon={<IconBookmark />} label="Xatolar daftari" value={daily?.notebook || undefined} onClick={nav.onNotebook} />
           <MenuRow tile="bg-teal" icon={<IconClock />} label="Sana kartochkalari" value={daily?.cards ? `${daily.cards.learned} / ${daily.cards.total}` : undefined} onClick={nav.onCards} />
         </div>

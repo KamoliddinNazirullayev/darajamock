@@ -52,7 +52,7 @@ export async function buildDeck(db: Db): Promise<Card[]> {
 }
 
 /** O'quvchi hozir yechayotgan (vaqti tugamagan) variantlar — ularning kartochkalari yashiriladi. */
-async function activeVariants(db: Db, userId: number, now: Date) {
+export async function activeVariants(db: Db, userId: number, now: Date) {
   const rows = await db
     .select({ variantId: exams.variantId })
     .from(attempts)

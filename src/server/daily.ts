@@ -23,7 +23,7 @@ const dayBefore = (day: string, n = 1) => new Date(Date.parse(day + "T00:00:00Z"
 type Row = typeof questions.$inferSelect;
 const CLOSED = new Set(["single", "chronology", "matching", "table_fill", "table_select", "image", "venn"]);
 
-async function questionRow(db: Db, variantId: string, label: string) {
+export async function questionRow(db: Db, variantId: string, label: string) {
   const [r] = await db
     .select({ q: questions })
     .from(questions)
@@ -32,10 +32,10 @@ async function questionRow(db: Db, variantId: string, label: string) {
   return r?.q ?? null;
 }
 
-const publicQ = (variantId: string, r: Row) => ({ variantId, position: r.position, label: r.label, type: r.type, payload: r.payload });
+export const publicQ = (variantId: string, r: Row) => ({ variantId, position: r.position, label: r.label, type: r.type, payload: r.payload });
 
 /** Bitta savolga berilgan javoblarni baholaydi (kalitlar: savol birliklari, masalan "36a"). */
-function gradeQuestion(r: Row, given: Record<string, unknown>) {
+export function gradeQuestion(r: Row, given: Record<string, unknown>) {
   const units = unitsFromRows([r]);
   const map: Record<string, string> = {};
   for (const u of units) {

@@ -261,3 +261,17 @@ export const userBadges = pgTable(
   },
   (t) => [uniqueIndex("user_badges_user_badge").on(t.userId, t.badge)],
 );
+
+/** Saqlangan savollar (o'quvchi o'zi belgilaydi; keyin "Saqlanganlar" sahifasida yechadi). */
+export const savedQuestions = pgTable(
+  "saved_questions",
+  {
+    id: serial("id").primaryKey(),
+    userId: integer("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    variantId: text("variant_id").notNull(),
+    label: text("label").notNull(),
+    topic: text("topic"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("saved_questions_user_question").on(t.userId, t.variantId, t.label)],
+);

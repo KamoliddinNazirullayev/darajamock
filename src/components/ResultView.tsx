@@ -183,7 +183,7 @@ export function ResultView({ r, onHome, onReport, targetLevel, allowPdf = true, 
 
       {reviewQ && (
         <Sheet title={`${reviewQ.label}-topshiriq`} onClose={() => setReview(null)}>
-          <QuestionView q={reviewQ} answers={answers} marks={marks} onChange={() => {}} onReport={() => onReport(r.variantId, reviewQ.label)} />
+          <QuestionView q={reviewQ} answers={answers} marks={marks} onChange={() => {}} onReport={() => onReport(r.variantId, reviewQ.label)} saveVariant={r.variantId} />
           {reviewQ.explanation && <div className="explain"><b>Izoh</b>{reviewQ.explanation}</div>}
           {idx >= 0 && <div className="btn-row">
             <button className="btn" disabled={idx <= 0} onClick={() => setReview(wrongLabels[idx - 1])}>Oldingi xato</button>

@@ -72,6 +72,9 @@ export type MyStats = {
   practice: { count: number; percent: number };
   cards: { learned: number; total: number };
 };
+export type SavedItem = QuestionDto & { variantId: string; topicLabel: string; savedAt: string };
+export type SavedDto = { items: SavedItem[]; hidden: number; total: number };
+export type SavedCheck = { allCorrect: boolean; units: Array<{ key: string; given: string | null; correct: boolean; expected: string }>; explanation: string | null };
 export type ReportReason = "question" | "options" | "answer" | "image" | "other";
 
 function headers(): HeadersInit {
@@ -98,6 +101,11 @@ export const api = {
   result: (id: number) => call<ResultDto>(`/api/attempts/${id}/result`),
   me: () => call<MeDto>("/api/me"),
   myStats: () => call<MyStats>("/api/me/stats"),
+  saved: () => call<SavedDto>("/api/saved"),
+  savedKeys: () => call<{ keys: string[] }>("/api/saved?keys=1"),
+  saveQuestion: (variantId: string, label: string) => call<{ saved: boolean }>("/api/saved", { method: "POST", body: JSON.stringify({ variantId, label }) }),
+  unsave: (variantId: string, label: string) => call<{ saved: boolean }>("/api/saved", { method: "DELETE", body: JSON.stringify({ variantId, label }) }),
+  savedCheck: (variantId: string, label: string, answers: Record<string, string>) => call<SavedCheck>("/api/saved/check", { method: "POST", body: JSON.stringify({ variantId, label, answers }) }),
   profile: () => call<ProfileDto>("/api/profile"),
   saveProfile: (f: ProfileForm) => call<ProfileDto>("/api/profile", { method: "PUT", body: JSON.stringify(f) }),
   setShowInRating: (v: boolean) => call<{ showInRating: boolean }>("/api/me", { method: "PUT", body: JSON.stringify({ showInRating: v }) }),
