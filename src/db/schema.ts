@@ -210,3 +210,19 @@ export const meta = pgTable("meta", {
   value: jsonb("value").notNull(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
+
+/** Sana kartochkalari (Leitner): har bir o'quvchi × kartochka uchun quti va keyingi takrorlash kuni. */
+export const cardProgress = pgTable(
+  "card_progress",
+  {
+    id: serial("id").primaryKey(),
+    userId: integer("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    cardId: text("card_id").notNull(), // voqea matni + yil xeshi (variantlar orasida bir xil voqea — bitta kartochka)
+    box: integer("box").notNull().default(1), // 1..5
+    dueDay: text("due_day").notNull(), // Toshkent kuni, YYYY-MM-DD
+    seen: integer("seen").notNull().default(0),
+    correct: integer("correct").notNull().default(0),
+    lastAt: timestamp("last_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("card_progress_user_card").on(t.userId, t.cardId)],
+);
