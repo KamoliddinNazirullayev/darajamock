@@ -74,6 +74,7 @@ export const api = {
   state: (id: number) => call<AttemptState>(`/api/attempts/${id}`),
   save: (id: number, key: string, value: string) => call<{ ok: true }>(`/api/attempts/${id}/answer`, { method: "PUT", body: JSON.stringify({ key, value }) }),
   mark: (id: number, label: string, on: boolean) => call<{ marked: string[] }>(`/api/attempts/${id}/mark`, { method: "PUT", body: JSON.stringify({ label, on }) }),
+  pdf: (id: number) => call<{ ok: true; fileName: string }>(`/api/attempts/${id}/pdf`, { method: "POST" }),
   submit: (id: number) => call<ResultDto>(`/api/attempts/${id}/submit`, { method: "POST" }),
   result: (id: number) => call<ResultDto>(`/api/attempts/${id}/result`),
   me: () => call<MeDto>("/api/me"),

@@ -5,7 +5,8 @@ import { haptic } from "@/lib/tg";
 import { QuestionView, type Mark } from "./QuestionView";
 import { ResultCard } from "./ResultCard";
 import { Sheet } from "./Sheet";
-import { IconChevronRight, IconInfo, IconShare, IconTarget } from "./icons";
+import { IconChevronRight, IconDoc, IconInfo, IconShare, IconTarget } from "./icons";
+import { api } from "@/lib/api-client";
 import { LEVEL_THRESHOLDS } from "@/lib/scoring";
 
 const R = 84;
@@ -13,7 +14,8 @@ const C = 2 * Math.PI * R;
 const tone = (p: number) => (p >= 70 ? "hi" : p >= 40 ? "mid" : "lo");
 
 /** Natija: halqa, daraja, statistika, mavzular tahlili, xatolarni ko'rib chiqish, kartochka. */
-export function ResultView({ r, onHome, onReport, targetLevel }: { r: ResultDto; onHome: () => void; onReport: (variantId: string, label: string) => void; targetLevel?: string | null }) {
+export function ResultView({ r, onHome, onReport, targetLevel, allowPdf = true }: { r: ResultDto; onHome: () => void; onReport: (variantId: string, label: string) => void; targetLevel?: string | null; allowPdf?: boolean }) {
+  const [pdfState, setPdfState] = useState<"idle" | "busy" | "sent" | "error">("idle");
   const targetMin = targetLevel ? LEVEL_THRESHOLDS.find(([, l]) => l === targetLevel)?.[0] ?? null : null;
   const [shown, setShown] = useState(0); // halqa va chiziqlar 0 dan to'lib boradi
   const [review, setReview] = useState<string | null>(null); // ko'rilayotgan savol yorlig'i
@@ -149,6 +151,20 @@ export function ResultView({ r, onHome, onReport, targetLevel }: { r: ResultDto;
 
         <section className="section">
           <div className="group">
+            {allowPdf && (
+              <button className="row with-icon" disabled={pdfState === "busy"} onClick={async () => {
+                haptic.tap(); setPdfState("busy");
+                try { await api.pdf(r.attemptId); haptic.success(); setPdfState("sent"); }
+                catch { setPdfState("error"); window.location.href = `/api/attempts/${r.attemptId}/pdf`; }
+              }}>
+                <span className="tile bg-red"><IconDoc /></span>
+                <span className="grow">
+                  <span style={{ display: "block" }}>Natijani PDF qilib olish</span>
+                  <span className="t-foot muted">{pdfState === "busy" ? "Tayyorlanmoqda…" : pdfState === "sent" ? "Botga yuborildi ✓ — chatni oching" : "Fayl botga yuboriladi: ota-ona yoki o'qituvchiga jo'nating"}</span>
+                </span>
+                <IconChevronRight className="chev" size={18} />
+              </button>
+            )}
             <button className="row with-icon" onClick={() => { haptic.tap(); setCard(true); }}>
               <span className="tile bg-purple"><IconShare /></span>
               <span className="grow">Natija kartochkasi</span>

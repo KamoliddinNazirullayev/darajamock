@@ -28,7 +28,7 @@ export function TeacherPanel({ onExit, exams }: { onExit: () => void; exams: Exa
       {view.kind === "groups" && <Groups onExit={onExit} onOpen={(code) => go({ kind: "group", code })} />}
       {view.kind === "group" && <Group code={view.code} exams={exams} onBack={() => go({ kind: "groups" })} onStudent={(id) => go({ kind: "student", code: view.code, id })} onToast={show} />}
       {view.kind === "student" && <Student id={view.id} onBack={() => go({ kind: "group", code: view.code })} onResult={(r) => go({ kind: "result", code: view.code, id: view.id, r })} />}
-      {view.kind === "result" && <ResultView r={view.r} onReport={() => {}} onHome={() => go({ kind: "student", code: view.code, id: view.id })} />}
+      {view.kind === "result" && <ResultView r={view.r} allowPdf={false} onReport={() => {}} onHome={() => go({ kind: "student", code: view.code, id: view.id })} />}
       {toast && <Toast text={toast} />}
     </>
   );
