@@ -1,6 +1,6 @@
 import { Api } from "grammy";
 import { after } from "next/server";
-import { and, eq, isNull, ne } from "drizzle-orm";
+import { and, desc, eq, isNull, lt, ne } from "drizzle-orm";
 import { attempts, users } from "@/db/schema";
 import { botToken } from "@/bot/secret";
 import { describeTelegramError } from "@/bot/errors";
@@ -85,10 +85,18 @@ export async function notifyResult(db: Db, attemptId: number, now = new Date()) 
   if (!a) return false;
   const [u] = await db.select({ tg: users.telegramId }).from(users).where(eq(users.id, a.userId));
   if (!u) return false;
+  const [prev] = await db
+    .select({ score: attempts.scaledScore })
+    .from(attempts)
+    .where(and(eq(attempts.userId, a.userId), eq(attempts.examId, a.examId), ne(attempts.status, "in_progress"), lt(attempts.id, a.id)))
+    .orderBy(desc(attempts.id))
+    .limit(1);
+  const delta = prev ? Math.round((Number(a.scaledScore) - Number(prev.score)) * 10) / 10 : null;
+  const vs = delta === null ? "" : `\nOldingi urinishga nisbatan: ${delta > 0 ? `+${delta} 📈` : delta < 0 ? `${delta}` : "o'zgarishsiz"}`;
   const head = a.status === "expired" ? "⌛ Imtihon vaqti tugadi, javoblaringiz baholandi." : "✅ Imtihon yakunlandi.";
   const ok = await sendSafe(
     u.tg,
-    `${head}\n\nNatija: ${Number(a.scaledScore)} / 75 ball\nDaraja: ${a.level ?? "—"}\n\nTaxminiy natija: rasmiy Rasch hisobi emas. Batafsil tahlil ilovada.`,
+    `${head}\n\nNatija: ${Number(a.scaledScore)} / 75 ball\nDaraja: ${a.level ?? "—"}${vs}\n\nTaxminiy natija: rasmiy Rasch hisobi emas. Batafsil tahlil ilovada.`,
   );
   // yuborilmadi (tarmoq xatosi va h.k.): belgini qaytaramiz, kunlik vazifa qayta urinadi
   if (!ok) await db.update(attempts).set({ notifiedAt: null }).where(eq(attempts.id, attemptId));

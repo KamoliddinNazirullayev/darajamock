@@ -431,3 +431,15 @@ dl { margin: 0; } dl > div { display: flex; gap: 10px; margin: 6px 0; } dt { fon
 .toolbar .icon-btn.marked { background: color-mix(in srgb, var(--orange) 18%, transparent); color: var(--orange); }
 .qcell.marked::after { content: ""; position: absolute; top: -2px; right: -2px; width: 12px; height: 12px; border-radius: 50%; background: var(--orange); box-shadow: 0 0 0 2px var(--bg); }
 .legend i.marked { background: var(--orange); }
+
+/* Qayta topshirish: oldingi urinish bilan solishtirish */
+.compare-head { align-items: center; }
+.cmp-prev { font-size: 17px; font-weight: 600; margin-top: 2px; }
+.cmp-delta { font-size: 28px; line-height: 32px; font-weight: 700; font-variant-numeric: tabular-nums; padding: 4px 12px; border-radius: 12px; background: var(--bg-2); }
+.cmp-delta.up { color: var(--green); background: color-mix(in srgb, var(--green) 14%, transparent); }
+.cmp-delta.down { color: var(--red); background: color-mix(in srgb, var(--red) 14%, transparent); }
+.good-t { color: var(--green); } .bad-t { color: var(--red); }
+.chips .chip { min-width: 36px; min-height: 30px; padding: 0 10px; border: 0; border-radius: 15px; font-size: 14px; font-weight: 600; cursor: pointer; margin-top: 8px; }
+.chip.good { color: var(--green); background: color-mix(in srgb, var(--green) 14%, transparent); }
+.chip.bad { color: var(--red); background: color-mix(in srgb, var(--red) 14%, transparent); }
+.cmp-topic { gap: 4px; font-size: 15px; }

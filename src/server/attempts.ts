@@ -1,4 +1,4 @@
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, desc, eq, lt, ne, sql } from "drizzle-orm";
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 import { answers, attempts, exams, questions, users } from "@/db/schema";
 import { gradeUnits, type AnswerMap } from "@/lib/scoring";
@@ -251,6 +251,7 @@ export async function getResult(db: Db, userId: number, attemptId: number, now =
     submittedAt: a.submittedAt,
     units: unitDtos,
     topics: topicSummary(unitDtos),
+    compare: await compareWithPrevious(db, a, Number(a.scaledScore), unitDtos),
     // xatolarni ko'rib chiqish uchun savol matnlari (payload: kalitsiz); izoh faqat tekshirilgan savollarda
     questions: rows.map((r) => ({ position: r.position, label: r.label, type: r.type, payload: r.payload, explanation: r.verified ? r.explanation : null })),
   };
@@ -272,4 +273,50 @@ export function topicSummary(units: Array<{ topic: string | null; points: number
   return [...acc.values()]
     .sort((a, b) => order(a.id) - order(b.id))
     .map((t) => ({ ...t, score: Math.round(t.score * 100) / 100, max: Math.round(t.max * 100) / 100, percent: t.max ? Math.round((t.score / t.max) * 100) : 0 }));
+}
+
+type UnitResult = { key: string; label: string; topic: string | null; points: number; awarded: number; correct: boolean };
+
+/**
+ * Qayta topshirish: shu variant bo'yicha shu o'quvchining oldingi yakunlangan urinishi bilan solishtirish.
+ * Kalit tuzatilganda regradeExam ikkala urinishni ham qayta baholaydi, shuning uchun solishtirish mos. Kalit chiqmaydi — faqat birlik kalitlari.
+ */
+export async function compareWithPrevious(db: Db, a: { id: number; userId: number; examId: number }, score: number, current: UnitResult[]) {
+  const [prev] = await db
+    .select()
+    .from(attempts)
+    .where(and(eq(attempts.userId, a.userId), eq(attempts.examId, a.examId), ne(attempts.status, "in_progress"), lt(attempts.id, a.id)))
+    .orderBy(desc(attempts.id))
+    .limit(1);
+  if (!prev) return null;
+  const [{ n }] = await db
+    .select({ n: sql<number>`count(*)::int` })
+    .from(attempts)
+    .where(and(eq(attempts.userId, a.userId), eq(attempts.examId, a.examId), ne(attempts.status, "in_progress"), lt(attempts.id, a.id)));
+  const saved = await db.select().from(answers).where(eq(answers.attemptId, prev.id));
+  const before = new Map(saved.map((s) => [s.unitKey, { correct: s.isCorrect ?? false, awarded: Number(s.pointsAwarded ?? 0) }]));
+  const fixed: string[] = [];
+  const lost: string[] = [];
+  for (const u of current) {
+    const was = before.get(u.key)?.correct ?? false;
+    if (!was && u.correct) fixed.push(u.key);
+    if (was && !u.correct) lost.push(u.key);
+  }
+  const prevTopics = new Map(topicSummary(current.map((u) => ({ ...u, awarded: before.get(u.key)?.awarded ?? 0, correct: before.get(u.key)?.correct ?? false }))).map((t) => [t.id, t]));
+  const topics = topicSummary(current)
+    .map((t) => ({ id: t.id, label: t.label, before: prevTopics.get(t.id)?.percent ?? 0, after: t.percent }))
+    .filter((t) => t.before !== t.after)
+    .sort((x, y) => Math.abs(y.after - y.before) - Math.abs(x.after - x.before));
+  const prevScore = Number(prev.scaledScore ?? 0);
+  return {
+    attemptNo: n + 1,
+    prevAttemptId: prev.id,
+    prevSubmittedAt: prev.submittedAt,
+    prevScore,
+    prevLevel: prev.level,
+    delta: Math.round((score - prevScore) * 10) / 10,
+    fixed,
+    lost,
+    topics,
+  };
 }
