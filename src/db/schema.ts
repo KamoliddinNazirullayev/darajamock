@@ -152,3 +152,29 @@ export const dailyTests = pgTable(
   },
   (t) => [uniqueIndex("daily_user_day").on(t.userId, t.day)],
 );
+
+/** Mashq javoblari jurnali (uyga vazifa bajarilishi va tahlil uchun). */
+export const practiceLog = pgTable("practice_log", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  variantId: text("variant_id").notNull(),
+  label: text("label").notNull(),
+  topic: text("topic"),
+  correct: boolean("correct").notNull(),
+  at: timestamp("at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** Uyga vazifa: guruhga (taklif kodi) to'liq variant yoki mavzu bo'yicha N ta mashq savoli. */
+export const assignments = pgTable("assignments", {
+  id: serial("id").primaryKey(),
+  inviteCode: text("invite_code").notNull().references(() => invites.code),
+  teacherTelegramId: bigint("teacher_telegram_id", { mode: "number" }).notNull(),
+  kind: text("kind").notNull(), // variant | topic
+  variantId: text("variant_id"),
+  topic: text("topic"),
+  target: integer("target").notNull().default(1), // topic: nechta savol; variant: 1
+  note: text("note"),
+  dueDay: text("due_day").notNull(), // YYYY-MM-DD (Toshkent), shu kun oxirigacha
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  remindedAt: timestamp("reminded_at", { withTimezone: true }),
+});

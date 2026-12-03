@@ -3,6 +3,7 @@ import { attempts, users } from "@/db/schema";
 import { GRACE_SEC, expireAttempt, type Db } from "./attempts";
 import { notifyResult, sendStatus } from "./notify";
 import { reminderRecipients } from "./daily";
+import { dueReminders } from "./teacher";
 
 /**
  * Kunlik vazifa (Vercel Cron, Hobby rejasida kuniga 1 marta):
@@ -33,5 +34,10 @@ export async function dailyJob(db: Db, now = new Date(), opts: { pauseMs?: numbe
     if (st === "blocked") await db.update(users).set({ dailyReminder: false }).where(eq(users.id, r.userId));
     if (pause) await new Promise((res) => setTimeout(res, pause));
   }
-  return { expired: overdue.length, notified: sent, reminded };
+  let homework = 0;
+  for (const r of await dueReminders(db, now)) {
+    if ((await sendStatus(r.telegramId, r.text)) === "ok") homework++;
+    if (pause) await new Promise((res) => setTimeout(res, pause));
+  }
+  return { expired: overdue.length, notified: sent, reminded, homework };
 }
