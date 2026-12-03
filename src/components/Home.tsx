@@ -3,6 +3,7 @@ import type { DailyOverview, ExamInfo, HistoryItem, MeDto, MyAssignment, Profile
 import { Avatar } from "./Account";
 import { haptic } from "@/lib/tg";
 import { NewBadgesBanner } from "./Badges";
+import { GoalCard } from "./Goal";
 import { useState } from "react";
 import { Sheet } from "./Sheet";
 import { vname } from "@/lib/variants";
@@ -39,7 +40,8 @@ type Props = {
   onSelectVariant: (variantId: string) => void;
   onStart: () => void;
   onOpenResult: (attemptId: number) => void;
-  onPractice: () => void;
+  onPractice: (topic?: string | null) => void;
+  onGoalChanged?: (level: string | null) => void;
   onToggleRating: (v: boolean) => void;
 };
 
@@ -69,7 +71,7 @@ export function Chart({ items }: { items: HistoryItem[] }) {
   );
 }
 
-export function Home({ busy, me, profile, daily, tasks, onTask, onDaily, onNotebook, onCards, onOpenProfile, onBadges, exams, variant, onSelectVariant, onStart, onOpenResult, onPractice, onToggleRating }: Props) {
+export function Home({ busy, me, profile, daily, tasks, onTask, onDaily, onNotebook, onCards, onOpenProfile, onBadges, exams, variant, onSelectVariant, onStart, onOpenResult, onPractice, onGoalChanged, onToggleRating }: Props) {
   const [rules, setRules] = useState(false);
   const cur = exams?.find((e) => e.variantId === variant);
   const hist = me?.history ?? [];
@@ -122,6 +124,8 @@ export function Home({ busy, me, profile, daily, tasks, onTask, onDaily, onNoteb
             <div className="stat"><b>{cur?.best ?? "—"}</b><span>{cur?.best != null ? "eng yaxshi" : "maks. 75"}</span></div>
           </div>
         </section>
+
+        <GoalCard onDaily={onDaily} onPractice={(t) => onPractice(t)} onStart={start} onChanged={onGoalChanged} />
 
         <NewBadgesBanner onOpen={onBadges ?? onOpenProfile} />
 

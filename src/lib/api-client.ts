@@ -61,6 +61,13 @@ export type FlashCard = { id: string; text: string; topic: string | null; topicL
 export type CardCheck = { id: string; correct: boolean; given: number | null; year: number; box: number; dueDay: string; diff: number | null };
 export type ParentsDto = { parents: Array<{ id: number; name: string; since: string }>; code: { code: string; expiresAt: string } | null; max: number; link: string | null; startCommand: string | null };
 export type Badge = { id: string; emoji: string; title: string; desc: string; earned: boolean; earnedAt: string | null; progress: number; goal: number };
+export type GoalPlanItem = { id: "daily" | "exam" | "practice"; title: string; done: number; target: number; unit: string; topic?: string | null };
+export type GoalDto = {
+  level: string | null; min: number | null; examDate: string | null; daysLeft: number | null;
+  current: number | null; best: number | null; exams: number; gap: number | null; reached: boolean; perWeek: number | null;
+  weak: Array<{ id: string; label: string; percent: number }>;
+  week: { start: string; end: string; plan: GoalPlanItem[]; done: number };
+};
 export type BadgesDto = { badges: Badge[]; earned: number; total: number; fresh: string[] };
 export type MyStats = {
   exams: number; best: number | null; avg: number | null; last: number | null; first: number | null;
@@ -103,6 +110,8 @@ export const api = {
   result: (id: number) => call<ResultDto>(`/api/attempts/${id}/result`),
   me: () => call<MeDto>("/api/me"),
   myStats: () => call<MyStats>("/api/me/stats"),
+  goal: () => call<GoalDto>("/api/me/goal"),
+  setGoal: (level: string | null, examDate: string | null) => call<GoalDto>("/api/me/goal", { method: "PUT", body: JSON.stringify({ level, examDate }) }),
   myReports: () => call<MyReportsDto>("/api/me/reports"),
   myReportsSeen: () => call<{ ok: true }>("/api/me/reports/seen", { method: "POST" }),
   saved: () => call<SavedDto>("/api/saved"),
