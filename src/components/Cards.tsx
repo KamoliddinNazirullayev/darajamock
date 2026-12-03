@@ -1,4 +1,5 @@
 "use client";
+import { vname } from "@/lib/variants";
 import { useEffect, useRef, useState } from "react";
 import { api, type CardCheck, type CardsOverview, type FlashCard } from "@/lib/api-client";
 import { haptic } from "@/lib/tg";
@@ -84,7 +85,7 @@ export function CardsView({ onExit }: { onExit: () => void }) {
         </header>
         <main className="exam-body">
           <div key={`${card.id}:${idx}`} className="flash enter">
-            <div className="flash-meta">{card.topicLabel ?? "Tarix"} · {card.variantIds.map((v) => v.toUpperCase()).join(", ")}</div>
+            <div className="flash-meta">{card.topicLabel ?? "Tarix"} · {card.variantIds.map((v) => vname(v)).join(", ")}</div>
             <div className="flash-text">{card.text}</div>
             {res ? (
               <div className={`flash-year ${res.correct ? "ok" : "bad"}`}>{res.year}</div>

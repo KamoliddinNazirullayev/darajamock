@@ -6,6 +6,7 @@ import { ApiError, getResult, type Db } from "./attempts";
 import { cardsOverview } from "./cards";
 import { notebookOverview, streakOf, tashkentDay } from "./daily";
 import { myAssignments } from "./teacher";
+import { variantNames } from "./variants";
 
 /**
  * Ota-ona hisoboti: o'quvchi profilda havola yaratadi (rozilik), ota-ona botda ochadi va har yakshanba
@@ -106,7 +107,8 @@ export async function weeklyReport(db: Db, studentId: number, now = new Date()) 
   const lines = [`👨‍👩‍👦 Haftalik hisobot — ${name}`, `${ddmm(from)}–${ddmm(addDays(today, -1))}`, ""];
   if (week.length) {
     lines.push(`📝 Mock imtihon: ${week.length} ta`);
-    for (const a of week) lines.push(`   • ${a.variantId.toUpperCase()}: ${Number(a.score)} / 75 ball, daraja ${a.level ?? "—"}`);
+    const vn = await variantNames(db);
+    for (const a of week) lines.push(`   • ${vn(a.variantId)}: ${Number(a.score)} / 75 ball, daraja ${a.level ?? "—"}`);
     if (pb !== null && b !== null) {
       const d = Math.round((b - pb) * 10) / 10;
       lines.push(`   Eng yaxshi natija o'tgan haftaga nisbatan: ${d > 0 ? `+${d} 📈` : d < 0 ? `${d}` : "o'zgarishsiz"}`);

@@ -23,7 +23,7 @@ describe("natija PDF", () => {
     await submitAttempt(db, u.id, attemptId);
     const r = await getResult(db, u.id, attemptId);
     const { bytes, fileName } = await resultPdf(r, { name: "Gʻulom Oʻrinboyev", school: "12-maktab" });
-    expect(fileName).toBe("DARAJA_V07_Gʻulom_Oʻrinboyev.pdf");
+    expect(fileName).toBe("DARAJA_1-variant_Gʻulom_Oʻrinboyev.pdf");
     expect(Buffer.from(bytes).subarray(0, 5).toString()).toBe("%PDF-");
     const doc = await PDFDocument.load(bytes);
     expect(doc.getPageCount()).toBeGreaterThanOrEqual(2); // 50+ xato qatori

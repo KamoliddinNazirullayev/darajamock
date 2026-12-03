@@ -1,4 +1,5 @@
 "use client";
+import { vname } from "@/lib/variants";
 import { useEffect, useState } from "react";
 import { api, unitKeys, type CheckDto, type PracticeDto } from "@/lib/api-client";
 import { haptic } from "@/lib/tg";
@@ -111,7 +112,7 @@ export function PracticeView({ onExit, onReport }: { onExit: () => void; onRepor
       <main className="exam-body">
         {q && (
           <div key={qid} className="enter">
-            <div className="t-foot muted" style={{ margin: "0 4px 6px", fontWeight: 600 }}>{q.variantId?.toUpperCase()}</div>
+            <div className="t-foot muted" style={{ margin: "0 4px 6px", fontWeight: 600 }}>{vname(q.variantId)}</div>
             <QuestionView
               q={q}
               answers={qAnswers}

@@ -1,4 +1,5 @@
 "use client";
+import { vname } from "@/lib/variants";
 import { useState } from "react";
 import { api, type ReportReason } from "@/lib/api-client";
 import { haptic } from "@/lib/tg";
@@ -36,7 +37,7 @@ export function ReportSheet({ variantId, label, onClose, onSent }: { variantId: 
 
   return (
     <Sheet
-      title={`${variantId.toUpperCase()} · ${label}-topshiriq`}
+      title={`${vname(variantId)} · ${label}-topshiriq`}
       onClose={onClose}
       action={<button className="btn small" style={{ background: "var(--tint)", color: "#fff" }} onClick={send} disabled={!reason || busy || (reason === "other" && !message.trim())}>{busy ? "…" : "Yuborish"}</button>}
     >

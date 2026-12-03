@@ -96,7 +96,7 @@ describe("uyga vazifa", () => {
     const at = await createAssignment(db, teacher.id, { code: codeA, kind: "topic", topic: "jahon_orta", target: 3, dueDay: "2026-12-05" }, T0);
     const msgs = await assignmentMessages(db, av);
     expect(msgs.map((m) => m.telegramId).sort()).toEqual([1, 3]);
-    expect(msgs[0].text).toContain("V07");
+    expect(msgs[0].text).toContain("1-variant");
 
     // Ali variantni yechadi, mavzudan 3 xil savol mashq qiladi (bittasi takror)
     const later = new Date(T0.getTime() + 3600_000);

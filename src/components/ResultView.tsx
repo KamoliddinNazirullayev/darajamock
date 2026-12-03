@@ -53,7 +53,7 @@ export function ResultView({ r, onHome, onReport, targetLevel, allowPdf = true }
   return (
     <>
       <main className="screen enter">
-        <p className="t-foot muted" style={{ margin: "8px 0 0", textTransform: "uppercase", fontWeight: 600 }}>{r.variantId.toUpperCase()}</p>
+        <p className="t-foot muted" style={{ margin: "8px 0 0", textTransform: "uppercase", fontWeight: 600 }}>{r.variantName}</p>
         <h1 className="t-large">Natija</h1>
 
         <section className="ring-card">

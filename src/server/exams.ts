@@ -1,6 +1,7 @@
 import { and, eq, ne, sql } from "drizzle-orm";
 import { attempts, exams, questions } from "@/db/schema";
 import type { Db } from "./attempts";
+import { variantNameMap } from "@/lib/variants";
 
 /** v07 -> 7: variantlarni raqam bo'yicha saralash uchun. */
 const num = (v: string) => Number(v.replace(/\D/g, "")) || 0;
@@ -35,14 +36,13 @@ export async function listExams(db: Db, userId: number) {
     .groupBy(attempts.examId);
   const byExam = new Map(mine.map((m) => [m.examId, m]));
 
+  const names = variantNameMap(rows.map((r) => r.variantId));
   return rows
     .map((r) => {
-      const src = (r.source ?? {}) as Record<string, unknown>;
       const m = byExam.get(r.id);
       return {
         variantId: r.variantId,
-        label: typeof src.label === "string" ? src.label : r.variantId.toUpperCase(),
-        authors: Array.isArray(src.authors) ? (src.authors as string[]) : [],
+        label: names.get(r.variantId)!,
         durationMin: r.durationMin,
         questions: r.count,
         best: m?.best ?? null,

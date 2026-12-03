@@ -1,4 +1,5 @@
 "use client";
+import { vname } from "@/lib/variants";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api, unitKeys, type DailyResult, type DailyState, type NotebookCheck, type NotebookDto, type QuestionDto } from "@/lib/api-client";
 import { haptic } from "@/lib/tg";
@@ -66,7 +67,7 @@ export function DailyView({ onExit }: { onExit: () => void }) {
       <main className="exam-body">
         {q && (
           <div key={q.index} className="enter">
-            <div className="t-foot muted" style={{ margin: "0 4px 6px", fontWeight: 600 }}>{q.variantId?.toUpperCase()}</div>
+            <div className="t-foot muted" style={{ margin: "0 4px 6px", fontWeight: 600 }}>{vname(q.variantId)}</div>
             <QuestionView
               q={q}
               answers={answers[String(q.index)] ? { [q.label]: answers[String(q.index)] } : {}}
@@ -110,7 +111,7 @@ function DailyResultView({ st, r, onExit }: { st: DailyState; r: DailyResult; on
             {r.items.map((it) => (
               <button className="row" key={it.index} onClick={() => setOpen(open === it.index ? null : it.index)} style={{ flexWrap: "wrap" }}>
                 <span className={`tile ${it.correct ? "bg-green" : "bg-red"}`}>{it.correct ? <IconCheck /> : <IconInfo />}</span>
-                <span className="grow">{it.variantId.toUpperCase()} · {it.label}-topshiriq</span>
+                <span className="grow">{vname(it.variantId)} · {it.label}-topshiriq</span>
                 <span className="t-foot muted">{it.given ?? "—"} → <b style={{ color: "var(--green)" }}>{it.expected}</b></span>
                 {open === it.index && (() => {
                   const q = st.questions.find((x) => x.index === it.index);
@@ -173,7 +174,7 @@ export function NotebookView({ onExit }: { onExit: () => void }) {
         </header>
         <main className="exam-body">
           <div key={`${q.variantId}:${q.label}`} className="enter">
-            <div className="t-foot muted" style={{ margin: "0 4px 6px", fontWeight: 600 }}>{q.variantId?.toUpperCase()}</div>
+            <div className="t-foot muted" style={{ margin: "0 4px 6px", fontWeight: 600 }}>{vname(q.variantId)}</div>
             <QuestionView q={q} answers={ans} marks={marks} onChange={(k, v) => setAns((a) => { const n = { ...a }; if (v) n[k] = v; else delete n[k]; return n; })} />
             {res && (
               <div className={`feedback ${res.allCorrect ? "ok" : "bad"}`}>

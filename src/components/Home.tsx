@@ -3,7 +3,10 @@ import type { DailyOverview, ExamInfo, HistoryItem, MeDto, MyAssignment, Profile
 import { Avatar } from "./Account";
 import { haptic } from "@/lib/tg";
 import { NewBadgesBanner } from "./Badges";
-import { IconCheck, IconChevronRight, IconCloudCheck, IconDoc, IconInfo, IconListCheck, IconPencil, IconTarget, IconTimer, IconTrophy } from "./icons";
+import { useState } from "react";
+import { Sheet } from "./Sheet";
+import { vname } from "@/lib/variants";
+import { IconCheck, IconChevronRight, IconCloudCheck, IconInfo, IconListCheck, IconPencil, IconTarget, IconTimer, IconTrophy } from "./icons";
 
 const STRUCTURE = [
   { range: "1–32", title: "Test topshiriqlari", text: "To'rt variantdan bittasini tanlang" },
@@ -18,7 +21,7 @@ const RULES = [
   { icon: IconInfo, color: "bg-purple", text: "Natija taxminiy: rasmiy Rasch hisobi emas" },
 ];
 
-/** Imtihondan oldingi bosh sahifa: variant haqida, tuzilishi va qoidalar. */
+/** Bosh sahifa: variant, bugungi vazifalar, mashq, natijalar. Tuzilishi va qoidalar — "Boshlash" oynasida. */
 type Props = {
   busy: boolean;
   me: MeDto | null;
@@ -34,7 +37,6 @@ type Props = {
   variant: string;
   onSelectVariant: (variantId: string) => void;
   onStart: () => void;
-  onReplayIntro: () => void;
   onOpenResult: (attemptId: number) => void;
   onPractice: () => void;
   onToggleRating: (v: boolean) => void;
@@ -66,14 +68,30 @@ function Chart({ items }: { items: HistoryItem[] }) {
   );
 }
 
-export function Home({ busy, me, profile, daily, tasks, onTask, onDaily, onNotebook, onCards, onOpenProfile, exams, variant, onSelectVariant, onStart, onReplayIntro, onOpenResult, onPractice, onToggleRating }: Props) {
+export function Home({ busy, me, profile, daily, tasks, onTask, onDaily, onNotebook, onCards, onOpenProfile, exams, variant, onSelectVariant, onStart, onOpenResult, onPractice, onToggleRating }: Props) {
+  const [rules, setRules] = useState(false);
   const cur = exams?.find((e) => e.variantId === variant);
-  const vnum = (v: string) => v.replace(/^v0?/i, "");
   const hist = me?.history ?? [];
   const last = hist.at(-1);
   const prev = hist.at(-2);
   const delta = last && prev ? Math.round((last.scaledScore - prev.scaledScore) * 10) / 10 : null;
   const rating = me?.rating;
+
+  // Bugun: kunlik test, sana kartochkalari, bajarilmagan uyga vazifalar
+  const dailyDone = daily?.today?.status === "submitted" || daily?.today?.status === "expired";
+  const cardsStarted = !!daily?.cards && daily.cards.fresh < daily.cards.total;
+  const cardsDone = !!daily?.cards && cardsStarted && daily.cards.due === 0;
+  const openTasks = tasks.filter((t) => !t.done);
+  const today = [
+    { key: "daily", emoji: "🔥", title: "Kunlik test", done: dailyDone, onClick: onDaily,
+      sub: dailyDone ? `Bajarildi · ${daily?.today?.correct ?? 0}/${daily?.today?.total ?? 10}` : daily?.today?.status === "in_progress" ? "Davom ettirish" : `10 savol · 15 daqiqa${daily?.streak.current ? ` · seriya ${daily.streak.current}` : ""}` },
+    { key: "cards", emoji: "📅", title: "Sana kartochkalari", done: cardsDone, onClick: onCards, badge: daily?.cards?.due || 0,
+      sub: !daily?.cards ? "Voqea → yil" : daily.cards.due ? `${daily.cards.due} ta takrorlash` : cardsDone ? "Bugunga tayyor" : `${Math.min(10, daily.cards.fresh)} ta yangi voqea` },
+  ];
+  const doneCount = today.filter((t) => t.done).length;
+  const total = today.length;
+  const start = () => { haptic.tap(); if (cur?.inProgress) onStart(); else setRules(true); };
+
   return (
     <>
       <main className="screen enter">
@@ -92,9 +110,9 @@ export function Home({ busy, me, profile, daily, tasks, onTask, onDaily, onNoteb
         </div>
 
         <section className="hero">
-          <div className="eyebrow">Variant {vnum(variant)}{cur?.label ? ` · ${cur.label}` : ""}</div>
+          <div className="eyebrow">{cur?.label ?? vname(variant)}</div>
           <h2 className="t-title2">Tarix fanidan sinov imtihoni</h2>
-          <p>{cur?.authors.length ? `Mualliflar: ${cur.authors.join(", ")}` : "Bilimingizni haqiqiy imtihon sharoitida sinab ko'ring."}</p>
+          <p>Haqiqiy imtihon sharoitida o&apos;zingizni sinab ko&apos;ring.</p>
           <div className="stats">
             <div className="stat"><b>45</b><span>topshiriq</span></div>
             <div className="stat"><b>{cur?.durationMin ?? 90}</b><span>daqiqa</span></div>
@@ -104,36 +122,30 @@ export function Home({ busy, me, profile, daily, tasks, onTask, onDaily, onNoteb
 
         <NewBadgesBanner onOpen={onOpenProfile} />
 
-        <section className="daily-cards">
-          <button className="daily-card" onClick={() => { haptic.tap(); onDaily(); }}>
-            <span className="dc-top"><span className="flame">🔥</span><b>{daily?.streak.current ?? 0}</b></span>
-            <span className="dc-title">Kunlik test</span>
-            <span className="dc-sub">
-              {daily?.today?.status === "submitted" ? `Bajarildi · ${daily.today.correct}/${daily.today.total}` : daily?.today?.status === "in_progress" ? "Davom ettirish" : "10 savol · 15 daqiqa"}
-            </span>
-          </button>
-          <button className="daily-card nb" onClick={() => { haptic.tap(); onNotebook(); }}>
-            <span className="dc-top"><span className="flame">📕</span><b>{daily?.notebook ?? 0}</b></span>
-            <span className="dc-title">Xatolar daftari</span>
-            <span className="dc-sub">{daily?.notebook ? "Takrorlash" : "Hozircha bo'sh"}</span>
-          </button>
+        <section className="today">
+          <div className="today-head">
+            <h2 className="t-title3">Bugun</h2>
+            <span className={`pill${doneCount === total ? " ok" : ""}`}>{doneCount}/{total} bajarildi</span>
+          </div>
+          <div className="today-bar"><i style={{ width: `${(doneCount / total) * 100}%` }} /></div>
+          <div className="today-list">
+            {today.map((t) => (
+              <button key={t.key} className={`today-item${t.done ? " done" : ""}`} onClick={() => { haptic.tap(); t.onClick(); }}>
+                <span className="ti-icon">{t.done ? <IconCheck size={18} strokeWidth={3} /> : t.emoji}</span>
+                <span className="grow">
+                  <span className="ti-title">{t.title}</span>
+                  <span className="ti-sub">{t.sub}</span>
+                </span>
+                {!!t.badge && !t.done && <span className="cb-badge">{t.badge}</span>}
+                <IconChevronRight className="chev" size={16} />
+              </button>
+            ))}
+          </div>
         </section>
-
-        <button className="cards-banner" onClick={() => { haptic.tap(); onCards(); }}>
-          <span className="cb-icon">📅</span>
-          <span className="grow">
-            <span className="cb-title">Sana kartochkalari</span>
-            <span className="cb-sub">
-              {daily?.cards ? (daily.cards.due ? `Bugun ${daily.cards.due} ta takrorlash` : daily.cards.fresh ? `${daily.cards.fresh} ta yangi voqea` : "Bugunga tayyor ✓") + ` · o'rganilgan ${daily.cards.learned}/${daily.cards.total}` : "Voqea → yil"}
-            </span>
-          </span>
-          {!!daily?.cards?.due && <span className="cb-badge">{daily.cards.due}</span>}
-          <IconChevronRight className="chev" size={18} />
-        </button>
 
         {tasks.length > 0 && (
           <section className="section">
-            <h2 className="section-h">Uyga vazifalar · {tasks.filter((t) => !t.done).length}</h2>
+            <h2 className="section-h">Uyga vazifalar{openTasks.length ? ` · ${openTasks.length}` : ""}</h2>
             <div className="group">
               {tasks.map((t) => (
                 <button className="row with-icon" key={t.id} onClick={() => { haptic.tap(); onTask(t); }}>
@@ -149,9 +161,31 @@ export function Home({ busy, me, profile, daily, tasks, onTask, onDaily, onNoteb
                 </button>
               ))}
             </div>
-            <p className="section-f">Bajarilish avtomatik: variantni yakunlang yoki mashq rejimida shu mavzudan savollar yeching.</p>
           </section>
         )}
+
+        <section className="section">
+          <h2 className="section-h">Mashq</h2>
+          <div className="group">
+            <button className="row with-icon" onClick={() => { haptic.tap(); onPractice(); }}>
+              <span className="tile bg-green"><IconTarget /></span>
+              <span className="grow">
+                <span style={{ display: "block" }}>Mavzular bo&apos;yicha mashq</span>
+                <span className="t-foot muted">Vaqtsiz, javob darhol tekshiriladi</span>
+              </span>
+              <IconChevronRight className="chev" size={18} />
+            </button>
+            <button className="row with-icon" onClick={() => { haptic.tap(); onNotebook(); }}>
+              <span className="tile bg-red"><IconListCheck /></span>
+              <span className="grow">
+                <span style={{ display: "block" }}>Xatolar daftari</span>
+                <span className="t-foot muted">{daily?.notebook ? "Xato qilgan savollaringizni takrorlang" : "Hozircha bo'sh"}</span>
+              </span>
+              {!!daily?.notebook && <span className="value">{daily.notebook}</span>}
+              <IconChevronRight className="chev" size={18} />
+            </button>
+          </div>
+        </section>
 
         {exams && exams.length > 1 && (
           <section className="section">
@@ -159,7 +193,6 @@ export function Home({ busy, me, profile, daily, tasks, onTask, onDaily, onNoteb
             <div className="group choice-list" role="radiogroup">
               {exams.map((e) => (
                 <button key={e.variantId} type="button" role="radio" aria-checked={e.variantId === variant} className="row" onClick={() => { haptic.select(); onSelectVariant(e.variantId); }}>
-                  <span className="range">{e.variantId.toUpperCase()}</span>
                   <span className="grow">
                     <span style={{ display: "block" }}>{e.label}</span>
                     <span className="t-foot muted">
@@ -187,31 +220,19 @@ export function Home({ busy, me, profile, daily, tasks, onTask, onDaily, onNoteb
               <Chart items={hist} />
             </div>
             <div className="group" style={{ marginTop: 10 }}>
-              {[...hist].reverse().slice(0, 5).map((h, i) => (
+              {[...hist].reverse().slice(0, 5).map((h) => (
                 <button className="row" key={h.attemptId} onClick={() => { haptic.tap(); onOpenResult(h.attemptId); }}>
-                  <span className="range">{h.variantId.toUpperCase()}</span>
-                  <span className="grow">{h.scaledScore} ball · {h.level ?? "—"}<span className="t-foot muted">{h.status === "expired" ? " · vaqt tugagan" : ""}</span></span>
+                  <span className="grow">
+                    <span style={{ display: "block" }}>{h.scaledScore} ball · {h.level ?? "—"}</span>
+                    <span className="t-foot muted">{vname(h.variantId)}{h.status === "expired" ? " · vaqt tugagan" : ""}</span>
+                  </span>
                   <span className="t-foot muted">{fmtDate(h.submittedAt)}</span>
                   <IconChevronRight className="chev" size={16} />
                 </button>
               ))}
             </div>
-            <p className="section-f">Har bir natijani ochib, xatolaringizni ko&apos;rib chiqing.</p>
           </section>
         )}
-
-        <section className="section">
-          <div className="group">
-            <button className="row with-icon" onClick={() => { haptic.tap(); onPractice(); }}>
-              <span className="tile bg-green"><IconTarget /></span>
-              <span className="grow">
-                <span style={{ display: "block" }}>Mashq rejimi</span>
-                <span className="t-foot muted">Vaqtsiz, mavzu bo&apos;yicha, javob darhol tekshiriladi</span>
-              </span>
-              <IconChevronRight className="chev" size={18} />
-            </button>
-          </div>
-        </section>
 
         {rating?.group && (
           <section className="section">
@@ -237,12 +258,21 @@ export function Home({ busy, me, profile, daily, tasks, onTask, onDaily, onNoteb
                 <button type="button" role="switch" className="switch" aria-checked={me?.showInRating ?? false} aria-label="Ismimni reytingda ko'rsatish" onClick={() => { haptic.select(); onToggleRating(!me?.showInRating); }} />
               </div>
             </div>
-            <p className="section-f">Eng yaxshi natija bo&apos;yicha, faqat guruhingiz ichida. Ism yoqilmagan bo&apos;lsa &quot;Ishtirokchi&quot; deb ko&apos;rinadi.</p>
+            <p className="section-f">Eng yaxshi natija bo&apos;yicha, faqat guruhingiz ichida.</p>
           </section>
         )}
+      </main>
 
-        <section className="section">
-          <h2 className="section-h">Tuzilishi</h2>
+      <div className="dock">
+        <div>
+          <button className="btn filled block" onClick={start} disabled={busy}>
+            {busy ? <span className="spinner" style={{ width: 20, height: 20, borderTopColor: "#fff" }} /> : <><IconPencil size={20} /> {cur?.inProgress ? "Davom ettirish" : "Imtihonni boshlash"}</>}
+          </button>
+        </div>
+      </div>
+
+      {rules && (
+        <Sheet title={cur?.label ?? "Imtihon"} onClose={() => setRules(false)}>
           <div className="group">
             {STRUCTURE.map((s) => (
               <div className="row" key={s.range}>
@@ -254,11 +284,7 @@ export function Home({ busy, me, profile, daily, tasks, onTask, onDaily, onNoteb
               </div>
             ))}
           </div>
-        </section>
-
-        <section className="section">
-          <h2 className="section-h">Qoidalar</h2>
-          <div className="group">
+          <div className="group" style={{ marginTop: 12 }}>
             {RULES.map(({ icon: Icon, color, text }) => (
               <div className="row with-icon" key={text}>
                 <span className={`tile ${color}`}><Icon /></span>
@@ -266,27 +292,12 @@ export function Home({ busy, me, profile, daily, tasks, onTask, onDaily, onNoteb
               </div>
             ))}
           </div>
-          <p className="section-f">Agar imtihonni avval boshlagan bo&apos;lsangiz, qolgan joyidan davom etadi.</p>
-        </section>
-
-        <section className="section">
-          <div className="group">
-            <button className="row with-icon" onClick={onReplayIntro}>
-              <span className="tile bg-teal"><IconDoc /></span>
-              <span className="grow">Tanishtiruvni qayta ko&apos;rish</span>
-            </button>
-          </div>
-        </section>
-      </main>
-
-      <div className="dock">
-        <div>
-          <button className="btn filled block" onClick={onStart} disabled={busy}>
-            {busy ? <span className="spinner" style={{ width: 20, height: 20, borderTopColor: "#fff" }} /> : <><IconPencil size={20} /> {cur?.inProgress ? "Davom ettirish" : "Imtihonni boshlash"} · V{vnum(variant)}</>}
+          <button className="btn filled block" style={{ marginTop: 16 }} disabled={busy} onClick={() => { setRules(false); onStart(); }}>
+            Boshlash · {cur?.durationMin ?? 90} daqiqa
           </button>
-          <span className="hint t-foot muted">Bosganingizdan so&apos;ng 90 daqiqalik vaqt boshlanadi</span>
-        </div>
-      </div>
+          <p className="section-f" style={{ textAlign: "center" }}>Bosganingizdan so&apos;ng vaqt boshlanadi. Ilovadan chiqsangiz ham davom etadi.</p>
+        </Sheet>
+      )}
     </>
   );
 }

@@ -148,7 +148,7 @@ const fmtDate = (iso: string | null) =>
   iso ? new Date(iso).toLocaleDateString("en-GB", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "Asia/Tashkent" }).replace(/\//g, ".") : "—";
 
 /** Profil sahifasi: ma'lumotlar, statistika, tahrirlash. */
-export function ProfileView({ p, history, onEdit, onBack, onReplayIntro, onOpenAdmin, onOpenTeacher, daily, onToggleReminder }: { p: ProfileDto; history: HistoryItem[]; onEdit: () => void; onBack: () => void; onReplayIntro: () => void; onOpenAdmin?: () => void; onOpenTeacher?: () => void; daily?: DailyOverview | null; onToggleReminder?: (v: boolean) => void }) {
+export function ProfileView({ p, history, onEdit, onBack, onOpenAdmin, onOpenTeacher, daily, onToggleReminder }: { p: ProfileDto; history: HistoryItem[]; onEdit: () => void; onBack: () => void; onOpenAdmin?: () => void; onOpenTeacher?: () => void; daily?: DailyOverview | null; onToggleReminder?: (v: boolean) => void }) {
   const best = history.length ? Math.max(...history.map((h) => h.scaledScore)) : null;
   const avg = history.length ? Math.round((history.reduce((s, h) => s + h.scaledScore, 0) / history.length) * 10) / 10 : null;
   const region = p.region ? REGIONS[p.region as keyof typeof REGIONS] ?? p.region : null;
@@ -216,9 +216,6 @@ export function ProfileView({ p, history, onEdit, onBack, onReplayIntro, onOpenA
               <span className="tile bg-orange"><IconFlag /></span><span className="grow">Kontent paneli</span><IconChevronRight className="chev" size={18} />
             </button>
           )}
-          <button className="row with-icon" onClick={onReplayIntro}>
-            <span className="tile bg-teal"><IconDoc /></span><span className="grow">Tanishtiruvni qayta ko&apos;rish</span><IconChevronRight className="chev" size={18} />
-          </button>
         </div>
         <p className="section-f">Hisobingiz Telegram akkauntingizga bog&apos;langan. Ism va rasm Telegram&apos;dan har kirishda yangilanadi.</p>
       </section>

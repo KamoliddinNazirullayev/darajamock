@@ -1,4 +1,5 @@
 "use client";
+import { vname } from "@/lib/variants";
 import { useEffect, useState } from "react";
 import { api, type ExamInfo, type ResultDto, type TeacherGroup, type TeacherMember } from "@/lib/api-client";
 import { TOPICS } from "@/lib/topics";
@@ -212,7 +213,7 @@ function Student({ id, onBack, onResult }: { id: number; onBack: () => void; onR
         <div className="group">
           {[...s.history].reverse().map((h) => (
             <button className="row" key={h.attemptId} onClick={async () => { haptic.tap(); onResult(await api.teacherResult(h.attemptId)); }}>
-              <span className="range">{h.variantId.toUpperCase()}</span>
+              <span className="range">{vname(h.variantId)}</span>
               <span className="grow">{h.scaledScore} ball · {h.level ?? "—"}</span>
               <span className="t-foot muted">{h.submittedAt ? new Date(h.submittedAt).toLocaleDateString("en-GB") : ""}</span>
               <IconChevronRight className="chev" size={16} />
