@@ -187,10 +187,12 @@ export function ProfileView({ p, history, onEdit, onBack, onOpenAdmin, onOpenTea
   const grade = p.grade ? GRADES[p.grade as keyof typeof GRADES] ?? p.grade : null;
   const c = completion(p);
   return (
-    <main className="screen enter">
+    <main className="screen wide enter">
       <button className="btn plain" style={{ marginLeft: -8 }} onClick={onBack}><IconChevronLeft size={20} />Bosh sahifa</button>
       <h1 className="t-large">Profil</h1>
 
+      <div className="cols">
+      <div className="col">
       <section className="section">
         <div className="group">
           <button className="row profile-card" onClick={() => { haptic.tap(); onEdit(); }}>
@@ -247,7 +249,9 @@ export function ProfileView({ p, history, onEdit, onBack, onOpenAdmin, onOpenTea
           </div>
         </section>
       )}
+      </div>
 
+      <div className="col">
       <section className="section">
         <div className="group">
           <MenuRow tile="bg-red" icon={<IconFlag />} label="Mening xabarlarim" sub="Savollardagi xatolar haqida"
@@ -286,6 +290,8 @@ export function ProfileView({ p, history, onEdit, onBack, onOpenAdmin, onOpenTea
       <p className="section-f" style={{ marginTop: 24, textAlign: "center" }}>
         DARAJA · tarix mock imtihoni<br />Ball va daraja taxminiy (rasmiy Rasch hisobi emas). Ism va rasm Telegram&apos;dan yangilanadi.
       </p>
+      </div>
+      </div>
     </main>
   );
 }

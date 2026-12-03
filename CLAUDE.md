@@ -23,7 +23,7 @@ Pilot: yopiq, ~20–50 foydalanuvchi, bepul. Kontent: 7 variant — v07, v08, v0
 - `src/app/api/attempts/**` — HTTP route'lar. Auth: `Authorization: tma <initData>`; lokal devda `DEV_TELEGRAM_ID`
 - `src/app/exam/ExamApp.tsx` — Mini App oqimi: yangi foydalanuvchi: tanishtiruv → "Telegram orqali kirish" → anketa → bosh sahifa; ro'yxatdan o'tgan: darhol bosh sahifa → imtihon → natija
 - Akkaunt: `src/components/Account.tsx` (Avatar, LoginView, ProfileFormView, ProfileView), `src/lib/profile.ts` (viloyatlar, sinflar, `validateProfile`), `GET/PUT /api/profile`. `users.registered_at` null = anketa to'ldirilmagan. Telegram rasmi/familiyasi initData'dan har kirishda yangilanadi
-- `src/components/` — `Onboarding`, `Home`, `QuestionView`, `ResultView`, `icons`; dizayn iOS 18 uslubida (`globals.css` tokenlar, light/dark `<html data-theme>`)
+- `src/components/` — `Onboarding`, `Home`, `QuestionView`, `ResultView`, `icons`; dizayn iOS 18 uslubida (`globals.css` tokenlar, light/dark `<html data-theme>`); responsive: telefon <600 (asosiy), planshet 600–1023 (760px ustun), kompyuter ≥1024 — `.screen.wide` + `.cols/.col` ikki ustun (Home, Profil, Statistika)
 - `src/lib/tg.ts` — Telegram WebApp: tema sinxroni (faqat Telegram ichida colorScheme), haptik, prefs
 - `src/bot/bot.ts` — grammY bot: faqat shaxsiy chatda /start, /help → "Imtihonni ochish" web_app tugmasi. Xatolar `errorBoundary` da (webhook'da `bot.catch` ishlamaydi)
 - `src/server/access.ts` — yopiq pilot: `invites` jadvali, `redeemInvite` (limit UPDATE ichida, atomik), `hasAccess`. `ACCESS_MODE=invite|open`, `ADMIN_TELEGRAM_IDS`. Ruxsatsiz API so'rovi 403 (dev kirishda tekshirilmaydi)

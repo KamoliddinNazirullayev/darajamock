@@ -48,8 +48,21 @@ export function StatsView({ history, onBack, onPractice }: { history: HistoryIte
   const growth = s && s.exams >= 2 && s.first !== null && s.last !== null ? Math.round((s.last - s.first) * 10) / 10 : null;
   const weak = s?.topics.filter((t) => t.total >= 3 && t.percent < 60).slice(0, 3) ?? [];
 
+  const activity = s && (
+    <section className="section">
+            <h2 className="section-h">Faollik</h2>
+            <div className="group">
+              <div className="row"><span className="grow">🔥 Kunlik test</span><span className="value">{s.daily.days} kun{s.daily.days ? ` · ${s.daily.percent}%` : ""}</span></div>
+              <div className="row"><span className="grow">🏆 Eng uzun seriya</span><span className="value">{s.daily.streakBest} kun</span></div>
+              <div className="row"><span className="grow">✍️ Mashqda yechilgan</span><span className="value">{s.practice.count} ta{s.practice.count ? ` · ${s.practice.percent}%` : ""}</span></div>
+              <div className="row"><span className="grow">📅 O&apos;rganilgan sanalar</span><span className="value">{s.cards.learned} / {s.cards.total}</span></div>
+            </div>
+            <p className="section-f">Natijalar taxminiy (rasmiy Rasch hisobi emas).</p>
+          </section>
+  );
+
   return (
-    <main className="screen enter">
+    <main className="screen wide enter">
       <Back label="Profil" onBack={onBack} />
       <h1 className="t-large">Statistika</h1>
       {error && <p className="err t-foot">{error}</p>}
@@ -63,9 +76,13 @@ export function StatsView({ history, onBack, onPractice }: { history: HistoryIte
           </div>
 
           {s.exams === 0 ? (
-            <Empty text="Birinchi mock imtihonni yakunlang — bo'limlar va mavzular bo'yicha tahlil shu yerda paydo bo'ladi." onStart={onBack} />
-          ) : (
             <>
+              <Empty text="Birinchi mock imtihonni yakunlang — bo'limlar va mavzular bo'yicha tahlil shu yerda paydo bo'ladi." onStart={onBack} />
+              {activity}
+            </>
+          ) : (
+            <div className="cols">
+            <div className="col">
               {done.length >= 2 && (
                 <section className="section">
                   <h2 className="section-h">O&apos;sish</h2>
@@ -88,6 +105,9 @@ export function StatsView({ history, onBack, onPractice }: { history: HistoryIte
                 {s.unansweredPct > 0 && <p className="section-f">Javobsiz qoldirilgan: {s.unansweredPct}% — bilmasangiz ham taxmin qiling, bo&apos;sh javob ball bermaydi.</p>}
               </section>
 
+              {activity}
+            </div>
+            <div className="col">
               <section className="section">
                 <h2 className="section-h">Mavzular · zaifidan boshlab</h2>
                 <Bars items={s.topics} />
@@ -104,19 +124,11 @@ export function StatsView({ history, onBack, onPractice }: { history: HistoryIte
                   </div>
                 )}
               </section>
-            </>
+            </div>
+            </div>
           )}
 
-          <section className="section">
-            <h2 className="section-h">Faollik</h2>
-            <div className="group">
-              <div className="row"><span className="grow">🔥 Kunlik test</span><span className="value">{s.daily.days} kun{s.daily.days ? ` · ${s.daily.percent}%` : ""}</span></div>
-              <div className="row"><span className="grow">🏆 Eng uzun seriya</span><span className="value">{s.daily.streakBest} kun</span></div>
-              <div className="row"><span className="grow">✍️ Mashqda yechilgan</span><span className="value">{s.practice.count} ta{s.practice.count ? ` · ${s.practice.percent}%` : ""}</span></div>
-              <div className="row"><span className="grow">📅 O&apos;rganilgan sanalar</span><span className="value">{s.cards.learned} / {s.cards.total}</span></div>
-            </div>
-            <p className="section-f">Natijalar taxminiy (rasmiy Rasch hisobi emas).</p>
-          </section>
+          
         </>
       )}
     </main>
