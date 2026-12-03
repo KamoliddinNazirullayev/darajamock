@@ -51,6 +51,7 @@ export async function checkPractice(db: Db, variantId: string, label: unknown, g
   const rows = await examRows(db, variantId);
   const index = unitIndex(rows);
   const units = unitsFromRows(rows).filter((u) => index.get(u.key)?.label === label);
+  const row = rows.find((r) => r.label === label);
   if (!units.length) throw new ApiError(400, "Topshiriq topilmadi");
   const map: Record<string, string> = {};
   for (const u of units) {
@@ -61,6 +62,7 @@ export async function checkPractice(db: Db, variantId: string, label: unknown, g
   const graded = gradeUnits(units, map);
   return {
     label,
+    explanation: row?.verified ? row.explanation : null,
     units: graded.units.map((r, i) => {
       const u = units[i];
       return { key: r.key, given: r.given, correct: r.correct, expected: u.kind === "choice" ? u.correct : u.part.accepted[0] };

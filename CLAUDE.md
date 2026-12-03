@@ -6,7 +6,7 @@ Pilot: yopiq, ~20–50 foydalanuvchi, bepul. Kontent: 7 variant — v07, v08, v0
 ## Buyruqlar
 - `npm test` — barcha testlar (PGlite xotirada, DB shart emas)
 - `npm run typecheck`, `npm run build`
-- `DATABASE_URL=... npm run import:exam -- data/exams` — papkadagi barcha variantlarni bazaga yozish (idempotent; avval hammasi tekshiriladi)
+- `DATABASE_URL=... npm run import:exam -- data/exams` — papkadagi barcha variantlarni bazaga yozish (idempotent; avval hammasi tekshiriladi). **Baza — asosiy manba:** panelda tahrirlangan savollar (`questions.edited_at`) import qilinganda qayta yozilmaydi; JSON faqat yangi/tahrirlanmagan savollar uchun
 - Yangi variant: `scripts/build_vXX.py` (yordamchilar `scripts/exambuild.py`: `fix()` apostroflarni oʻ/gʻ/ʼ qiladi, `crop()` PDF'dan rasm qirqadi — `pymupdf` kerak) → `python3 scripts/build_vXX.py <pdf>` → `data/exams/vXX.json` + `public/exam-img/`. Manba PDF'lar repoga qo'shilmaydi (mualliflik)
 - `npx drizzle-kit generate` / `migrate` — migratsiyalar (drizzle/)
 - `TELEGRAM_BOT_TOKEN=... APP_URL=https://... npm run bot:webhook` — webhook, menyu tugmasi va buyruqlarni o'rnatadi (`-- --delete` o'chiradi)
@@ -32,6 +32,7 @@ Pilot: yopiq, ~20–50 foydalanuvchi, bepul. Kontent: 7 variant — v07, v08, v0
 - `src/server/`: `reports.ts` ("Savolda xato bor", soatiga 20 ta), `stats.ts` (/stats, eng qiyin birliklar, /guruh), `me.ts` (tarix, reyting), `practice.ts` (mashq: vaqtsiz, saqlanmaydi), `notify.ts` (bot xabarlari, `after()`), `cron.ts` (kunlik: vaqti o'tganlarni yakunlash + natija xabari)
 - `vercel.json` cron: `/api/cron/daily` har kuni 04:00 UTC (Hobby: kuniga 1 marta). `CRON_SECRET` bo'lsa Bearer tekshiriladi
 - Mavzular: `src/lib/topics.ts`; teglar har bir `scripts/build_vXX.py` dagi `TOPICS` (taxminiy, o'qituvchi tekshirsin)
+- Kontent paneli (Profil → "Kontent paneli", admin va o'qituvchilar): `src/server/admin.ts`, `src/components/AdminPanel.tsx`, `/api/admin/**`. Savol matni/kalit/ball/mavzu/izoh/belgilar tahrirlanadi (tuzilish — savol turi, qismlar, harflar — o'zgarmaydi), `question_edits` tarixi, "Tekshirildi" (`verified`). Kalit yoki ball o'zgarsa `regradeExam` barcha yakunlangan urinishlarni qayta baholaydi va o'quvchilarga bot xabari boradi. Tekshiruv navbati: flags + ochiq xato xabarlari + 5+ urinishda ≤15% to'g'ri. Izoh (`explanation`) o'quvchiga faqat `verified` savolda, natija tahlili va mashq tekshiruvidan keyin ko'rinadi
 - Variantlar: `src/server/exams.ts` + `GET /api/exams` (bosh sahifada tanlash, tanlov localStorage'da); mashq rejimi barcha variantlardan; `/stats` — umumiy, `/stats v08` — batafsil
 - `src/db/variants.test.ts` — har bir variant: sxema, 55 birlik, verified=false, kalit payload'da yo'q, rasmlar bor
 - Lokal PGlite socket serveri bilan `DATABASE_POOL_MAX=1` (parallel ulanishlarni aralashtiradi)

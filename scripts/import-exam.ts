@@ -35,7 +35,7 @@ async function main() {
       const unverified = p.questions.filter((q) => !q.verified).length;
       const flagged = p.questions.filter((q) => q.flags.length).length;
       const res = await importExam(drizzle(client), p, status);
-      console.log(`${p.variantId}: ${p.questions.length} element, maks. xom ball ${p.maxRaw}, tekshirilmagan ${unverified}, belgilangan ${flagged} → exam_id=${res.examId}`);
+      console.log(`${p.variantId}: ${p.questions.length} element, maks. xom ball ${p.maxRaw}, tekshirilmagan ${unverified}, belgilangan ${flagged} → exam_id=${res.examId}${res.keptEdited ? `, panelda tahrirlangan ${res.keptEdited} ta saqlandi` : ""}`);
     }
   } finally {
     await client.end();

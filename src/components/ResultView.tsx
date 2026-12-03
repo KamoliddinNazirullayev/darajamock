@@ -165,6 +165,7 @@ export function ResultView({ r, onHome, onReport, targetLevel }: { r: ResultDto;
       {reviewQ && (
         <Sheet title={`${reviewQ.label}-topshiriq`} onClose={() => setReview(null)}>
           <QuestionView q={reviewQ} answers={answers} marks={marks} onChange={() => {}} onReport={() => onReport(r.variantId, reviewQ.label)} />
+          {reviewQ.explanation && <div className="explain"><b>Izoh</b>{reviewQ.explanation}</div>}
           <div className="btn-row">
             <button className="btn" disabled={idx <= 0} onClick={() => setReview(wrongLabels[idx - 1])}>Oldingi xato</button>
             <button className="btn" disabled={idx >= wrongLabels.length - 1} onClick={() => setReview(wrongLabels[idx + 1])}>Keyingi xato</button>

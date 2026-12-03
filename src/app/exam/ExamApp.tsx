@@ -10,9 +10,10 @@ import { ReportSheet } from "@/components/ReportSheet";
 import { PracticeView } from "@/components/PracticeView";
 import { Toast } from "@/components/Sheet";
 import { LoginView, ProfileFormView, ProfileView } from "@/components/Account";
+import { AdminPanel } from "@/components/AdminPanel";
 import { IconChevronLeft, IconChevronRight, IconGrid, IconLock, IconTimer, IconInfo } from "@/components/icons";
 
-type Phase = "loading" | "welcome" | "login" | "register" | "home" | "profile" | "editProfile" | "exam" | "result" | "practice" | "error" | "closed";
+type Phase = "loading" | "welcome" | "login" | "register" | "home" | "profile" | "editProfile" | "admin" | "exam" | "result" | "practice" | "error" | "closed";
 type SaveStatus = "idle" | "saving" | "saved" | "failed";
 
 function fmt(sec: number) {
@@ -36,6 +37,7 @@ export default function ExamApp() {
   const [mapOpen, setMapOpen] = useState(false);
   const [me, setMe] = useState<MeDto | null>(null);
   const [profile, setProfile] = useState<ProfileDto | null>(null);
+  const [isEditor, setIsEditor] = useState(false);
   const [reportFor, setReportFor] = useState<{ variantId: string; label: string } | null>(null);
   const [exams, setExams] = useState<ExamInfo[] | null>(null);
   const [variant, setVariant] = useState<string>(() => prefs.get("variant") ?? "v07");
@@ -186,6 +188,8 @@ export default function ExamApp() {
     try { const m = await api.me(); setMe(m); setProfile(m.profile); } catch (e: any) { if (e?.status === 403) { setError(e.message); setPhase("closed"); } }
   }, []);
   useEffect(() => { if (phase === "home" || phase === "profile") loadMe(); }, [phase, loadMe]);
+  // kontent paneliga ruxsat (403 bo'lsa jim)
+  useEffect(() => { if (phase === "profile") api.admin().then(() => setIsEditor(true)).catch(() => setIsEditor(false)); }, [phase]);
 
   const showToast = (t: string) => { setToast(t); setTimeout(() => setToast(""), 2200); };
   const reportSheet = reportFor && (
@@ -231,6 +235,9 @@ export default function ExamApp() {
       />
     );
 
+  if (phase === "admin")
+    return <AdminPanel onExit={() => { setPhase("profile"); window.scrollTo(0, 0); }} />;
+
   if (phase === "profile" && profile)
     return (
       <>
@@ -240,6 +247,7 @@ export default function ExamApp() {
           onBack={() => { setPhase("home"); window.scrollTo(0, 0); }}
           onEdit={() => { setPhase("editProfile"); window.scrollTo(0, 0); }}
           onReplayIntro={() => setPhase("welcome")}
+          onOpenAdmin={isEditor ? () => { setPhase("admin"); window.scrollTo(0, 0); } : undefined}
         />
         {toast && <Toast text={toast} />}
       </>
