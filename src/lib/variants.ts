@@ -3,6 +3,8 @@
  * Tartib — variant identifikatoridagi raqam bo'yicha (v07 < v08 < v15), yangi variant oxiriga qo'shiladi.
  * Ichki identifikator (v07) faqat admin/o'qituvchi joylarida ko'rinadi.
  */
+import { T } from "./i18n";
+
 const num = (v: string) => Number(v.replace(/\D/g, "")) || 0;
 
 export function variantNameMap(ids: string[]) {
@@ -13,4 +15,4 @@ export function variantNameMap(ids: string[]) {
 // klient: bosh sahifa /api/exams ni yuklaganda to'ldiriladi
 let names = new Map<string, string>();
 export function setVariantNames(ids: string[]) { names = variantNameMap(ids); }
-export const vname = (id: string | null | undefined) => (id ? names.get(id) ?? id.toUpperCase() : "");
+export const vname = (id: string | null | undefined) => (id ? T(names.get(id) ?? id.toUpperCase()) : "");

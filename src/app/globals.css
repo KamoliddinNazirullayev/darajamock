@@ -685,3 +685,6 @@ dl { margin: 0; } dl > div { display: flex; gap: 10px; margin: 6px 0; } dt { fon
 .es-actions .btn { flex: 1 1 auto; white-space: nowrap; gap: 6px; }
 @keyframes es-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .es-ring::after { animation: none; } }
+
+/* ---- Til tanlash (tanishtiruv) ---- */
+.lang-switch { max-width: 260px; margin: 0 auto 18px; }

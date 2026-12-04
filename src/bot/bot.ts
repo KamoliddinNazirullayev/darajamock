@@ -1,5 +1,6 @@
 import { Bot, InlineKeyboard, type Context } from "grammy";
 import type { BotFullInfo } from "grammy/types";
+import { langFromCode, tr, type Lang } from "@/lib/i18n";
 
 /**
  * Telegram bot: Mini App ga kirish eshigi va yopiq pilot uchun taklif kodlari.
@@ -7,7 +8,7 @@ import type { BotFullInfo } from "grammy/types";
  * web_app tugmalari faqat shaxsiy chatda ishlaydi, shuning uchun guruhlardagi xabarlar e'tiborsiz qoldiriladi.
  */
 
-type TgUser = { id: number; username?: string; first_name?: string };
+type TgUser = { id: number; username?: string; first_name?: string; language_code?: string };
 type InviteRow = { code: string; maxUses: number; usedCount: number; disabled: boolean; note: string | null };
 
 /** Ruxsat bilan ishlash (bazaga bog'liq qism tashqaridan beriladi). Berilmasa bot hamma uchun ochiq. */
@@ -47,6 +48,8 @@ export type BotConfig = {
   access?: AccessPort;
   reports?: ReportsPort;
   parents?: ParentsPort;
+  /** Foydalanuvchi tili (ilovada tanlangan). Berilmasa — Telegram language_code. */
+  langOf?: (user: TgUser) => Promise<Lang | null>;
   /** Testlar uchun: berilsa, getMe so'rovi yuborilmaydi */
   botInfo?: BotFullInfo;
 };
@@ -67,8 +70,9 @@ export const TEXTS = {
     "DARAJA hozir yopiq pilot rejimida.\n\n" +
     "Kirish uchun sizga berilgan taklif havolasini oching yoki taklif kodini shu yerga yuboring (masalan: DRJ-7K3Q9X).",
   granted: "✅ Taklif kodi qabul qilindi, sizga kirish ochildi.",
-  parentLinked: (name: string) =>
-    `✅ Siz ${name} hisobotiga ulandingiz.\n\nHar yakshanba ertalab haftalik hisobot keladi: mock imtihon natijalari, kunlik test faolligi, kuchli va zaif mavzular.\n\n/farzand — hozirgi hisobot\n/stop — hisobotni to'xtatish`,
+  /** {name} — o'quvchi ismi */
+  parentLinked:
+    "✅ Siz {name} hisobotiga ulandingiz.\n\nHar yakshanba ertalab haftalik hisobot keladi: mock imtihon natijalari, kunlik test faolligi, kuchli va zaif mavzular.\n\n/farzand — hozirgi hisobot\n/stop — hisobotni to'xtatish",
   parentInvalid: "Bu havola eskirgan yoki noto'g'ri. Farzandingizdan ilovadagi Profil → «Ota-ona hisoboti» orqali yangi havola so'rang.",
   invalid: "Bu taklif kodi topilmadi, o'chirilgan yoki joylar tugagan. Kodni tekshirib, qayta yuboring.",
 } as const;
@@ -76,22 +80,28 @@ export const TEXTS = {
 /** Oddiy xabar taklif kodiga o'xshaydimi (oddiy so'zlarni kod deb hisoblamaslik uchun raqam yoki "-" shart). */
 const looksLikeCode = (s: string) => /^(?=.*[0-9-])[A-Za-z0-9-]{4,32}$/.test(s.trim());
 
-export function createBot({ token, webAppUrl, access, reports, parents, botInfo }: BotConfig) {
+export function createBot({ token, webAppUrl, access, reports, parents, langOf, botInfo }: BotConfig) {
   if (!/^https:\/\//.test(webAppUrl)) throw new Error("Mini App manzili https:// bilan boshlanishi kerak");
 
   const bot = new Bot(token, botInfo ? { botInfo } : undefined);
-  const keyboard = () => new InlineKeyboard().webApp(TEXTS.button, webAppUrl);
   const has = (u: TgUser) => (access ? access.has(u) : Promise.resolve(true));
+  /** Foydalanuvchi tilidagi matn funksiyasi (admin buyruqlari o'zbekcha qoladi). */
+  async function say(u: TgUser) {
+    const lang = (langOf ? await langOf(u).catch(() => null) : null) ?? langFromCode(u.language_code);
+    const L = (s: string, v?: Record<string, string | number>) => tr(lang, s, v);
+    return { L, keyboard: () => new InlineKeyboard().webApp(L(TEXTS.button), webAppUrl) };
+  }
 
   /** Kodni ishlatib, natijaga qarab javob beradi. */
   async function redeemAndReply(ctx: Context & { from: TgUser }, code: string) {
     const result = access ? await access.redeem(ctx.from, code) : "already";
+    const { L, keyboard } = await say(ctx.from);
     if (result === "invalid") {
       return (await has(ctx.from))
-        ? ctx.reply(`${TEXTS.invalid}\n\nSizda kirish allaqachon bor.`, { reply_markup: keyboard() })
-        : ctx.reply(TEXTS.invalid);
+        ? ctx.reply(`${L(TEXTS.invalid)}\n\n${L("Sizda kirish allaqachon bor.")}`, { reply_markup: keyboard() })
+        : ctx.reply(L(TEXTS.invalid));
     }
-    const text = result === "granted" ? `${TEXTS.granted}\n\n${TEXTS.start}` : TEXTS.start;
+    const text = result === "granted" ? `${L(TEXTS.granted)}\n\n${L(TEXTS.start)}` : L(TEXTS.start);
     return ctx.reply(text, { reply_markup: keyboard() });
   }
 
@@ -102,34 +112,39 @@ export function createBot({ token, webAppUrl, access, reports, parents, botInfo 
   pm.command("start", async (ctx) => {
     const payload = ctx.match.trim(); // t.me/<bot>?start=KOD
     if (parents && /^p_/i.test(payload)) {
+      // ota-ona odatda ilovada ro'yxatdan o'tmagan: tili Telegram'dan
+      const L = (s: string, v?: Record<string, string | number>) => tr(langFromCode(ctx.from.language_code), s, v);
       const r = await parents.link(ctx.from, payload);
       if (r.status === "linked" || r.status === "already")
-        return ctx.reply(r.status === "linked" ? TEXTS.parentLinked(r.studentName!) : `Siz allaqachon ${r.studentName} hisobotiga ulangansiz.\n\n/farzand — hozirgi hisobot, /stop — to'xtatish.`);
-      return ctx.reply(r.status === "self" ? "Bu havola ota-onangiz uchun — uni ularga yuboring." : r.status === "full" ? "Bu o'quvchiga ulanish limiti tugagan." : TEXTS.parentInvalid);
+        return ctx.reply(r.status === "linked" ? L(TEXTS.parentLinked, { name: r.studentName! }) : L("Siz allaqachon {name} hisobotiga ulangansiz.\n\n/farzand — hozirgi hisobot, /stop — to'xtatish.", { name: r.studentName! }));
+      return ctx.reply(r.status === "self" ? L("Bu havola ota-onangiz uchun — uni ularga yuboring.") : r.status === "full" ? L("Bu o'quvchiga ulanish limiti tugagan.") : L(TEXTS.parentInvalid));
     }
     if (payload) return redeemAndReply(ctx, payload);
-    if (await has(ctx.from)) return ctx.reply(TEXTS.start, { reply_markup: keyboard() });
-    return ctx.reply(TEXTS.closed);
+    const { L, keyboard } = await say(ctx.from);
+    if (await has(ctx.from)) return ctx.reply(L(TEXTS.start), { reply_markup: keyboard() });
+    return ctx.reply(L(TEXTS.closed));
   });
 
-  pm.command("help", async (ctx) =>
-    (await has(ctx.from)) ? ctx.reply(TEXTS.help, { reply_markup: keyboard() }) : ctx.reply(TEXTS.closed),
-  );
+  pm.command("help", async (ctx) => {
+    const { L, keyboard } = await say(ctx.from);
+    return (await has(ctx.from)) ? ctx.reply(L(TEXTS.help), { reply_markup: keyboard() }) : ctx.reply(L(TEXTS.closed));
+  });
 
   if (parents) {
     pm.command("farzand", async (ctx) => {
       const texts = await parents.reports(ctx.from.id);
-      if (!texts.length) return ctx.reply("Siz hech bir o'quvchi hisobotiga ulanmagansiz. Farzandingizdan havola so'rang.");
+      if (!texts.length) return ctx.reply(tr(langFromCode(ctx.from.language_code), "Siz hech bir o'quvchi hisobotiga ulanmagansiz. Farzandingizdan havola so'rang."));
       for (const t of texts) await ctx.reply(t);
     });
     pm.command("stop", async (ctx) => {
       const n = await parents.unlink(ctx.from.id);
-      return ctx.reply(n ? "Hisobot to'xtatildi. Qayta ulanish uchun farzandingizdan yangi havola so'rang." : "Sizda faol hisobot yo'q.");
+      const L = (s: string) => tr(langFromCode(ctx.from.language_code), s);
+      return ctx.reply(n ? L("Hisobot to'xtatildi. Qayta ulanish uchun farzandingizdan yangi havola so'rang.") : L("Sizda faol hisobot yo'q."));
     });
   }
 
   // ADMIN_TELEGRAM_IDS ga qo'shish uchun o'z ID'ingizni bilish
-  pm.command("id", (ctx) => ctx.reply(`Sizning Telegram ID: ${ctx.from.id}`));
+  pm.command("id", async (ctx) => ctx.reply((await say(ctx.from)).L("Sizning Telegram ID: {id}", { id: ctx.from.id })));
 
   // O'qituvchi: o'ziga biriktirilgan guruh(lar) natijalari
   if (reports) pm.command("guruh", async (ctx) => ctx.reply(await reports.groups(ctx.from.id)));
@@ -202,10 +217,11 @@ export function createBot({ token, webAppUrl, access, reports, parents, botInfo 
   }
 
   pm.on("message", async (ctx) => {
-    if (await has(ctx.from)) return ctx.reply(TEXTS.fallback, { reply_markup: keyboard() });
+    const { L, keyboard } = await say(ctx.from);
+    if (await has(ctx.from)) return ctx.reply(L(TEXTS.fallback), { reply_markup: keyboard() });
     const text = ctx.message.text ?? "";
     if (looksLikeCode(text)) return redeemAndReply(ctx, text.trim());
-    return ctx.reply(TEXTS.closed);
+    return ctx.reply(L(TEXTS.closed));
   });
 
   return bot;

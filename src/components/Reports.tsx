@@ -4,6 +4,7 @@ import { api, type MyReportsDto } from "@/lib/api-client";
 import { haptic } from "@/lib/tg";
 import { IconChevronLeft, IconFlag } from "./icons";
 import { EmptyState } from "./Empty";
+import { T } from "@/lib/i18n";
 
 const STATUS = {
   open: { label: "Ko'rib chiqilmoqda", cls: "st-open" },
@@ -24,9 +25,9 @@ export function ReportsView({ onBack }: { onBack: () => void }) {
 
   return (
     <main className="screen enter">
-      <button className="btn plain back-btn" style={{ marginLeft: -8 }} onClick={() => { haptic.select(); onBack(); }}><IconChevronLeft size={20} />Profil</button>
-      <h1 className="t-large">Mening xabarlarim</h1>
-      {!!d?.items.length && <p className="t-sub muted" style={{ margin: "6px 0 0" }}>Savolda xato topsangiz, savol sarlavhasidagi ⚑ Xato bor tugmasini bosing. Mualliflar tekshiradi, javobi shu yerda va botda chiqadi.</p>}
+      <button className="btn plain back-btn" style={{ marginLeft: -8 }} onClick={() => { haptic.select(); onBack(); }}><IconChevronLeft size={20} />{T("Profil")}</button>
+      <h1 className="t-large">{T("Mening xabarlarim")}</h1>
+      {!!d?.items.length && <p className="t-sub muted" style={{ margin: "6px 0 0" }}>{T("Savolda xato topsangiz, savol sarlavhasidagi ⚑ Xato bor tugmasini bosing. Mualliflar tekshiradi, javobi shu yerda va botda chiqadi.")}</p>}
       {error && <p className="err t-foot">{error}</p>}
       {!d && !error && <div className="spinner" style={{ margin: "40px auto" }} />}
       {d && d.items.length === 0 && (
@@ -37,9 +38,9 @@ export function ReportsView({ onBack }: { onBack: () => void }) {
       {d && d.items.length > 0 && (
         <>
           <div className="mini-stats">
-            <div className="mini"><b>{d.items.length}</b><span>yuborilgan</span></div>
-            <div className="mini good"><b>{d.fixed}</b><span>tuzatildi</span></div>
-            <div className="mini"><b>{d.open}</b><span>kutilmoqda</span></div>
+            <div className="mini"><b>{d.items.length}</b><span>{T("yuborilgan")}</span></div>
+            <div className="mini good"><b>{d.fixed}</b><span>{T("tuzatildi")}</span></div>
+            <div className="mini"><b>{d.open}</b><span>{T("kutilmoqda")}</span></div>
           </div>
           <section className="section">
             <div className="group">
@@ -47,17 +48,17 @@ export function ReportsView({ onBack }: { onBack: () => void }) {
                 <div className="row report-row" key={r.id}>
                   <span className="grow">
                     <span className="rr-top">
-                      <b>{r.variantName}, {r.label}-topshiriq</b>
-                      {r.fresh && <span className="dot" aria-label="yangi" />}
+                      <b>{T(r.variantName)}, {T("{label}-topshiriq", { label: r.label })}</b>
+                      {r.fresh && <span className="dot" aria-label={T("yangi")} />}
                     </span>
-                    <span className="t-foot muted" style={{ display: "block" }}>{r.reason}{r.message ? ` · «${r.message}»` : ""}</span>
+                    <span className="t-foot muted" style={{ display: "block" }}>{T(r.reason)}{r.message ? ` · «${r.message}»` : ""}</span>
                     <span className="t-cap muted">{fmt(r.createdAt)}{r.resolvedAt && r.status !== "open" ? ` → ${fmt(r.resolvedAt)}` : ""}</span>
                   </span>
-                  <span className={`status ${STATUS[r.status].cls}`}>{STATUS[r.status].label}</span>
+                  <span className={`status ${STATUS[r.status].cls}`}>{T(STATUS[r.status].label)}</span>
                 </div>
               ))}
             </div>
-            <p className="section-f">&quot;Ko&apos;rib chiqildi&quot; — tekshirildi, lekin savolni o&apos;zgartirish kerak bo&apos;lmadi.</p>
+            <p className="section-f">{T("«Ko'rib chiqildi» — tekshirildi, lekin savolni o'zgartirish kerak bo'lmadi.")}</p>
           </section>
         </>
       )}

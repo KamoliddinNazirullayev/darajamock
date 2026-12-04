@@ -8,6 +8,7 @@ import { EmptyState } from "./Empty";
 import { useState } from "react";
 import { Sheet } from "./Sheet";
 import { vname } from "@/lib/variants";
+import { T } from "@/lib/i18n";
 import { IconCheck, IconChevronRight, IconCloudCheck, IconInfo, IconListCheck, IconPencil, IconTarget, IconTimer, IconTrophy } from "./icons";
 
 const STRUCTURE = [
@@ -88,9 +89,9 @@ export function Home({ busy, me, profile, daily, tasks, onTask, onDaily, onNoteb
   const openTasks = tasks.filter((t) => !t.done);
   const today = [
     { key: "daily", emoji: "🔥", title: "Kunlik test", done: dailyDone, onClick: onDaily,
-      sub: dailyDone ? `Bajarildi · ${daily?.today?.correct ?? 0}/${daily?.today?.total ?? 10}` : daily?.today?.status === "in_progress" ? "Davom ettirish" : `10 savol · 15 daqiqa${daily?.streak.current ? ` · seriya ${daily.streak.current}` : ""}` },
+      sub: dailyDone ? `${T("Bajarildi")} · ${daily?.today?.correct ?? 0}/${daily?.today?.total ?? 10}` : daily?.today?.status === "in_progress" ? T("Davom ettirish") : `${T("10 savol · 15 daqiqa")}${daily?.streak.current ? ` · ${T("seriya {n}", { n: daily.streak.current })}` : ""}` },
     { key: "cards", emoji: "📅", title: "Sana kartochkalari", done: cardsDone, onClick: onCards, badge: daily?.cards?.due || 0,
-      sub: !daily?.cards ? "Voqea → yil" : daily.cards.due ? `${daily.cards.due} ta takrorlash` : cardsDone ? "Bugunga tayyor" : `${Math.min(10, daily.cards.fresh)} ta yangi voqea` },
+      sub: !daily?.cards ? T("Voqea → yil") : daily.cards.due ? T("{n} ta takrorlash", { n: daily.cards.due }) : cardsDone ? T("Bugunga tayyor") : T("{n} ta yangi voqea", { n: Math.min(10, daily.cards.fresh) }) },
   ];
   const doneCount = today.filter((t) => t.done).length;
   const total = today.length;
@@ -102,12 +103,12 @@ export function Home({ busy, me, profile, daily, tasks, onTask, onDaily, onNoteb
         <div className="home-head">
           <div>
             <p className="t-foot muted" style={{ margin: "8px 0 0", textTransform: "uppercase", fontWeight: 600 }}>
-              {profile?.registered ? `Salom, ${profile.displayName.split(" ")[0]}` : "Tarix · Milliy sertifikat"}
+              {profile?.registered ? T("Salom, {name}", { name: profile.displayName.split(" ")[0] }) : T("Tarix · Milliy sertifikat")}
             </p>
-            <h1 className="t-large">Mock imtihon</h1>
+            <h1 className="t-large">{T("Mock imtihon")}</h1>
           </div>
           {profile && (
-            <button className="avatar-btn" onClick={() => { haptic.tap(); onOpenProfile(); }} aria-label="Profil">
+            <button className="avatar-btn" onClick={() => { haptic.tap(); onOpenProfile(); }} aria-label={T("Profil")}>
               <Avatar p={profile} size={40} />
             </button>
           )}
@@ -116,13 +117,13 @@ export function Home({ busy, me, profile, daily, tasks, onTask, onDaily, onNoteb
         <div className="cols">
         <div className="col">
         <section className="hero">
-          <div className="eyebrow">{cur?.label ?? vname(variant)}</div>
-          <h2 className="t-title2">Tarix fanidan sinov imtihoni</h2>
-          <p>Haqiqiy imtihon sharoitida o&apos;zingizni sinab ko&apos;ring.</p>
+          <div className="eyebrow">{cur?.label ? T(cur.label) : vname(variant)}</div>
+          <h2 className="t-title2">{T("Tarix fanidan sinov imtihoni")}</h2>
+          <p>{T("Haqiqiy imtihon sharoitida o'zingizni sinab ko'ring.")}</p>
           <div className="stats">
-            <div className="stat"><b>45</b><span>topshiriq</span></div>
-            <div className="stat"><b>{cur?.durationMin ?? 90}</b><span>daqiqa</span></div>
-            <div className="stat"><b>{cur?.best ?? "—"}</b><span>{cur?.best != null ? "eng yaxshi" : "maks. 75"}</span></div>
+            <div className="stat"><b>45</b><span>{T("topshiriq")}</span></div>
+            <div className="stat"><b>{cur?.durationMin ?? 90}</b><span>{T("daqiqa")}</span></div>
+            <div className="stat"><b>{cur?.best ?? "—"}</b><span>{cur?.best != null ? T("eng yaxshi") : T("maks. 75")}</span></div>
           </div>
         </section>
 
@@ -132,8 +133,8 @@ export function Home({ busy, me, profile, daily, tasks, onTask, onDaily, onNoteb
 
         <section className="today">
           <div className="today-head">
-            <h2 className="t-title3">Bugun</h2>
-            <span className={`pill${doneCount === total ? " ok" : ""}`}>{doneCount}/{total} bajarildi</span>
+            <h2 className="t-title3">{T("Bugun")}</h2>
+            <span className={`pill${doneCount === total ? " ok" : ""}`}>{T("{done}/{total} bajarildi", { done: doneCount, total })}</span>
           </div>
           <div className="today-bar"><i style={{ width: `${(doneCount / total) * 100}%` }} /></div>
           <div className="today-list">
@@ -141,7 +142,7 @@ export function Home({ busy, me, profile, daily, tasks, onTask, onDaily, onNoteb
               <button key={t.key} className={`today-item${t.done ? " done" : ""}`} onClick={() => { haptic.tap(); t.onClick(); }}>
                 <span className="ti-icon">{t.done ? <IconCheck size={18} strokeWidth={3} /> : t.emoji}</span>
                 <span className="grow">
-                  <span className="ti-title">{t.title}</span>
+                  <span className="ti-title">{T(t.title)}</span>
                   <span className="ti-sub">{t.sub}</span>
                 </span>
                 {!!t.badge && !t.done && <span className="cb-badge">{t.badge}</span>}
@@ -153,15 +154,15 @@ export function Home({ busy, me, profile, daily, tasks, onTask, onDaily, onNoteb
 
         {tasks.length > 0 && (
           <section className="section">
-            <h2 className="section-h">Uyga vazifalar{openTasks.length ? ` · ${openTasks.length}` : ""}</h2>
+            <h2 className="section-h">{T("Uyga vazifalar")}{openTasks.length ? ` · ${openTasks.length}` : ""}</h2>
             <div className="group">
               {tasks.map((t) => (
                 <button className="row with-icon" key={t.id} onClick={() => { haptic.tap(); onTask(t); }}>
                   <span className={`tile ${t.done ? "bg-green" : t.overdue ? "bg-red" : "bg-indigo"}`}>{t.done ? <IconCheck /> : <IconPencil />}</span>
                   <span className="grow">
-                    <span style={{ display: "block" }}>{t.title}</span>
+                    <span style={{ display: "block" }}>{T(t.title)}</span>
                     <span className="t-foot muted">
-                      {t.done ? "Bajarildi ✓" : t.overdue ? "Muddati o'tgan" : `Muddat: ${t.dueDay.split("-").reverse().join(".")}`}
+                      {t.done ? `${T("Bajarildi")} ✓` : t.overdue ? T("Muddati o'tgan") : T("Muddat: {date}", { date: t.dueDay.split("-").reverse().join(".") })}
                       {t.kind === "topic" && !t.done ? ` · ${t.progress}/${t.target}` : ""}{t.note ? ` · ${t.note}` : ""}
                     </span>
                   </span>
@@ -173,21 +174,21 @@ export function Home({ busy, me, profile, daily, tasks, onTask, onDaily, onNoteb
         )}
 
         <section className="section">
-          <h2 className="section-h">Mashq</h2>
+          <h2 className="section-h">{T("Mashq")}</h2>
           <div className="group">
             <button className="row with-icon" onClick={() => { haptic.tap(); onPractice(); }}>
               <span className="tile bg-green"><IconTarget /></span>
               <span className="grow">
-                <span style={{ display: "block" }}>Mavzular bo&apos;yicha mashq</span>
-                <span className="t-foot muted">Vaqtsiz, javob darhol tekshiriladi</span>
+                <span style={{ display: "block" }}>{T("Mavzular bo'yicha mashq")}</span>
+                <span className="t-foot muted">{T("Vaqtsiz, javob darhol tekshiriladi")}</span>
               </span>
               <IconChevronRight className="chev" size={18} />
             </button>
             <button className="row with-icon" onClick={() => { haptic.tap(); onNotebook(); }}>
               <span className="tile bg-red"><IconListCheck /></span>
               <span className="grow">
-                <span style={{ display: "block" }}>Xatolar daftari</span>
-                <span className="t-foot muted">{daily?.notebook ? "Xato qilgan savollaringizni takrorlang" : "Hozircha bo'sh"}</span>
+                <span style={{ display: "block" }}>{T("Xatolar daftari")}</span>
+                <span className="t-foot muted">{daily?.notebook ? T("Xato qilgan savollaringizni takrorlang") : T("Hozircha bo'sh")}</span>
               </span>
               {!!daily?.notebook && <span className="value">{daily.notebook}</span>}
               <IconChevronRight className="chev" size={18} />
@@ -199,14 +200,14 @@ export function Home({ busy, me, profile, daily, tasks, onTask, onDaily, onNoteb
         <div className="col">
         {exams && exams.length > 1 && (
           <section className="section">
-            <h2 className="section-h">Variantlar · {exams.length}</h2>
+            <h2 className="section-h">{T("Variantlar")} · {exams.length}</h2>
             <div className="group choice-list" role="radiogroup">
               {exams.map((e) => (
                 <button key={e.variantId} type="button" role="radio" aria-checked={e.variantId === variant} className="row" onClick={() => { haptic.select(); onSelectVariant(e.variantId); }}>
                   <span className="grow">
-                    <span style={{ display: "block" }}>{e.label}</span>
+                    <span style={{ display: "block" }}>{T(e.label)}</span>
                     <span className="t-foot muted">
-                      {e.inProgress ? "Davom etmoqda" : e.attempts ? `${e.attempts} urinish · eng yaxshi ${e.best}` : "Hali topshirilmagan"}
+                      {e.inProgress ? T("Davom etmoqda") : e.attempts ? T("{n} urinish · eng yaxshi {best}", { n: e.attempts, best: e.best }) : T("Hali topshirilmagan")}
                     </span>
                   </span>
                   <span className="radio">{e.variantId === variant && <IconCheck size={14} strokeWidth={3} />}</span>
@@ -217,17 +218,17 @@ export function Home({ busy, me, profile, daily, tasks, onTask, onDaily, onNoteb
         )}
 
         {me && !last && (
-          <EmptyState card icon="📝" tone="indigo" title="Birinchi imtihoningiz"
-            text={`${cur?.durationMin ?? 90} daqiqa, 45 topshiriq. Pastdagi "Imtihonni boshlash" tugmasini bosing — yakunlagach ball, daraja, mavzular tahlili va o'sish grafigi shu yerda chiqadi.`} />
+          <EmptyState card icon="📝" tone="indigo" title={T("Birinchi imtihoningiz")}
+            text={T("{min} daqiqa, 45 topshiriq. Pastdagi \"Imtihonni boshlash\" tugmasini bosing — yakunlagach ball, daraja, mavzular tahlili va o'sish grafigi shu yerda chiqadi.", { min: cur?.durationMin ?? 90 })} />
         )}
 
         {last && (
           <section className="section">
-            <h2 className="section-h">Natijalarim</h2>
+            <h2 className="section-h">{T("Natijalarim")}</h2>
             <div className="chart-card">
               <div className="chart-head">
                 <div>
-                  <div className="t-foot muted">Oxirgi natija</div>
+                  <div className="t-foot muted">{T("Oxirgi natija")}</div>
                   <div className="big">{last.scaledScore}<span className="t-sub muted"> / 75 · {last.level ?? "—"}</span></div>
                 </div>
                 {delta !== null && <span className={`delta ${delta >= 0 ? "up" : "down"}`}>{delta >= 0 ? "▲" : "▼"} {Math.abs(delta)}</span>}
@@ -238,8 +239,8 @@ export function Home({ busy, me, profile, daily, tasks, onTask, onDaily, onNoteb
               {[...hist].reverse().slice(0, 5).map((h) => (
                 <button className="row" key={h.attemptId} onClick={() => { haptic.tap(); onOpenResult(h.attemptId); }}>
                   <span className="grow">
-                    <span style={{ display: "block" }}>{h.scaledScore} ball · {h.level ?? "—"}</span>
-                    <span className="t-foot muted">{vname(h.variantId)}{h.status === "expired" ? " · vaqt tugagan" : ""}</span>
+                    <span style={{ display: "block" }}>{T("{n} ball", { n: h.scaledScore })} · {h.level ?? "—"}</span>
+                    <span className="t-foot muted">{vname(h.variantId)}{h.status === "expired" ? ` · ${T("vaqt tugagan")}` : ""}</span>
                   </span>
                   <span className="t-foot muted">{fmtDate(h.submittedAt)}</span>
                   <IconChevronRight className="chev" size={16} />
@@ -251,29 +252,29 @@ export function Home({ busy, me, profile, daily, tasks, onTask, onDaily, onNoteb
 
         {rating?.group && (
           <section className="section">
-            <h2 className="section-h">Reyting · {rating.group}</h2>
+            <h2 className="section-h">{T("Reyting")} · {rating.group}</h2>
             <div className="group">
               {rating.rows.length ? rating.rows.map((r) => (
                 <div className={`row${r.isMe ? " me" : ""}`} key={r.place}>
                   <span className={`place${r.place <= 3 ? ` p${r.place}` : ""}`}>{r.place}</span>
-                  <span className="grow" style={{ fontWeight: r.isMe ? 600 : 400 }}>{r.name}</span>
-                  <span className="value">{r.best} ball</span>
+                  <span className="grow" style={{ fontWeight: r.isMe ? 600 : 400 }}>{r.name === "Siz" || r.name === "Ishtirokchi" ? T(r.name) : r.name}</span>
+                  <span className="value">{T("{n} ball", { n: r.best })}</span>
                 </div>
               )) : (
                 <div className="row with-icon">
                   <span className="tile bg-orange"><IconTrophy /></span>
-                  <span className="grow t-sub muted">Guruhda hali hech kim imtihonni yakunlamagan. Birinchi bo&apos;ling!</span>
+                  <span className="grow t-sub muted">{T("Guruhda hali hech kim imtihonni yakunlamagan. Birinchi bo'ling!")}</span>
                 </div>
               )}
               {rating.me && rating.me.place > rating.rows.length && (
-                <div className="row me"><span className="place">{rating.me.place}</span><span className="grow" style={{ fontWeight: 600 }}>Siz</span><span className="value">{rating.me.best} ball</span></div>
+                <div className="row me"><span className="place">{rating.me.place}</span><span className="grow" style={{ fontWeight: 600 }}>{T("Siz")}</span><span className="value">{T("{n} ball", { n: rating.me.best })}</span></div>
               )}
               <div className="row">
-                <span className="grow">Ismimni reytingda ko&apos;rsatish</span>
-                <button type="button" role="switch" className="switch" aria-checked={me?.showInRating ?? false} aria-label="Ismimni reytingda ko'rsatish" onClick={() => { haptic.select(); onToggleRating(!me?.showInRating); }} />
+                <span className="grow">{T("Ismimni reytingda ko'rsatish")}</span>
+                <button type="button" role="switch" className="switch" aria-checked={me?.showInRating ?? false} aria-label={T("Ismimni reytingda ko'rsatish")} onClick={() => { haptic.select(); onToggleRating(!me?.showInRating); }} />
               </div>
             </div>
-            <p className="section-f">Eng yaxshi natija bo&apos;yicha, faqat guruhingiz ichida.</p>
+            <p className="section-f">{T("Eng yaxshi natija bo'yicha, faqat guruhingiz ichida.")}</p>
           </section>
         )}
         </div>
@@ -283,20 +284,20 @@ export function Home({ busy, me, profile, daily, tasks, onTask, onDaily, onNoteb
       <div className="dock">
         <div>
           <button className="btn filled block" onClick={start} disabled={busy}>
-            {busy ? <span className="spinner" style={{ width: 20, height: 20, borderTopColor: "#fff" }} /> : <><IconPencil size={20} /> {cur?.inProgress ? "Davom ettirish" : "Imtihonni boshlash"}</>}
+            {busy ? <span className="spinner" style={{ width: 20, height: 20, borderTopColor: "#fff" }} /> : <><IconPencil size={20} /> {cur?.inProgress ? T("Davom ettirish") : T("Imtihonni boshlash")}</>}
           </button>
         </div>
       </div>
 
       {rules && (
-        <Sheet title={cur?.label ?? "Imtihon"} onClose={() => setRules(false)}>
+        <Sheet title={cur?.label ? T(cur.label) : T("Imtihon")} onClose={() => setRules(false)}>
           <div className="group">
             {STRUCTURE.map((s) => (
               <div className="row" key={s.range}>
                 <span className="range">{s.range}</span>
                 <div className="grow">
-                  <div>{s.title}</div>
-                  <div className="t-foot muted">{s.text}</div>
+                  <div>{T(s.title)}</div>
+                  <div className="t-foot muted">{T(s.text)}</div>
                 </div>
               </div>
             ))}
@@ -305,14 +306,14 @@ export function Home({ busy, me, profile, daily, tasks, onTask, onDaily, onNoteb
             {RULES.map(({ icon: Icon, color, text }) => (
               <div className="row with-icon" key={text}>
                 <span className={`tile ${color}`}><Icon /></span>
-                <div className="grow t-sub">{text}</div>
+                <div className="grow t-sub">{T(text)}</div>
               </div>
             ))}
           </div>
           <button className="btn filled block" style={{ marginTop: 16 }} disabled={busy} onClick={() => { setRules(false); onStart(); }}>
-            Boshlash · {cur?.durationMin ?? 90} daqiqa
+            {T("Boshlash · {n} daqiqa", { n: cur?.durationMin ?? 90 })}
           </button>
-          <p className="section-f" style={{ textAlign: "center" }}>Bosganingizdan so&apos;ng vaqt boshlanadi. Ilovadan chiqsangiz ham davom etadi.</p>
+          <p className="section-f" style={{ textAlign: "center" }}>{T("Bosganingizdan so'ng vaqt boshlanadi. Ilovadan chiqsangiz ham davom etadi.")}</p>
         </Sheet>
       )}
     </>

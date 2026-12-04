@@ -3,6 +3,7 @@
 /** Telegram WebApp ning biz ishlatadigan qismi (https://core.telegram.org/bots/webapps). */
 export type TgWebApp = {
   initData: string;
+  initDataUnsafe?: { user?: { language_code?: string } };
   colorScheme?: "light" | "dark";
   ready(): void;
   expand(): void;

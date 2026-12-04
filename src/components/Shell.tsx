@@ -3,6 +3,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import type { ProfileDto } from "@/lib/api-client";
 import { haptic, prefs, setThemePref } from "@/lib/tg";
 import { Avatar } from "./Account";
+import { T } from "@/lib/i18n";
 import {
   IconBolt, IconBookmark, IconCards, IconChart, IconDoc, IconFlag, IconHome, IconListCheck, IconMoon, IconSidebar, IconStar, IconSun, IconTarget, IconTrophy,
 } from "./icons";
@@ -64,19 +65,19 @@ export function Shell({ phase, profile, streak, notebook, isTeacher, isEditor, o
 
   return (
     <div className={`shell${collapsed ? " collapsed" : ""}`}>
-      <aside className="side" aria-label="Menyu">
+      <aside className="side" aria-label={T("Menyu")}>
         <button className="side-brand" onClick={() => go("home")} title="DARAJA">
           <span className="brand-mark">D</span>
-          <span className="brand-text"><b>DARAJA</b><span>Tarix · mock imtihon</span></span>
+          <span className="brand-text"><b>DARAJA</b><span>{T("Tarix · mock imtihon")}</span></span>
         </button>
         <nav className="side-nav">
           {groups.map((g, gi) => (
             <div className="side-group" key={gi}>
-              {g.title && <div className="side-h">{g.title}</div>}
+              {g.title && <div className="side-h">{T(g.title)}</div>}
               {g.items.map((it) => (
-                <button key={it.id} className={`side-item${active === it.id ? " on" : ""}`} onClick={() => go(it.id)} title={it.label} aria-current={active === it.id ? "page" : undefined}>
+                <button key={it.id} className={`side-item${active === it.id ? " on" : ""}`} onClick={() => go(it.id)} title={T(it.label)} aria-current={active === it.id ? "page" : undefined}>
                   <span className="si-icon">{it.icon}</span>
-                  <span className="si-label">{it.label}</span>
+                  <span className="si-label">{T(it.label)}</span>
                   {!!it.count && <span className="si-count">{it.count}</span>}
                 </button>
               ))}
@@ -84,20 +85,20 @@ export function Shell({ phase, profile, streak, notebook, isTeacher, isEditor, o
           ))}
         </nav>
         {profile && (
-          <button className={`side-user${active === "profile" ? " on" : ""}`} onClick={() => go("profile")} title="Profil va sozlamalar">
+          <button className={`side-user${active === "profile" ? " on" : ""}`} onClick={() => go("profile")} title={T("Profil va sozlamalar")}>
             <Avatar p={profile} size={36} />
-            <span className="su-text"><b>{profile.displayName}</b><span>Profil va sozlamalar</span></span>
+            <span className="su-text"><b>{profile.displayName}</b><span>{T("Profil va sozlamalar")}</span></span>
           </button>
         )}
       </aside>
 
       <div className="shell-main">
         <header className="topbar">
-          <button className="tb-btn" onClick={toggleSide} aria-label={collapsed ? "Menyuni ochish" : "Menyuni yig'ish"}><IconSidebar size={20} /></button>
-          <h1 className="tb-title">{TITLES[phase] ?? "DARAJA"}</h1>
+          <button className="tb-btn" onClick={toggleSide} aria-label={collapsed ? T("Menyuni ochish") : T("Menyuni yig'ish")}><IconSidebar size={20} /></button>
+          <h1 className="tb-title">{TITLES[phase] ? T(TITLES[phase]) : "DARAJA"}</h1>
           <div className="tb-right">
-            <button className="tb-pill" onClick={() => go("daily")} title="Kunlik test seriyasi">🔥 {streak}</button>
-            <button className="tb-btn" onClick={toggleTheme} aria-label={dark ? "Yorug' mavzu" : "Qorong'i mavzu"}>{dark ? <IconSun size={20} /> : <IconMoon size={20} />}</button>
+            <button className="tb-pill" onClick={() => go("daily")} title={T("Kunlik test seriyasi")}>🔥 {streak}</button>
+            <button className="tb-btn" onClick={toggleTheme} aria-label={dark ? T("Yorug' mavzu") : T("Qorong'i mavzu")}>{dark ? <IconSun size={20} /> : <IconMoon size={20} />}</button>
           </div>
         </header>
         {children}

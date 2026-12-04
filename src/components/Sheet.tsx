@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, type ReactNode } from "react";
 import { createPortal } from "react-dom";
+import { T } from "@/lib/i18n";
 
 /** iOS bottom sheet: grabber, sarlavha, o'ng tomonda yopish tugmasi. */
 export function Sheet({ title, onClose, action, children }: { title: string; onClose: () => void; action?: ReactNode; children: ReactNode }) {
@@ -19,7 +20,7 @@ export function Sheet({ title, onClose, action, children }: { title: string; onC
         <div className="grabber" />
         <div className="sheet-head">
           <h2 className="t-title3">{title}</h2>
-          {action ?? <button className="btn small" onClick={onClose}>Yopish</button>}
+          {action ?? <button className="btn small" onClick={onClose}>{T("Yopish")}</button>}
         </div>
         {children}
       </div>

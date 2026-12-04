@@ -246,6 +246,8 @@ export const parentLinks = pgTable(
     studentId: integer("student_id").notNull().references(() => users.id, { onDelete: "cascade" }),
     parentTelegramId: bigint("parent_telegram_id", { mode: "number" }).notNull(),
     parentName: text("parent_name"),
+    /** ota-onaning Telegram tili (hisobot shu tilda) */
+    language: text("language").notNull().default("uz"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     lastSentAt: timestamp("last_sent_at", { withTimezone: true }),
   },

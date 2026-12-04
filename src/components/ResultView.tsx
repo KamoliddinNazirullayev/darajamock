@@ -9,13 +9,15 @@ import { Sheet } from "./Sheet";
 import { IconChevronRight, IconDoc, IconInfo, IconShare, IconTarget } from "./icons";
 import { api } from "@/lib/api-client";
 import { LEVEL_THRESHOLDS } from "@/lib/scoring";
+import { T } from "@/lib/i18n";
 
 const R = 84;
 const C = 2 * Math.PI * R;
 const tone = (p: number) => (p >= 70 ? "hi" : p >= 40 ? "mid" : "lo");
 
 /** Natija: halqa, daraja, statistika, mavzular tahlili, xatolarni ko'rib chiqish, kartochka. */
-export function ResultView({ r, onHome, onReport, targetLevel, allowPdf = true, homeLabel = "Bosh sahifaga qaytish" }: { r: ResultDto; onHome: () => void; homeLabel?: string; onReport: (variantId: string, label: string) => void; targetLevel?: string | null; allowPdf?: boolean }) {
+export function ResultView({ r, onHome, onReport, targetLevel, allowPdf = true, homeLabel }: { r: ResultDto; onHome: () => void; homeLabel?: string; onReport: (variantId: string, label: string) => void; targetLevel?: string | null; allowPdf?: boolean }) {
+  homeLabel ??= T("Bosh sahifaga qaytish");
   const [pdfState, setPdfState] = useState<"idle" | "busy" | "sent" | "error">("idle");
   const targetMin = targetLevel ? LEVEL_THRESHOLDS.find(([, l]) => l === targetLevel)?.[0] ?? null : null;
   const [shown, setShown] = useState(0); // halqa va chiziqlar 0 dan to'lib boradi
@@ -54,11 +56,11 @@ export function ResultView({ r, onHome, onReport, targetLevel, allowPdf = true, 
   return (
     <>
       <main className="screen enter">
-        <p className="t-foot muted" style={{ margin: "8px 0 0", textTransform: "uppercase", fontWeight: 600 }}>{r.variantName}</p>
-        <h1 className="t-large">Natija</h1>
+        <p className="t-foot muted" style={{ margin: "8px 0 0", textTransform: "uppercase", fontWeight: 600 }}>{T(r.variantName)}</p>
+        <h1 className="t-large">{T("Natija")}</h1>
 
         <section className="ring-card">
-          <div className="ring" role="img" aria-label={`${r.scaledScore} ball, 75 dan`}>
+          <div className="ring" role="img" aria-label={T("{n} ball, 75 dan", { n: r.scaledScore })}>
             <svg viewBox="0 0 196 196">
               <defs>
                 <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
@@ -71,16 +73,16 @@ export function ResultView({ r, onHome, onReport, targetLevel, allowPdf = true, 
             </svg>
             <div className="center">
               <div className="num">{r.scaledScore}</div>
-              <div className="of">/ 75 ball</div>
+              <div className="of">{T("/ 75 ball")}</div>
             </div>
           </div>
-          <div className="level-badge">Daraja: {r.level}</div>
+          <div className="level-badge">{T("Daraja")}: {r.level}</div>
         </section>
 
         <div className="mini-stats">
-          <div className="mini good"><b>{correct}</b><span>to&apos;g&apos;ri</span></div>
-          <div className="mini bad"><b>{wrong.length - empty}</b><span>xato</span></div>
-          <div className="mini"><b>{empty}</b><span>javobsiz</span></div>
+          <div className="mini good"><b>{correct}</b><span>{T("to'g'ri")}</span></div>
+          <div className="mini bad"><b>{wrong.length - empty}</b><span>{T("xato")}</span></div>
+          <div className="mini"><b>{empty}</b><span>{T("javobsiz")}</span></div>
         </div>
 
         {r.compare && <CompareCard c={r.compare} labelOf={labelOf} onOpen={(l) => { haptic.tap(); setReview(l); }} />}
@@ -90,8 +92,8 @@ export function ResultView({ r, onHome, onReport, targetLevel, allowPdf = true, 
             <IconTarget size={22} className="tint" />
             <span>
               {r.scaledScore >= targetMin
-                ? <>Maqsadingizga erishdingiz: <b>{targetLevel}</b> ({targetMin}+ ball) 🎉</>
-                : <>Maqsad <b>{targetLevel}</b> uchun yana <b>{Math.round((targetMin - r.scaledScore) * 10) / 10} ball</b> kerak ({targetMin}+).</>}
+                ? <>{T("Maqsadingizga erishdingiz:")} <b>{targetLevel}</b> ({T("{n}+ ball", { n: targetMin })}) 🎉</>
+                : <>{T("Maqsad {level} uchun yana {n} ball kerak ({min}+).", { level: targetLevel, n: Math.round((targetMin - r.scaledScore) * 10) / 10, min: targetMin })}</>}
             </span>
           </div>
         )}
@@ -99,8 +101,8 @@ export function ResultView({ r, onHome, onReport, targetLevel, allowPdf = true, 
         <div className="notice t-foot">
           <IconInfo />
           <div>
-            <b>{r.disclaimer}</b> Xom ball: {r.rawScore} / {r.maxRaw}. Daraja chegaralari rasmiy tasdiqlanmagan.
-            {r.status === "expired" && <> Vaqt tugadi, javoblaringiz avtomatik baholandi.</>}
+            <b>{T(r.disclaimer)}</b> {T("Xom ball: {raw} / {max}. Daraja chegaralari rasmiy tasdiqlanmagan.", { raw: r.rawScore, max: r.maxRaw })}
+            {r.status === "expired" && <> {T("Vaqt tugadi, javoblaringiz avtomatik baholandi.")}</>}
           </div>
         </div>
 
@@ -108,28 +110,28 @@ export function ResultView({ r, onHome, onReport, targetLevel, allowPdf = true, 
 
         {topics.length > 0 && (
           <section className="section">
-            <h2 className="section-h">Mavzular bo&apos;yicha</h2>
+            <h2 className="section-h">{T("Mavzular bo'yicha")}</h2>
             <div className="group">
               {topics.map((t) => (
                 <div className="row topic-row" key={t.id}>
-                  <div className="top"><span>{t.label}</span><span className="pct">{t.percent}%</span></div>
+                  <div className="top"><span>{T(t.label)}</span><span className="pct">{t.percent}%</span></div>
                   <div className="bar"><i className={tone(t.percent)} style={{ width: `${shown * t.percent}%` }} /></div>
-                  <div className="t-cap muted" style={{ marginTop: 6 }}>{t.correct} / {t.total} to&apos;g&apos;ri · {t.score} / {t.max} ball</div>
+                  <div className="t-cap muted" style={{ marginTop: 6 }}>{T("{c} / {t} to'g'ri · {s} / {m} ball", { c: t.correct, t: t.total, s: t.score, m: t.max })}</div>
                 </div>
               ))}
             </div>
             {weakest && weakest.percent < 70 && (
               <div className="weak">
-                💡 Eng ko&apos;p e&apos;tibor kerak: <b>{weakest.label}</b> ({weakest.percent}%). Shu mavzuni mashq rejimida takrorlang.
+                💡 {T("Eng ko'p e'tibor kerak:")} <b>{T(weakest.label)}</b> ({weakest.percent}%). {T("Shu mavzuni mashq rejimida takrorlang.")}
               </div>
             )}
-            <p className="section-f">Mavzular taxminiy belgilangan, o&apos;qituvchi tekshiruvidan o&apos;tmoqda.</p>
+            <p className="section-f">{T("Mavzular taxminiy belgilangan, o'qituvchi tekshiruvidan o'tmoqda.")}</p>
           </section>
         )}
 
         {wrongLabels.length > 0 && (
           <section className="section">
-            <h2 className="section-h">Xatolar ustida ishlash · {wrongLabels.length}</h2>
+            <h2 className="section-h">{T("Xatolar ustida ishlash")} · {wrongLabels.length}</h2>
             <div className="group">
               {wrongLabels.map((label) => {
                 const us = wrong.filter((u) => u.label === label);
@@ -151,7 +153,7 @@ export function ResultView({ r, onHome, onReport, targetLevel, allowPdf = true, 
                 );
               })}
             </div>
-            <p className="section-f">Bosing: savolning to&apos;liq matni, sizning javobingiz va to&apos;g&apos;ri javob. Ochiq savollarda boshqa to&apos;g&apos;ri yozilishlar ham qabul qilinishi mumkin.</p>
+            <p className="section-f">{T("Bosing: savolning to'liq matni, sizning javobingiz va to'g'ri javob. Ochiq savollarda boshqa to'g'ri yozilishlar ham qabul qilinishi mumkin.")}</p>
           </section>
         )}
 
@@ -165,15 +167,15 @@ export function ResultView({ r, onHome, onReport, targetLevel, allowPdf = true, 
               }}>
                 <span className="tile bg-red"><IconDoc /></span>
                 <span className="grow">
-                  <span style={{ display: "block" }}>Natijani PDF qilib olish</span>
-                  <span className="t-foot muted">{pdfState === "busy" ? "Tayyorlanmoqda…" : pdfState === "sent" ? "Botga yuborildi ✓ — chatni oching" : "Fayl botga yuboriladi: ota-ona yoki o'qituvchiga jo'nating"}</span>
+                  <span style={{ display: "block" }}>{T("Natijani PDF qilib olish")}</span>
+                  <span className="t-foot muted">{pdfState === "busy" ? T("Tayyorlanmoqda…") : pdfState === "sent" ? T("Botga yuborildi ✓ — chatni oching") : T("Fayl botga yuboriladi: ota-ona yoki o'qituvchiga jo'nating")}</span>
                 </span>
                 <IconChevronRight className="chev" size={18} />
               </button>
             )}
             <button className="row with-icon" onClick={() => { haptic.tap(); setCard(true); }}>
               <span className="tile bg-purple"><IconShare /></span>
-              <span className="grow">Natija kartochkasi</span>
+              <span className="grow">{T("Natija kartochkasi")}</span>
               <IconChevronRight className="chev" size={18} />
             </button>
           </div>
@@ -185,12 +187,12 @@ export function ResultView({ r, onHome, onReport, targetLevel, allowPdf = true, 
       </div>
 
       {reviewQ && (
-        <Sheet title={`${reviewQ.label}-topshiriq`} onClose={() => setReview(null)}>
+        <Sheet title={T("{label}-topshiriq", { label: reviewQ.label })} onClose={() => setReview(null)}>
           <QuestionView q={reviewQ} answers={answers} marks={marks} onChange={() => {}} onReport={() => onReport(r.variantId, reviewQ.label)} saveVariant={r.variantId} />
-          {reviewQ.explanation && <div className="explain"><b>Izoh</b>{reviewQ.explanation}</div>}
+          {reviewQ.explanation && <div className="explain"><b>{T("Izoh|explain")}</b>{reviewQ.explanation}</div>}
           {idx >= 0 && <div className="btn-row">
-            <button className="btn" disabled={idx <= 0} onClick={() => setReview(wrongLabels[idx - 1])}>Oldingi xato</button>
-            <button className="btn" disabled={idx >= wrongLabels.length - 1} onClick={() => setReview(wrongLabels[idx + 1])}>Keyingi xato</button>
+            <button className="btn" disabled={idx <= 0} onClick={() => setReview(wrongLabels[idx - 1])}>{T("Oldingi xato")}</button>
+            <button className="btn" disabled={idx >= wrongLabels.length - 1} onClick={() => setReview(wrongLabels[idx + 1])}>{T("Keyingi xato")}</button>
           </div>}
         </Sheet>
       )}
@@ -209,31 +211,31 @@ function CompareCard({ c, labelOf, onOpen }: { c: CompareDto; labelOf: Map<strin
   const sign = c.delta > 0 ? "up" : c.delta < 0 ? "down" : "same";
   return (
     <section className="section">
-      <h2 className="section-h">{c.attemptNo}-urinish · oldingisi bilan solishtirish</h2>
+      <h2 className="section-h">{T("{n}-urinish · oldingisi bilan solishtirish", { n: c.attemptNo })}</h2>
       <div className="group">
         <div className="row compare-head">
           <div className="grow">
-            <div className="t-foot muted">Oldingi{date ? ` (${date})` : ""}</div>
-            <div className="cmp-prev">{c.prevScore} ball{c.prevLevel && c.prevLevel !== "—" ? ` · ${c.prevLevel}` : ""}</div>
+            <div className="t-foot muted">{T("Oldingi urinish")}{date ? ` (${date})` : ""}</div>
+            <div className="cmp-prev">{T("{n} ball", { n: c.prevScore })}{c.prevLevel && c.prevLevel !== "—" ? ` · ${c.prevLevel}` : ""}</div>
           </div>
           <div className={`cmp-delta ${sign}`}>{c.delta > 0 ? `+${c.delta}` : c.delta === 0 ? "±0" : c.delta}</div>
         </div>
         <div className="row">
           <div className="grow">
-            <div><b className="good-t">{c.fixed.length}</b> ta xato tuzatildi{c.lost.length > 0 && <> · <b className="bad-t">{c.lost.length}</b> ta yangi xato</>}</div>
+            <div>{T("Tuzatilgan xatolar:")} <b className="good-t">{c.fixed.length}</b>{c.lost.length > 0 && <> · {T("yangi xatolar:")} <b className="bad-t">{c.lost.length}</b></>}</div>
             {fixed.length > 0 && <Chips labels={fixed} kind="good" onOpen={onOpen} />}
             {lost.length > 0 && <Chips labels={lost} kind="bad" onOpen={onOpen} />}
           </div>
         </div>
         {c.topics.slice(0, 4).map((t) => (
           <div className="row cmp-topic" key={t.id}>
-            <span className="grow">{t.label}</span>
+            <span className="grow">{T(t.label)}</span>
             <span className="muted">{t.before}% → </span>
             <b className={t.after > t.before ? "good-t" : "bad-t"}>{t.after}%</b>
           </div>
         ))}
       </div>
-      <p className="section-f">{c.delta > 0 ? "Zo'r, o'sish bor! " : c.delta < 0 ? "Bu safar pastroq — yangi xatolarni ko'rib chiqing. " : ""}Yashil — oldin xato, endi to'g'ri; qizil — oldin to'g'ri, endi xato. Bosing: savolni ko'rish.</p>
+      <p className="section-f">{c.delta > 0 ? T("Zo'r, o'sish bor!") + " " : c.delta < 0 ? T("Bu safar pastroq — yangi xatolarni ko'rib chiqing.") + " " : ""}{T("Yashil — oldin xato, endi to'g'ri; qizil — oldin to'g'ri, endi xato. Bosing: savolni ko'rish.")}</p>
     </section>
   );
 }

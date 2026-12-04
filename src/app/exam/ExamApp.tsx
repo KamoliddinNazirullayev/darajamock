@@ -2,6 +2,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api, unitKeys, type AttemptState, type DailyOverview, type ExamInfo, type MeDto, type MyAssignment, type ProfileDto, type ResultDto } from "@/lib/api-client";
 import { haptic, prefs, syncTheme, tg } from "@/lib/tg";
+import { getLang, T } from "@/lib/i18n";
+import { initLang, useLang } from "@/lib/lang";
 import { QuestionView } from "@/components/QuestionView";
 import { Onboarding } from "@/components/Onboarding";
 import { Home } from "@/components/Home";
@@ -31,7 +33,11 @@ function fmt(sec: number) {
 
 const SAVE_TEXT: Record<SaveStatus, string> = { idle: "", saving: "Saqlanmoqda…", saved: "Saqlandi", failed: "Saqlanmadi, qayta uriniladi" };
 
+// til tanlovi: komponentlar render paytida T() chaqiradi, shuning uchun til o'zgarsa hammasi qayta chiziladi
+if (typeof window !== "undefined") initLang();
+
 export default function ExamApp() {
+  const lang = useLang();
   const [phase, setPhase] = useState<Phase>("loading");
   const [error, setError] = useState("");
   const [state, setState] = useState<AttemptState | null>(null);
@@ -70,11 +76,14 @@ export default function ExamApp() {
     api.profile()
       .then((p) => {
         setProfile(p);
+        // bot xabarlari ham shu tilda bo'lishi uchun serverga yoziladi
+        // getLang(): gidratatsiyada `lang` hali server qiymati (uz) bo'ladi
+        if (p.language !== getLang()) api.setLanguage(getLang()).catch(() => {});
         if (p.registered) setPhase("home");
         else setPhase(prefs.get("onboarded") ? "login" : "welcome");
       })
       .catch((e: any) => {
-        setError(e instanceof Error ? e.message : "Xatolik");
+        setError(e instanceof Error ? e.message : T("Xatolik"));
         setPhase(e?.status === 403 ? "closed" : "error");
       });
     return off;
@@ -102,7 +111,7 @@ export default function ExamApp() {
       setSaveStatus("idle");
       setPhase("exam");
     } catch (e: any) {
-      setError(e instanceof Error ? e.message : "Xatolik");
+      setError(e instanceof Error ? e.message : T("Xatolik"));
       setPhase(e?.status === 403 ? "closed" : "error");
     } finally {
       setBusy(false);
@@ -125,7 +134,7 @@ export default function ExamApp() {
       window.scrollTo(0, 0);
     } catch (e) {
       submitting.current = false;
-      setError(e instanceof Error ? e.message : "Yakunlashda xatolik");
+      setError(e instanceof Error ? e.message : T("Yakunlashda xatolik"));
     } finally {
       setBusy(false);
       setConfirming(false);
@@ -231,7 +240,7 @@ export default function ExamApp() {
 
   const showToast = (t: string) => { setToast(t); setTimeout(() => setToast(""), 2200); };
   const reportSheet = reportFor && (
-    <ReportSheet variantId={reportFor.variantId} label={reportFor.label} onClose={() => setReportFor(null)} onSent={() => { setReportFor(null); showToast("Rahmat! Xabaringiz yuborildi"); }} />
+    <ReportSheet variantId={reportFor.variantId} label={reportFor.label} onClose={() => setReportFor(null)} onSent={() => { setReportFor(null); showToast(T("Rahmat! Xabaringiz yuborildi")); }} />
   );
 
   const openResult = async (attemptId: number) => {
@@ -241,7 +250,7 @@ export default function ExamApp() {
       setPhase("result");
       window.scrollTo(0, 0);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Xatolik");
+      setError(e instanceof Error ? e.message : T("Xatolik"));
       setPhase("error");
     } finally {
       setBusy(false);
@@ -265,8 +274,8 @@ export default function ExamApp() {
         onBack={phase === "editProfile" ? () => setPhase("profile") : undefined}
         onSaved={(p) => {
           setProfile(p);
-          if (phase === "register") showToast(`Xush kelibsiz, ${p.displayName.split(" ")[0]}!`);
-          else showToast("Saqlandi");
+          if (phase === "register") showToast(T("Xush kelibsiz, {name}!", { name: p.displayName.split(" ")[0] }));
+          else showToast(T("Saqlandi"));
           setPhase(phase === "register" ? "home" : "profile");
           window.scrollTo(0, 0);
         }}
@@ -339,7 +348,7 @@ export default function ExamApp() {
           }}
           onToggleReminder={async (v) => {
             setDaily((d) => (d ? { ...d, reminder: v } : d));
-            try { await api.setReminder(v); } catch { showToast("Saqlab bo'lmadi"); }
+            try { await api.setReminder(v); } catch { showToast(T("Saqlab bo'lmadi")); }
           }}
         />
         {toast && <Toast text={toast} />}
@@ -351,9 +360,9 @@ export default function ExamApp() {
     return (
       <main className="state enter">
         <div className="glyph"><IconLock /></div>
-        <h1 className="t-title2">Yopiq pilot</h1>
+        <h1 className="t-title2">{T("Yopiq pilot")}</h1>
         <p className="t-sub muted">{error}</p>
-        <button className="btn filled" onClick={() => tg()?.close()}>Botga qaytish</button>
+        <button className="btn filled" onClick={() => tg()?.close()}>{T("Botga qaytish")}</button>
       </main>
     );
 
@@ -361,9 +370,9 @@ export default function ExamApp() {
     return (
       <main className="state enter">
         <div className="glyph"><IconInfo /></div>
-        <h1 className="t-title2">Nimadir xato ketdi</h1>
+        <h1 className="t-title2">{T("Nimadir xato ketdi")}</h1>
         <p className="t-sub muted">{error}</p>
-        <button className="btn filled" onClick={() => { setError(""); setPhase("home"); }}>Qaytadan urinish</button>
+        <button className="btn filled" onClick={() => { setError(""); setPhase("home"); }}>{T("Qaytadan urinish")}</button>
       </main>
     );
 
@@ -394,7 +403,7 @@ export default function ExamApp() {
         onGoalChanged={(level) => setProfile((p) => (p ? { ...p, targetLevel: level } : p))}
         onToggleRating={async (v) => {
           setMe((m) => (m ? { ...m, showInRating: v } : m));
-          try { await api.setShowInRating(v); await loadMe(); } catch { showToast("Saqlab bo'lmadi"); loadMe(); }
+          try { await api.setShowInRating(v); await loadMe(); } catch { showToast(T("Saqlab bo'lmadi")); loadMe(); }
         }}
       />
       {toast && <Toast text={toast} />}
@@ -413,7 +422,7 @@ export default function ExamApp() {
   if (phase === "result" && result)
     return wrap(
       <>
-        <ResultView r={result} targetLevel={profile?.targetLevel} homeLabel={backTo === "results" ? "Natijalarimga qaytish" : undefined} onReport={report} onHome={() => { setResult(null); setState(null); setPhase(backTo === "results" ? "results" : "home"); setBackTo("home"); window.scrollTo(0, 0); }} />
+        <ResultView r={result} targetLevel={profile?.targetLevel} homeLabel={backTo === "results" ? T("Natijalarimga qaytish") : undefined} onReport={report} onHome={() => { setResult(null); setState(null); setPhase(backTo === "results" ? "results" : "home"); setBackTo("home"); window.scrollTo(0, 0); }} />
         {reportSheet}
         {toast && <Toast text={toast} />}
       </>
@@ -425,12 +434,12 @@ export default function ExamApp() {
     <>
       <header className="navbar">
         <div className="navbar-row">
-          <button className="btn plain" onClick={() => { haptic.warn(); setConfirming(true); }}>Yakunlash</button>
+          <button className="btn plain" onClick={() => { haptic.warn(); setConfirming(true); }}>{T("Yakunlash")}</button>
           <div className="nav-title">
             <span className="t-headline">{idx + 1} / {questions.length}</span>
-            <span className="t-cap" data-s={saveStatus} aria-live="polite">{SAVE_TEXT[saveStatus]}</span>
+            <span className="t-cap" data-s={saveStatus} aria-live="polite">{SAVE_TEXT[saveStatus] && T(SAVE_TEXT[saveStatus])}</span>
           </div>
-          <span className={`pill${left < 300 ? " warn" : ""}`} aria-label={`Qolgan vaqt ${fmt(left)}`}><IconTimer />{fmt(left)}</span>
+          <span className={`pill${left < 300 ? " warn" : ""}`} aria-label={T("Qolgan vaqt {time}", { time: fmt(left) })}><IconTimer />{fmt(left)}</span>
         </div>
         <div className="progress" aria-hidden="true"><i style={{ width: `${progress}%` }} /></div>
         <div style={{ height: 8 }} />
@@ -442,30 +451,30 @@ export default function ExamApp() {
 
       <div className="dock">
         <div className="toolbar">
-          <button className="btn" disabled={idx === 0} onClick={() => go(idx - 1)}><IconChevronLeft size={20} />Oldingi</button>
+          <button className="btn" disabled={idx === 0} onClick={() => go(idx - 1)}><IconChevronLeft size={20} />{T("Oldingi")}</button>
           <div className="mid-btns">
-            <button className={`btn icon-btn${q && marked.includes(q.label) ? " marked" : ""}`} aria-pressed={!!q && marked.includes(q.label)} aria-label={q && marked.includes(q.label) ? "Belgini olib tashlash" : "Keyin qaytaman deb belgilash"} onClick={() => q && toggleMark(q.label)}>
+            <button className={`btn icon-btn${q && marked.includes(q.label) ? " marked" : ""}`} aria-pressed={!!q && marked.includes(q.label)} aria-label={q && marked.includes(q.label) ? T("Belgini olib tashlash") : T("Keyin qaytaman deb belgilash")} onClick={() => q && toggleMark(q.label)}>
               <IconBookmark filled={!!q && marked.includes(q.label)} />
             </button>
-            <button className="btn icon-btn" onClick={() => { haptic.tap(); setMapOpen(true); }} aria-label="Savollar xaritasi" aria-haspopup="dialog"><IconGrid /></button>
+            <button className="btn icon-btn" onClick={() => { haptic.tap(); setMapOpen(true); }} aria-label={T("Savollar xaritasi")} aria-haspopup="dialog"><IconGrid /></button>
           </div>
-          <button className="btn filled" disabled={idx === questions.length - 1} onClick={() => go(idx + 1)}>Keyingi<IconChevronRight size={20} /></button>
+          <button className="btn filled" disabled={idx === questions.length - 1} onClick={() => go(idx + 1)}>{T("Keyingi")}<IconChevronRight size={20} /></button>
         </div>
       </div>
 
       {mapOpen && (
         <>
           <div className="scrim" onClick={() => setMapOpen(false)} />
-          <div className="sheet" role="dialog" aria-modal="true" aria-label="Savollar xaritasi">
+          <div className="sheet" role="dialog" aria-modal="true" aria-label={T("Savollar xaritasi")}>
             <div className="grabber" />
             <div className="sheet-head">
-              <h2 className="t-title3">Topshiriqlar</h2>
-              <button className="btn small" onClick={() => setMapOpen(false)}>Tayyor</button>
+              <h2 className="t-title3">{T("Topshiriqlar")}</h2>
+              <button className="btn small" onClick={() => setMapOpen(false)}>{T("Tayyor")}</button>
             </div>
             <div className="legend t-foot muted">
-              <span><i className="done" />Javob berilgan · {answeredLabels.size}</span>
-              <span><i />Qolgan · {questions.length - answeredLabels.size}</span>
-              {marked.length > 0 && <span><i className="marked" />Belgilangan · {marked.length}</span>}
+              <span><i className="done" />{T("Javob berilgan")} · {answeredLabels.size}</span>
+              <span><i />{T("Qolgan")} · {questions.length - answeredLabels.size}</span>
+              {marked.length > 0 && <span><i className="marked" />{T("Belgilangan")} · {marked.length}</span>}
             </div>
             <nav className="qgrid">
               {questions.map((x, i) => (
@@ -473,7 +482,7 @@ export default function ExamApp() {
                   key={x.label}
                   className={`qcell${x.label.includes("-") ? " wide" : ""}${i === idx ? " current" : ""}${answeredLabels.has(x.label) ? " done" : ""}${marked.includes(x.label) ? " marked" : ""}`}
                   onClick={() => { go(i); setMapOpen(false); }}
-                  aria-label={`${x.label}-topshiriq`}
+                  aria-label={T("{label}-topshiriq", { label: x.label })}
                   aria-current={i === idx ? "step" : undefined}
                 >{x.label}</button>
               ))}
@@ -489,14 +498,14 @@ export default function ExamApp() {
         <div className="alert-wrap" role="alertdialog" aria-modal="true" aria-labelledby="fin-t">
           <div className="alert">
             <div className="alert-body">
-              <h3 id="fin-t">Imtihonni yakunlaysizmi?</h3>
-              <p>{fullyAnswered} / {questions.length} topshiriq to&apos;liq javoblangan. Qolgan vaqt: {fmt(left)}.</p>
-              {marked.length > 0 && <p style={{ color: "var(--orange)" }}>🔖 {marked.length} ta belgilangan savol: {marked.join(", ")}</p>}
+              <h3 id="fin-t">{T("Imtihonni yakunlaysizmi?")}</h3>
+              <p>{T("{done} / {total} topshiriq to'liq javoblangan. Qolgan vaqt: {time}.", { done: fullyAnswered, total: questions.length, time: fmt(left) })}</p>
+              {marked.length > 0 && <p style={{ color: "var(--orange)" }}>🔖 {T("{n} ta belgilangan savol: {list}", { n: marked.length, list: marked.join(", ") })}</p>}
               {error && <p className="err">{error}</p>}
             </div>
             <div className="alert-actions">
-              <button onClick={() => setConfirming(false)} disabled={busy}>Davom etish</button>
-              <button onClick={finish} disabled={busy}>{busy ? "…" : "Yakunlash"}</button>
+              <button onClick={() => setConfirming(false)} disabled={busy}>{T("Davom etish")}</button>
+              <button onClick={finish} disabled={busy}>{busy ? "…" : T("Yakunlash")}</button>
             </div>
           </div>
         </div>

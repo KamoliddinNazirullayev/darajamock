@@ -7,6 +7,7 @@ import { ApiError, loadExamRows, unitIndex, type Db } from "./attempts";
 import { variantNames } from "./variants";
 import { unitsFromRows } from "./units";
 import { REPORT_REASONS, type ReportReason } from "./reports";
+import { asLang, tr } from "@/lib/i18n";
 
 /**
  * Kontent paneli: savollarni tahrirlash (kalit bilan), tekshiruv navbati, qayta hisoblash.
@@ -203,15 +204,17 @@ export async function regradeExam(db: Db, examId: number) {
 export async function regradeMessages(db: Db, variantId: string, changed: Array<{ userId: number; before: number; after: number; level: string }>) {
   if (!changed.length) return [];
   const ids = [...new Set(changed.map((c) => c.userId))];
-  const us = await db.select({ id: users.id, tg: users.telegramId }).from(users).where(inArray(users.id, ids));
+  const us = await db.select({ id: users.id, tg: users.telegramId, lang: users.language }).from(users).where(inArray(users.id, ids));
   const tg = new Map(us.map((u) => [u.id, u.tg]));
+  const langOf = new Map(us.map((u) => [u.id, asLang(u.lang)]));
   const vn = await variantNames(db);
   return ids.map((uid) => {
     const mine = changed.filter((c) => c.userId === uid);
-    const lines = mine.map((c) => `${c.before} → ${c.after} ball (${c.level})`).join("\n");
+    const lang = langOf.get(uid) ?? "uz";
+    const lines = mine.map((c) => `${c.before} → ${tr(lang, "{n} ball", { n: c.after })} (${c.level})`).join("\n");
     return {
       telegramId: tg.get(uid)!,
-      text: `🔄 ${vn(variantId)} da savol kaliti tuzatildi, natijangiz qayta hisoblandi:\n${lines}\n\nTaxminiy natija: rasmiy Rasch hisobi emas.`,
+      text: tr(lang, "🔄 {v} da savol kaliti tuzatildi, natijangiz qayta hisoblandi:", { v: tr(lang, vn(variantId)) }) + `\n${lines}\n\n` + tr(lang, "Taxminiy natija: rasmiy Rasch hisobi emas."),
     };
   });
 }

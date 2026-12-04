@@ -9,6 +9,7 @@ import { assertNotActive } from "@/server/guard";
 import { resultPdf } from "@/server/pdf";
 import { telegramApi } from "@/server/notify";
 import { displayName } from "@/lib/profile";
+import { asLang, tr } from "@/lib/i18n";
 
 type Ctx = { params: Promise<{ id: string }> };
 
@@ -16,18 +17,19 @@ async function build(db: Db, userId: number, attemptId: number) {
   const r = await getResult(db, userId, attemptId); // faqat o'z urinishi, faqat yakunlangan
   await assertNotActive(db, userId, r.variantId); // qayta topshirilayotgan variant — kalitlar yopiq
   const [u] = await db.select().from(users).where(eq(users.id, userId));
-  const pdf = await resultPdf(r, { name: displayName(u), school: u.school });
-  return { ...pdf, tg: u.telegramId };
+  const lang = asLang(u.language);
+  const pdf = await resultPdf(r, { name: displayName(u), school: u.school }, new Date(), lang);
+  return { ...pdf, tg: u.telegramId, lang };
 }
 
 /** POST /api/attempts/:id/pdf — natija PDF'ini bot orqali foydalanuvchiga yuboradi (Telegram ichida asosiy yo'l). */
 export async function POST(req: Request, { params }: Ctx) {
   const { id } = await params;
   return handle(req, async ({ db, userId }) => {
-    const { bytes, fileName, tg } = await build(db, userId, parseId(id));
+    const { bytes, fileName, tg, lang } = await build(db, userId, parseId(id));
     const api = telegramApi();
     if (!api) throw new ApiError(503, "Bot sozlanmagan — yuklab olishdan foydalaning");
-    await api.sendDocument(tg, new InputFile(Buffer.from(bytes), fileName), { caption: "📄 Natijangiz (taxminiy)" });
+    await api.sendDocument(tg, new InputFile(Buffer.from(bytes), fileName), { caption: tr(lang, "📄 Natijangiz (taxminiy)") });
     return { ok: true, fileName };
   });
 }

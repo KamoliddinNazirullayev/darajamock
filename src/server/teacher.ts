@@ -9,6 +9,7 @@ import { variantNames } from "./variants";
 import { history } from "./me";
 import { tashkentDay } from "./daily";
 import { unitsFromRows } from "./units";
+import { asLang, tr, type Lang } from "@/lib/i18n";
 
 /**
  * O'qituvchi paneli: o'z guruhlari (taklif kodlari, invites.teacher_id), o'quvchilar natijasi,
@@ -224,9 +225,10 @@ export async function myAssignments(db: Db, userId: number, now = new Date()) {
 /** Yangi vazifa haqida guruhga xabar matnlari. */
 export async function assignmentMessages(db: Db, a: typeof assignments.$inferSelect) {
   const vn = await variantNames(db);
-  const rows = await db.select({ tg: users.telegramId }).from(users).where(and(eq(users.inviteCode, a.inviteCode), isNotNull(users.accessGrantedAt)));
-  const text = `📝 Yangi uyga vazifa: ${assignmentTitle(a, vn)}\nMuddat: ${a.dueDay.split("-").reverse().join(".")}${a.note ? `\nIzoh: ${a.note}` : ""}\n\nIlovada "Vazifalar" bo'limida ko'ring.`;
-  return rows.map((r) => ({ telegramId: r.tg, text }));
+  const rows = await db.select({ tg: users.telegramId, lang: users.language }).from(users).where(and(eq(users.inviteCode, a.inviteCode), isNotNull(users.accessGrantedAt)));
+  const text = (lang: Lang) => tr(lang, "📝 Yangi uyga vazifa: {t}\nMuddat: {d}", { t: tr(lang, assignmentTitle(a, vn)), d: a.dueDay.split("-").reverse().join(".") })
+    + (a.note ? `\n${tr(lang, "Izoh")}: ${a.note}` : "") + "\n\n" + tr(lang, "Ilovada \"Vazifalar\" bo'limida ko'ring.");
+  return rows.map((r) => ({ telegramId: r.tg, text: text(asLang(r.lang)) }));
 }
 
 /** Ertaga muddati tugaydigan, hali bajarmaganlarga eslatma (kunlik cron). Har vazifa uchun bir marta. */
@@ -240,8 +242,8 @@ export async function dueReminders(db: Db, now = new Date()) {
     const p = await progressFor(db, a, ids);
     const todo = ids.filter((id) => !p.get(id)?.done);
     if (todo.length) {
-      const tgs = await db.select({ tg: users.telegramId }).from(users).where(inArray(users.id, todo));
-      for (const t of tgs) out.push({ telegramId: t.tg, text: `⏰ Eslatma: ertaga uyga vazifa muddati tugaydi — ${assignmentTitle(a, vn)}.` });
+      const tgs = await db.select({ tg: users.telegramId, lang: users.language }).from(users).where(inArray(users.id, todo));
+      for (const t of tgs) out.push({ telegramId: t.tg, text: tr(asLang(t.lang), "⏰ Eslatma: ertaga uyga vazifa muddati tugaydi — {t}.", { t: tr(asLang(t.lang), assignmentTitle(a, vn)) }) });
     }
     await db.update(assignments).set({ remindedAt: now }).where(eq(assignments.id, a.id));
   }
