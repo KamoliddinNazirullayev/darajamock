@@ -1,3 +1,4 @@
+import { langFromCode } from "@/lib/i18n";
 import { and, asc, desc, eq, lt, ne, sql } from "drizzle-orm";
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 import { answers, attempts, exams, questions, users } from "@/db/schema";
@@ -30,7 +31,7 @@ export async function upsertUser(db: Db, tg: TgProfile) {
   if (photo) set.photoUrl = photo;
   const [u] = await db
     .insert(users)
-    .values({ telegramId: tg.id, username: tg.username ?? null, firstName: tg.first_name ?? null, lastName: tg.last_name ?? null, photoUrl: photo ?? null })
+    .values({ telegramId: tg.id, username: tg.username ?? null, firstName: tg.first_name ?? null, lastName: tg.last_name ?? null, photoUrl: photo ?? null, language: langFromCode(tg.language_code) })
     .onConflictDoUpdate({ target: users.telegramId, set })
     .returning();
   return u;

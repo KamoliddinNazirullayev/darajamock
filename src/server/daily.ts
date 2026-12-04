@@ -5,6 +5,7 @@ import { topicLabel, TOPIC_IDS } from "@/lib/topics";
 import { ApiError, GRACE_SEC, loadExamRows, unitIndex, type Db } from "./attempts";
 import { unitsFromRows } from "./units";
 import { activeVariants, assertNotActive } from "./guard";
+import { asLang, tr } from "@/lib/i18n";
 
 /**
  * Kundalik o'qish: xatolar daftari, kunlik mini-test (10 savol / 15 daqiqa), streak.
@@ -310,7 +311,7 @@ export async function reminderRecipients(db: Db, now = new Date()) {
   const today = tashkentDay(now);
   const since = new Date(now.getTime() - 14 * 86400_000);
   const active = await db
-    .select({ id: users.id, tg: users.telegramId, name: users.fullName, first: users.firstName })
+    .select({ id: users.id, tg: users.telegramId, name: users.fullName, first: users.firstName, lang: users.language })
     .from(users)
     .where(and(eq(users.dailyReminder, true), sql`${users.registeredAt} is not null`,
       sql`(exists (select 1 from ${attempts} where ${attempts.userId} = ${users.id} and ${attempts.startedAt} > ${since.toISOString()}) or exists (select 1 from ${dailyTests} where ${dailyTests.userId} = ${users.id} and ${dailyTests.day} >= ${dayBefore(today, 14)}))`));
@@ -326,8 +327,8 @@ export async function reminderRecipients(db: Db, now = new Date()) {
       userId: a.id,
       telegramId: a.tg,
       text: s.current > 0
-        ? `🔥 ${name ? name + ", " : ""}${s.current} kunlik seriyangizni uzmang! Bugungi kunlik test (10 savol, 15 daqiqa) sizni kutmoqda.`
-        : `📚 ${name ? name + ", " : ""}bugungi kunlik test tayyor: 10 savol, 15 daqiqa. Har kuni bitta — natija o'sadi.\n\nEslatmani profilda o'chirish mumkin.`,
+        ? `🔥 ${name ? name + ", " : ""}` + tr(asLang(a.lang), "{n} kunlik seriyangizni uzmang! Bugungi kunlik test (10 savol, 15 daqiqa) sizni kutmoqda.", { n: s.current })
+        : `📚 ${name ? name + ", " : ""}` + tr(asLang(a.lang), "bugungi kunlik test tayyor: 10 savol, 15 daqiqa. Har kuni bitta — natija o'sadi.\n\nEslatmani profilda o'chirish mumkin."),
     });
   }
   return out;

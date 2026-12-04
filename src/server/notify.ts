@@ -6,6 +6,7 @@ import { botToken } from "@/bot/secret";
 import { describeTelegramError } from "@/bot/errors";
 import { adminIds } from "./access";
 import type { Db } from "./attempts";
+import { asLang, tr } from "@/lib/i18n";
 
 /**
  * Bot orqali xabar yuborish (eslatma, natija, adminlarga xabar).
@@ -66,9 +67,9 @@ const hhmm = (d: Date) =>
   d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Tashkent" });
 
 export async function notifyStarted(db: Db, userId: number, deadlineAt: Date) {
-  const [u] = await db.select({ tg: users.telegramId }).from(users).where(eq(users.id, userId));
+  const [u] = await db.select({ tg: users.telegramId, lang: users.language }).from(users).where(eq(users.id, userId));
   if (!u) return;
-  await sendSafe(u.tg, `⏱ Imtihon boshlandi. Tugash vaqti: ${hhmm(deadlineAt)} (Toshkent).\n\nIlovani yopsangiz ham vaqt davom etadi, javoblaringiz saqlanadi.`);
+  await sendSafe(u.tg, tr(asLang(u.lang), "⏱ Imtihon boshlandi. Tugash vaqti: {t} (Toshkent).\n\nIlovani yopsangiz ham vaqt davom etadi, javoblaringiz saqlanadi.", { t: hhmm(deadlineAt) }));
 }
 
 /**
@@ -83,8 +84,9 @@ export async function notifyResult(db: Db, attemptId: number, now = new Date()) 
     .where(and(eq(attempts.id, attemptId), isNull(attempts.notifiedAt), ne(attempts.status, "in_progress")))
     .returning();
   if (!a) return false;
-  const [u] = await db.select({ tg: users.telegramId }).from(users).where(eq(users.id, a.userId));
+  const [u] = await db.select({ tg: users.telegramId, lang: users.language }).from(users).where(eq(users.id, a.userId));
   if (!u) return false;
+  const L = (s: string, v?: Record<string, string | number>) => tr(asLang(u.lang), s, v);
   const [prev] = await db
     .select({ score: attempts.scaledScore })
     .from(attempts)
@@ -92,11 +94,11 @@ export async function notifyResult(db: Db, attemptId: number, now = new Date()) 
     .orderBy(desc(attempts.id))
     .limit(1);
   const delta = prev ? Math.round((Number(a.scaledScore) - Number(prev.score)) * 10) / 10 : null;
-  const vs = delta === null ? "" : `\nOldingi urinishga nisbatan: ${delta > 0 ? `+${delta} 📈` : delta < 0 ? `${delta}` : "o'zgarishsiz"}`;
-  const head = a.status === "expired" ? "⌛ Imtihon vaqti tugadi, javoblaringiz baholandi." : "✅ Imtihon yakunlandi.";
+  const vs = delta === null ? "" : "\n" + L("Oldingi urinishga nisbatan: {d}", { d: delta > 0 ? `+${delta} 📈` : delta < 0 ? `${delta}` : L("o'zgarishsiz") });
+  const head = a.status === "expired" ? L("⌛ Imtihon vaqti tugadi, javoblaringiz baholandi.") : L("✅ Imtihon yakunlandi.");
   const ok = await sendSafe(
     u.tg,
-    `${head}\n\nNatija: ${Number(a.scaledScore)} / 75 ball\nDaraja: ${a.level ?? "—"}${vs}\n\nTaxminiy natija: rasmiy Rasch hisobi emas. Batafsil tahlil ilovada.`,
+    `${head}\n\n${L("Natija: {s} / 75 ball\nDaraja: {l}", { s: Number(a.scaledScore), l: a.level ?? "—" })}${vs}\n\n${L("Taxminiy natija: rasmiy Rasch hisobi emas. Batafsil tahlil ilovada.")}`,
   );
   // yuborilmadi (tarmoq xatosi va h.k.): belgini qaytaramiz, kunlik vazifa qayta urinadi
   if (!ok) await db.update(attempts).set({ notifiedAt: null }).where(eq(attempts.id, attemptId));

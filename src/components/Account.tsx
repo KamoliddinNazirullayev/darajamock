@@ -3,6 +3,8 @@ import { useEffect, useState } from "react";
 import { api, type DailyOverview, type HistoryItem, type ProfileDto, type ProfileForm } from "@/lib/api-client";
 import { GRADES, REGIONS, TARGET_LEVELS } from "@/lib/profile";
 import { haptic, setThemePref, themePref, type ThemePref } from "@/lib/tg";
+import { LANG_LABEL, LANGS, T } from "@/lib/i18n";
+import { chooseLang, useLang } from "@/lib/lang";
 import { ParentsSection } from "./Parents";
 import { IconBookmark, IconChart, IconCheck, IconChevronLeft, IconChevronRight, IconClock, IconDoc, IconFlag, IconListCheck, IconLock, IconStar, IconTrophy } from "./icons";
 
@@ -27,8 +29,8 @@ export function LoginView({ p, onContinue }: { p: ProfileDto; onContinue: () => 
     <main className="onboard login">
       <div className="enter" style={{ textAlign: "center" }}>
         <div className="login-avatar"><Avatar p={p} size={96} /><span className="tg-badge" aria-hidden="true"><TgLogo /></span></div>
-        <h1 className="t-title1" style={{ marginTop: 18 }}>Telegram orqali kirish</h1>
-        <p className="lead t-sub">DARAJA hisobingiz Telegram akkauntingizga bog&apos;lanadi. Parol kerak emas.</p>
+        <h1 className="t-title1" style={{ marginTop: 18 }}>{T("Telegram orqali kirish")}</h1>
+        <p className="lead t-sub">{T("DARAJA hisobingiz Telegram akkauntingizga bog'lanadi. Parol kerak emas.")}</p>
 
         <div className="group" style={{ marginTop: 28, textAlign: "left" }}>
           <div className="row with-icon">
@@ -41,14 +43,14 @@ export function LoginView({ p, onContinue }: { p: ProfileDto; onContinue: () => 
           </div>
         </div>
         <ul className="features" style={{ marginTop: 28, textAlign: "left" }}>
-          <li><div className="ficon"><IconLock /></div><div><b>Xavfsiz</b><span>Telegram imzolagan ma&apos;lumot server tomonida tekshiriladi.</span></div></li>
-          <li><div className="ficon"><IconDoc /></div><div><b>Natijalaringiz saqlanadi</b><span>Barcha urinishlar, tahlil va reyting shu hisobda qoladi.</span></div></li>
+          <li><div className="ficon"><IconLock /></div><div><b>{T("Xavfsiz")}</b><span>{T("Telegram imzolagan ma'lumot server tomonida tekshiriladi.")}</span></div></li>
+          <li><div className="ficon"><IconDoc /></div><div><b>{T("Natijalaringiz saqlanadi")}</b><span>{T("Barcha urinishlar, tahlil va reyting shu hisobda qoladi.")}</span></div></li>
         </ul>
       </div>
       <div className="spacer" />
       <div className="onboard-foot">
-        <button className="btn filled block tg-btn" onClick={() => { haptic.tap("medium"); onContinue(); }}><TgLogo /> Telegram orqali kirish</button>
-        <p className="fine t-foot muted" style={{ marginTop: 12 }}>Davom etish orqali siz ismingiz va Telegram rasmingiz natijalaringiz bilan saqlanishiga rozilik bildirasiz.</p>
+        <button className="btn filled block tg-btn" onClick={() => { haptic.tap("medium"); onContinue(); }}><TgLogo /> {T("Telegram orqali kirish")}</button>
+        <p className="fine t-foot muted" style={{ marginTop: 12 }}>{T("Davom etish orqali siz ismingiz va Telegram rasmingiz natijalaringiz bilan saqlanishiga rozilik bildirasiz.")}</p>
       </div>
     </main>
   );
@@ -79,7 +81,7 @@ export function ProfileFormView({ p, mode, onSaved, onBack }: { p: ProfileDto; m
       onSaved(saved);
     } catch (e: any) {
       haptic.warn();
-      setErrors(e?.fields ?? { _: e?.message ?? "Saqlab bo'lmadi" });
+      setErrors(e?.fields ?? { _: e?.message ?? T("Saqlab bo'lmadi") });
     } finally {
       setBusy(false);
     }
@@ -88,22 +90,22 @@ export function ProfileFormView({ p, mode, onSaved, onBack }: { p: ProfileDto; m
   return (
     <>
       <main className="screen enter">
-        {onBack && <button className="btn plain" style={{ marginLeft: -8 }} onClick={onBack}><IconChevronLeft size={20} />Orqaga</button>}
-        <h1 className="t-large" style={{ marginTop: onBack ? 0 : 8 }}>{mode === "register" ? "Tanishaylik" : "Profilni tahrirlash"}</h1>
-        {mode === "register" && <p className="t-sub muted" style={{ margin: "6px 0 0" }}>Bir daqiqa: natijalaringiz va reyting to&apos;g&apos;ri ko&apos;rinishi uchun.</p>}
+        {onBack && <button className="btn plain" style={{ marginLeft: -8 }} onClick={onBack}><IconChevronLeft size={20} />{T("Orqaga")}</button>}
+        <h1 className="t-large" style={{ marginTop: onBack ? 0 : 8 }}>{mode === "register" ? T("Tanishaylik") : T("Profilni tahrirlash")}</h1>
+        {mode === "register" && <p className="t-sub muted" style={{ margin: "6px 0 0" }}>{T("Bir daqiqa: natijalaringiz va reyting to'g'ri ko'rinishi uchun.")}</p>}
 
         <section className="section">
-          <h2 className="section-h">Ism va familiya</h2>
-          <input className={`field solid${errors.fullName ? " invalid" : ""}`} value={f.fullName} maxLength={80} autoComplete="name" placeholder="Masalan: Ali Valiyev" onChange={(e) => set("fullName", e.target.value)} />
+          <h2 className="section-h">{T("Ism va familiya")}</h2>
+          <input className={`field solid${errors.fullName ? " invalid" : ""}`} value={f.fullName} maxLength={80} autoComplete="name" placeholder={T("Masalan: Ali Valiyev")} onChange={(e) => set("fullName", e.target.value)} />
           {errors.fullName && <p className="section-f err">{errors.fullName}</p>}
         </section>
 
         <section className="section">
-          <h2 className="section-h">Viloyat</h2>
+          <h2 className="section-h">{T("Viloyat")}</h2>
           <div className={`select-wrap${errors.region ? " invalid" : ""}`}>
             <select className="field solid" value={f.region} onChange={(e) => { haptic.select(); set("region", e.target.value); }}>
-              <option value="" disabled>Tanlang</option>
-              {Object.entries(REGIONS).map(([id, name]) => <option key={id} value={id}>{name}</option>)}
+              <option value="" disabled>{T("Tanlang")}</option>
+              {Object.entries(REGIONS).map(([id, name]) => <option key={id} value={id}>{T(name)}</option>)}
             </select>
             <IconChevronRight className="select-chev" size={16} />
           </div>
@@ -111,33 +113,33 @@ export function ProfileFormView({ p, mode, onSaved, onBack }: { p: ProfileDto; m
         </section>
 
         <section className="section">
-          <h2 className="section-h">Siz kimsiz?</h2>
+          <h2 className="section-h">{T("Siz kimsiz?")}</h2>
           <div className="chips" role="radiogroup">
             {Object.entries(GRADES).map(([id, name]) => (
-              <button key={id} type="button" role="radio" aria-checked={f.grade === id} className="chip-btn" onClick={() => { haptic.select(); set("grade", id); }}>{name}</button>
+              <button key={id} type="button" role="radio" aria-checked={f.grade === id} className="chip-btn" onClick={() => { haptic.select(); set("grade", id); }}>{T(name)}</button>
             ))}
           </div>
           {errors.grade && <p className="section-f err">{errors.grade}</p>}
         </section>
 
         <section className="section">
-          <h2 className="section-h">Maktab yoki o&apos;quv markazi (ixtiyoriy)</h2>
-          <input className="field solid" value={f.school} maxLength={100} placeholder="Masalan: 12-maktab, Samarqand" onChange={(e) => set("school", e.target.value)} />
+          <h2 className="section-h">{T("Maktab yoki o'quv markazi (ixtiyoriy)")}</h2>
+          <input className="field solid" value={f.school} maxLength={100} placeholder={T("Masalan: 12-maktab, Samarqand")} onChange={(e) => set("school", e.target.value)} />
         </section>
 
         <section className="section">
-          <h2 className="section-h">Maqsad qilgan daraja (ixtiyoriy)</h2>
+          <h2 className="section-h">{T("Maqsad qilgan daraja (ixtiyoriy)")}</h2>
           <div className="segmented" role="radiogroup">
             {TARGET_LEVELS.map((l) => (
               <button key={l} type="button" role="radio" aria-checked={f.targetLevel === l} onClick={() => { haptic.select(); set("targetLevel", f.targetLevel === l ? null : l); }}>{l}</button>
             ))}
           </div>
-          <p className="section-f">Natijada maqsadingizgacha qancha qolgani ko&apos;rsatiladi.</p>
+          <p className="section-f">{T("Natijada maqsadingizgacha qancha qolgani ko'rsatiladi.")}</p>
         </section>
         {errors._ && <p className="err t-foot" style={{ margin: "16px 4px 0" }}>{errors._}</p>}
       </main>
       <div className="dock">
-        <div><button className="btn filled block" onClick={submit} disabled={busy}>{busy ? "…" : mode === "register" ? "Davom etish" : "Saqlash"}</button></div>
+        <div><button className="btn filled block" onClick={submit} disabled={busy}>{busy ? "…" : mode === "register" ? T("Davom etish") : T("Saqlash")}</button></div>
       </div>
     </>
   );
@@ -151,7 +153,7 @@ type Nav = { onReports: () => void; onSaved: () => void; onStats: () => void; on
 /** Profil to'ldirilganligi: ism, viloyat, kim, maktab, maqsad. */
 export function completion(p: ProfileDto) {
   const fields: Array<[string, unknown]> = [["Ism", p.fullName], ["Viloyat", p.region], ["Kim", p.grade], ["Maktab", p.school], ["Maqsad", p.targetLevel]];
-  const missing = fields.filter(([, v]) => !v).map(([k]) => k);
+  const missing = fields.filter(([, v]) => !v).map(([k]) => T(k));
   return { percent: Math.round(((fields.length - missing.length) / fields.length) * 100), missing };
 }
 
@@ -160,8 +162,8 @@ function MenuRow({ tile, icon, label, sub, value, onClick }: { tile: string; ico
     <button className="row with-icon" onClick={() => { haptic.tap(); onClick(); }}>
       <span className={`tile ${tile}`}>{icon}</span>
       <span className="grow">
-        <span style={{ display: "block" }}>{label}</span>
-        {sub && <span className="t-foot muted">{sub}</span>}
+        <span style={{ display: "block" }}>{T(label)}</span>
+        {sub && <span className="t-foot muted">{T(sub)}</span>}
       </span>
       {value !== undefined && <span className="value">{value}</span>}
       <IconChevronRight className="chev" size={18} />
@@ -176,6 +178,7 @@ export function ProfileView({ p, history, onEdit, onBack, onOpenAdmin, onOpenTea
   const [badges, setBadges] = useState<{ earned: number; total: number } | null>(null);
   const [reports, setReports] = useState<{ total: number; fresh: number } | null>(null);
   const [theme, setTheme] = useState<ThemePref>("auto");
+  const lang = useLang();
   useEffect(() => {
     setTheme(themePref());
     api.badges().then((b) => setBadges({ earned: b.earned, total: b.total })).catch(() => {});
@@ -183,13 +186,13 @@ export function ProfileView({ p, history, onEdit, onBack, onOpenAdmin, onOpenTea
   }, []);
   const done = history.filter((h) => h.status !== "in_progress");
   const best = done.length ? Math.max(...done.map((h) => h.scaledScore)) : null;
-  const region = p.region ? REGIONS[p.region as keyof typeof REGIONS] ?? p.region : null;
-  const grade = p.grade ? GRADES[p.grade as keyof typeof GRADES] ?? p.grade : null;
+  const region = p.region ? T(REGIONS[p.region as keyof typeof REGIONS] ?? p.region) : null;
+  const grade = p.grade ? T(GRADES[p.grade as keyof typeof GRADES] ?? p.grade) : null;
   const c = completion(p);
   return (
     <main className="screen wide enter">
-      <button className="btn plain back-btn" style={{ marginLeft: -8 }} onClick={onBack}><IconChevronLeft size={20} />Bosh sahifa</button>
-      <h1 className="t-large">Profil</h1>
+      <button className="btn plain back-btn" style={{ marginLeft: -8 }} onClick={onBack}><IconChevronLeft size={20} />{T("Bosh sahifa")}</button>
+      <h1 className="t-large">{T("Profil")}</h1>
 
       <div className="cols">
       <div className="col">
@@ -207,8 +210,8 @@ export function ProfileView({ p, history, onEdit, onBack, onOpenAdmin, onOpenTea
         {c.percent < 100 && (
           <button className="complete-card" onClick={() => { haptic.tap(); onEdit(); }}>
             <span className="grow">
-              <b>Profilingizni to&apos;ldiring · {c.percent}%</b>
-              <span className="t-foot muted">Qolgani: {c.missing.join(", ")}</span>
+              <b>{T("Profilingizni to'ldiring")} · {c.percent}%</b>
+              <span className="t-foot muted">{T("Qolgani: {list}", { list: c.missing.join(", ") })}</span>
               <span className="bar"><i className="hi" style={{ width: `${c.percent}%` }} /></span>
             </span>
             <IconChevronRight className="chev" size={18} />
@@ -217,13 +220,13 @@ export function ProfileView({ p, history, onEdit, onBack, onOpenAdmin, onOpenTea
       </section>
 
       <div className="mini-stats">
-        <div className="mini"><b>{done.length}</b><span>imtihon</span></div>
-        <div className="mini good"><b>{best ?? "—"}</b><span>eng yaxshi</span></div>
-        <div className="mini"><b>{p.targetLevel ?? "—"}</b><span>maqsad</span></div>
+        <div className="mini"><b>{done.length}</b><span>{T("imtihon")}</span></div>
+        <div className="mini good"><b>{best ?? "—"}</b><span>{T("eng yaxshi")}</span></div>
+        <div className="mini"><b>{p.targetLevel ?? "—"}</b><span>{T("maqsad")}</span></div>
       </div>
 
       <section className="section">
-        <h2 className="section-h">O&apos;qishim</h2>
+        <h2 className="section-h">{T("O'qishim")}</h2>
         <div className="group">
           <MenuRow tile="bg-blue" icon={<IconListCheck />} label="Natijalarim" value={done.length || undefined} onClick={nav.onResults} />
           <MenuRow tile="bg-orange" icon={<IconStar filled />} label="Saqlanganlar" onClick={nav.onSaved} />
@@ -236,15 +239,15 @@ export function ProfileView({ p, history, onEdit, onBack, onOpenAdmin, onOpenTea
 
       {daily && (
         <section className="section">
-          <h2 className="section-h">Kunlik odat</h2>
+          <h2 className="section-h">{T("Kunlik odat")}</h2>
           <div className="group">
-            <div className="row"><span className="grow">🔥 Kunlik test seriyasi</span><span className="value">{daily.streak.current} kun · eng uzuni {daily.streak.best}</span></div>
+            <div className="row"><span className="grow">🔥 {T("Kunlik test seriyasi")}</span><span className="value">{T("{n} kun · eng uzuni {best}", { n: daily.streak.current, best: daily.streak.best })}</span></div>
             <div className="row">
               <span className="grow">
-                <span style={{ display: "block" }}>Bot eslatmasi</span>
-                <span className="t-foot muted">Har kuni 09:00 da</span>
+                <span style={{ display: "block" }}>{T("Bot eslatmasi")}</span>
+                <span className="t-foot muted">{T("Har kuni 09:00 da")}</span>
               </span>
-              <button type="button" role="switch" className="switch" aria-checked={daily.reminder} aria-label="Bot eslatmasi" onClick={() => { haptic.select(); onToggleReminder?.(!daily.reminder); }} />
+              <button type="button" role="switch" className="switch" aria-checked={daily.reminder} aria-label={T("Bot eslatmasi")} onClick={() => { haptic.select(); onToggleReminder?.(!daily.reminder); }} />
             </div>
           </div>
         </section>
@@ -262,24 +265,32 @@ export function ProfileView({ p, history, onEdit, onBack, onOpenAdmin, onOpenTea
       <ParentsSection />
 
       <section className="section">
-        <h2 className="section-h">Sozlamalar</h2>
+        <h2 className="section-h">{T("Sozlamalar")}</h2>
         <div className="group">
           <div className="row" style={{ display: "block" }}>
-            <div style={{ marginBottom: 8 }}>Mavzu</div>
-            <div className="segmented" role="radiogroup" aria-label="Mavzu">
-              {THEMES.map(([v, l]) => (
-                <button key={v} type="button" role="radio" aria-checked={theme === v} onClick={() => { haptic.select(); setTheme(v); setThemePref(v); }}>{l}</button>
+            <div style={{ marginBottom: 8 }}>{lang === "ru" ? "Язык · Til" : "Til · Язык"}</div>
+            <div className="segmented" role="radiogroup" aria-label="Til / Язык">
+              {LANGS.map((l) => (
+                <button key={l} type="button" role="radio" aria-checked={lang === l} onClick={() => { haptic.select(); chooseLang(l); api.setLanguage(l).catch(() => {}); }}>{LANG_LABEL[l]}</button>
               ))}
             </div>
           </div>
-          {p.group && <div className="row"><span className="grow">Guruh kodi</span><span className="value">{p.group}</span></div>}
-          <div className="row"><span className="grow">A&apos;zo bo&apos;lgan</span><span className="value">{fmtDate(p.registeredAt ?? p.memberSince)}</span></div>
+          <div className="row" style={{ display: "block" }}>
+            <div style={{ marginBottom: 8 }}>{T("Mavzu")}</div>
+            <div className="segmented" role="radiogroup" aria-label={T("Mavzu")}>
+              {THEMES.map(([v, l]) => (
+                <button key={v} type="button" role="radio" aria-checked={theme === v} onClick={() => { haptic.select(); setTheme(v); setThemePref(v); }}>{T(l)}</button>
+              ))}
+            </div>
+          </div>
+          {p.group && <div className="row"><span className="grow">{T("Guruh kodi")}</span><span className="value">{p.group}</span></div>}
+          <div className="row"><span className="grow">{T("A'zo bo'lgan")}</span><span className="value">{fmtDate(p.registeredAt ?? p.memberSince)}</span></div>
         </div>
       </section>
 
       {(onOpenTeacher || onOpenAdmin) && (
         <section className="section">
-          <h2 className="section-h">Boshqaruv</h2>
+          <h2 className="section-h">{T("Boshqaruv")}</h2>
           <div className="group">
             {onOpenTeacher && <MenuRow tile="bg-indigo" icon={<IconDoc />} label="O'qituvchi paneli" onClick={onOpenTeacher} />}
             {onOpenAdmin && <MenuRow tile="bg-orange" icon={<IconFlag />} label="Kontent paneli" onClick={onOpenAdmin} />}
@@ -288,7 +299,7 @@ export function ProfileView({ p, history, onEdit, onBack, onOpenAdmin, onOpenTea
       )}
 
       <p className="section-f" style={{ marginTop: 24, textAlign: "center" }}>
-        DARAJA · tarix mock imtihoni<br />Ball va daraja taxminiy (rasmiy Rasch hisobi emas). Ism va rasm Telegram&apos;dan yangilanadi.
+        DARAJA · {T("tarix mock imtihoni")}<br />{T("Ball va daraja taxminiy (rasmiy Rasch hisobi emas). Ism va rasm Telegram'dan yangilanadi.")}
       </p>
       </div>
       </div>

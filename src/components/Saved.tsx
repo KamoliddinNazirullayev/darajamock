@@ -6,6 +6,7 @@ import { vname } from "@/lib/variants";
 import { QuestionView } from "./QuestionView";
 import { IconCheck, IconChevronLeft, IconChevronRight, IconGrid, IconInfo, IconStar, IconTarget } from "./icons";
 import { EmptyState } from "./Empty";
+import { T } from "@/lib/i18n";
 
 const snippet = (q: SavedItem) => {
   const p = q.payload ?? {};
@@ -34,9 +35,9 @@ export function SavedView({ onExit, onPractice }: { onExit: () => void; onPracti
     if (!q) return (
       <main className="state enter">
         <div className="glyph"><IconCheck /></div>
-        <h1 className="t-title2">Tugadi</h1>
-        <p className="muted">To&apos;g&apos;ri: <b>{score.ok} / {score.total}</b></p>
-        <button className="btn filled" onClick={back}>Saqlanganlarga qaytish</button>
+        <h1 className="t-title2">{T("Tugadi")}</h1>
+        <p className="muted">{T("To'g'ri:")} <b>{score.ok} / {score.total}</b></p>
+        <button className="btn filled" onClick={back}>{T("Saqlanganlarga qaytish")}</button>
       </main>
     );
     const keys = unitKeys(q);
@@ -45,30 +46,30 @@ export function SavedView({ onExit, onPractice }: { onExit: () => void; onPracti
       <>
         <header className="navbar">
           <div className="navbar-row">
-            <button className="btn plain" onClick={back}><IconChevronLeft size={20} />Saqlanganlar</button>
-            <div className="nav-title"><span className="t-headline">{idx + 1} / {qs.length}</span><span className="t-cap">Saqlanganlar</span></div>
+            <button className="btn plain" onClick={back}><IconChevronLeft size={20} />{T("Saqlanganlar")}</button>
+            <div className="nav-title"><span className="t-headline">{idx + 1} / {qs.length}</span><span className="t-cap">{T("Saqlanganlar")}</span></div>
             <span className="pill"><IconCheck />{score.ok}/{score.total}</span>
           </div>
           <div className="progress"><i style={{ width: `${(idx / qs.length) * 100}%` }} /></div>
         </header>
         <main className="exam-body">
           <div key={`${q.variantId}:${q.label}`} className="enter">
-            <div className="t-foot muted" style={{ margin: "0 4px 6px", fontWeight: 600 }}>{vname(q.variantId)} · {q.topicLabel}</div>
+            <div className="t-foot muted" style={{ margin: "0 4px 6px", fontWeight: 600 }}>{vname(q.variantId)} · {T(q.topicLabel)}</div>
             <QuestionView q={q} answers={ans} marks={marks} saveVariant={q.variantId}
               onChange={(k, v) => { if (res) return; setAns((a) => { const n = { ...a }; if (v) n[k] = v; else delete n[k]; return n; }); }} />
             {res && (
               <div className={`feedback ${res.allCorrect ? "ok" : "bad"}`}>
-                {res.allCorrect ? <><IconCheck size={20} />To&apos;g&apos;ri!</> : <><IconInfo size={20} />Xato. To&apos;g&apos;ri javob yashil bilan belgilangan.</>}
+                {res.allCorrect ? <><IconCheck size={20} />{T("To'g'ri!")}</> : <><IconInfo size={20} />{T("Xato. To'g'ri javob yashil bilan belgilangan.")}</>}
               </div>
             )}
-            {res?.explanation && <div className="explain"><b>Izoh</b>{res.explanation}</div>}
+            {res?.explanation && <div className="explain"><b>{T("Izoh|explain")}</b>{res.explanation}</div>}
             {error && <p className="err t-foot">{error}</p>}
           </div>
         </main>
         <div className="dock">
           <div>
             {res
-              ? <button className="btn filled block" onClick={() => { haptic.select(); setIdx(idx + 1); setAns({}); setRes(null); window.scrollTo(0, 0); }}>Keyingi<IconChevronRight size={20} /></button>
+              ? <button className="btn filled block" onClick={() => { haptic.select(); setIdx(idx + 1); setAns({}); setRes(null); window.scrollTo(0, 0); }}>{T("Keyingi")}<IconChevronRight size={20} /></button>
               : <button className="btn filled block" disabled={busy || !keys.some((k) => ans[k])} onClick={async () => {
                   setBusy(true); setError("");
                   try {
@@ -76,7 +77,7 @@ export function SavedView({ onExit, onPractice }: { onExit: () => void; onPracti
                     setRes(r); setScore((s) => ({ ok: s.ok + (r.allCorrect ? 1 : 0), total: s.total + 1 }));
                     if (r.allCorrect) haptic.success(); else haptic.warn();
                   } catch (e: any) { setError(e.message); } finally { setBusy(false); }
-                }}>{busy ? "…" : "Tekshirish"}</button>}
+                }}>{busy ? "…" : T("Tekshirish")}</button>}
           </div>
         </div>
       </>
@@ -87,9 +88,9 @@ export function SavedView({ onExit, onPractice }: { onExit: () => void; onPracti
   return (
     <>
       <main className="screen enter">
-        <button className="btn plain back-btn" style={{ marginLeft: -8 }} onClick={onExit}><IconChevronLeft size={20} />Profil</button>
-        <h1 className="t-large">Saqlanganlar</h1>
-        {items.length > 0 && <p className="t-sub muted" style={{ margin: "6px 0 0" }}>Mashq yoki natija tahlilida ☆ Saqlash tugmasini bosing — savol shu yerga tushadi. Bu yerda qayta yechasiz, ballga ta&apos;sir qilmaydi.</p>}
+        <button className="btn plain back-btn" style={{ marginLeft: -8 }} onClick={onExit}><IconChevronLeft size={20} />{T("Profil")}</button>
+        <h1 className="t-large">{T("Saqlanganlar")}</h1>
+        {items.length > 0 && <p className="t-sub muted" style={{ margin: "6px 0 0" }}>{T("Mashq yoki natija tahlilida ☆ Saqlash tugmasini bosing — savol shu yerga tushadi. Bu yerda qayta yechasiz, ballga ta'sir qilmaydi.")}</p>}
         {!d && !error && <div className="spinner" style={{ margin: "40px auto" }} />}
         {d && items.length === 0 && (
           <EmptyState icon={<IconStar />} tone="orange" title="Saqlanganlar bo'sh"
@@ -99,13 +100,13 @@ export function SavedView({ onExit, onPractice }: { onExit: () => void; onPracti
         )}
         {items.length > 0 && (
           <section className="section">
-            <h2 className="section-h">{items.length} ta savol</h2>
+            <h2 className="section-h">{T("{n} ta savol", { n: items.length })}</h2>
             <div className="group">
               {items.map((q, i) => (
                 <button className="row" key={`${q.variantId}:${q.label}`} onClick={() => start([...items.slice(i), ...items.slice(0, i)])}>
                   <span className="grow">
-                    <span className="saved-text">{snippet(q) || `${q.label}-topshiriq`}</span>
-                    <span className="t-foot muted">{vname(q.variantId)} · {q.label}-topshiriq · {q.topicLabel}</span>
+                    <span className="saved-text">{snippet(q) || T("{label}-topshiriq", { label: q.label })}</span>
+                    <span className="t-foot muted">{vname(q.variantId)} · {T("{label}-topshiriq", { label: q.label })} · {T(q.topicLabel)}</span>
                   </span>
                   <IconChevronRight className="chev" size={16} />
                 </button>
@@ -113,10 +114,10 @@ export function SavedView({ onExit, onPractice }: { onExit: () => void; onPracti
             </div>
           </section>
         )}
-        {d && d.hidden > 0 && <p className="section-f" style={{ marginTop: 16 }}>Hozir yechayotgan imtihoningiz tugaguncha {d.hidden} ta savol yashirilgan.</p>}
+        {d && d.hidden > 0 && <p className="section-f" style={{ marginTop: 16 }}>{T("Hozir yechayotgan imtihoningiz tugaguncha {n} ta savol yashirilgan.", { n: d.hidden })}</p>}
         {error && <p className="err t-foot">{error}</p>}
       </main>
-      {items.length > 0 && <div className="dock"><div><button className="btn filled block" onClick={() => start(items)}><IconGrid size={20} /> Hammasini yechish</button></div></div>}
+      {items.length > 0 && <div className="dock"><div><button className="btn filled block" onClick={() => start(items)}><IconGrid size={20} /> {T("Hammasini yechish")}</button></div></div>}
     </>
   );
 }

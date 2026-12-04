@@ -3,6 +3,7 @@ import { exams, questions, reports, users } from "@/db/schema";
 import { ApiError, type Db } from "./attempts";
 import { sendSafe } from "./notify";
 import { variantNames } from "./variants";
+import { asLang, tr, type Lang } from "@/lib/i18n";
 
 export const REPORT_REASONS = {
   question: "Savol matnida xato",
@@ -95,18 +96,19 @@ export async function notifyResolved(db: Db, ids: number[]) {
     const rows = await db.select().from(reports).where(inArray(reports.id, ids));
     const list = await withStatus(db, rows);
     const vn = await variantNames(db);
-    const byUser = new Map<number, string[]>();
+    const byUser = new Map<number, Array<(lang: Lang) => string>>();
     for (const { r, status } of list) {
       if (status === "open") continue;
-      const line = `• ${vn(r.variantId)}, ${r.questionLabel}-topshiriq — ${STATUS_TEXT[status]}`;
+      const line = (lang: Lang) => `• ${tr(lang, vn(r.variantId))}, ${tr(lang, `${r.questionLabel}-topshiriq`)} — ${tr(lang, STATUS_TEXT[status])}`;
       byUser.set(r.userId, [...(byUser.get(r.userId) ?? []), line]);
     }
     if (!byUser.size) return;
-    const us = await db.select({ id: users.id, tg: users.telegramId }).from(users).where(inArray(users.id, [...byUser.keys()]));
+    const us = await db.select({ id: users.id, tg: users.telegramId, lang: users.language }).from(users).where(inArray(users.id, [...byUser.keys()]));
     for (const u of us) {
-      const lines = byUser.get(u.id)!;
-      await sendSafe(u.tg, `✅ ${lines.length > 1 ? "Xabarlaringiz" : "Xabaringiz"} ko'rib chiqildi:
-${lines.join("\n")}\n\nRahmat! Savollarni yaxshilashga yordam beryapsiz. Profil → Mening xabarlarim`);
+      const lang = asLang(u.lang);
+      const lines = byUser.get(u.id)!.map((f) => f(lang));
+      await sendSafe(u.tg, tr(lang, lines.length > 1 ? "✅ Xabarlaringiz ko'rib chiqildi:" : "✅ Xabaringiz ko'rib chiqildi:")
+        + `\n${lines.join("\n")}\n\n` + tr(lang, "Rahmat! Savollarni yaxshilashga yordam beryapsiz. Profil → Mening xabarlarim"));
     }
   } catch (e) {
     console.error("notifyResolved:", e);

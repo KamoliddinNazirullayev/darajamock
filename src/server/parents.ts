@@ -7,6 +7,7 @@ import { cardsOverview } from "./cards";
 import { notebookOverview, streakOf, tashkentDay } from "./daily";
 import { myAssignments } from "./teacher";
 import { variantNames } from "./variants";
+import { langFromCode, tr, type Lang } from "@/lib/i18n";
 
 /**
  * Ota-ona hisoboti: o'quvchi profilda havola yaratadi (rozilik), ota-ona botda ochadi va har yakshanba
@@ -59,7 +60,7 @@ type LinkResult =
   | { status: "invalid" | "self" | "full" };
 
 /** Ota-ona botda kodni ochdi. Kod bir necha ota-ona uchun ishlaydi (muddati ichida, limitgacha). */
-export async function linkParent(db: Db, parent: { id: number; first_name?: string; last_name?: string }, rawCode: string, now = new Date()): Promise<LinkResult> {
+export async function linkParent(db: Db, parent: { id: number; first_name?: string; last_name?: string; language_code?: string }, rawCode: string, now = new Date()): Promise<LinkResult> {
   const code = rawCode.trim().replace(/^p_/i, "").toLowerCase();
   if (!/^[a-z0-9]{6,20}$/.test(code)) return { status: "invalid" };
   const [c] = await db.select().from(parentCodes).where(and(eq(parentCodes.code, code), gte(parentCodes.expiresAt, now)));
@@ -72,7 +73,7 @@ export async function linkParent(db: Db, parent: { id: number; first_name?: stri
   const existing = await db.select().from(parentLinks).where(eq(parentLinks.studentId, student.id));
   if (existing.some((l) => l.parentTelegramId === parent.id)) return { status: "already", studentName, studentTelegramId: student.telegramId };
   if (existing.length >= MAX_PARENTS) return { status: "full" };
-  await db.insert(parentLinks).values({ studentId: student.id, parentTelegramId: parent.id, parentName, createdAt: now }).onConflictDoNothing();
+  await db.insert(parentLinks).values({ studentId: student.id, parentTelegramId: parent.id, parentName, language: langFromCode(parent.language_code), createdAt: now }).onConflictDoNothing();
   return { status: "linked", studentName, studentTelegramId: student.telegramId };
 }
 
@@ -85,7 +86,8 @@ export async function unlinkParent(db: Db, parentTelegramId: number) {
 }
 
 /** Oxirgi 7 kun (bugundan oldingi) bo'yicha hisobot matni. */
-export async function weeklyReport(db: Db, studentId: number, now = new Date()) {
+export async function weeklyReport(db: Db, studentId: number, now = new Date(), lang: Lang = "uz") {
+  const L = (s: string, v?: Record<string, string | number>) => tr(lang, s, v);
   const today = tashkentDay(now);
   const from = addDays(today, -7);
   const start = dayStart(from), end = dayStart(today);
@@ -104,46 +106,46 @@ export async function weeklyReport(db: Db, studentId: number, now = new Date()) 
   const best = (xs: typeof finished) => (xs.length ? Math.max(...xs.map((a) => Number(a.score))) : null);
   const b = best(week), pb = best(prevWeek);
 
-  const lines = [`👨‍👩‍👦 Haftalik hisobot — ${name}`, `${ddmm(from)}–${ddmm(addDays(today, -1))}`, ""];
+  const lines = [L("👨‍👩‍👦 Haftalik hisobot — {name}", { name }), `${ddmm(from)}–${ddmm(addDays(today, -1))}`, ""];
   if (week.length) {
-    lines.push(`📝 Mock imtihon: ${week.length} ta`);
+    lines.push(L("📝 Mock imtihon: {n} ta", { n: week.length }));
     const vn = await variantNames(db);
-    for (const a of week) lines.push(`   • ${vn(a.variantId)}: ${Number(a.score)} / 75 ball, daraja ${a.level ?? "—"}`);
+    for (const a of week) lines.push("   • " + L("{v}: {s} / 75 ball, daraja {l}", { v: L(vn(a.variantId)), s: Number(a.score), l: a.level ?? "—" }));
     if (pb !== null && b !== null) {
       const d = Math.round((b - pb) * 10) / 10;
-      lines.push(`   Eng yaxshi natija o'tgan haftaga nisbatan: ${d > 0 ? `+${d} 📈` : d < 0 ? `${d}` : "o'zgarishsiz"}`);
+      lines.push("   " + L("Eng yaxshi natija o'tgan haftaga nisbatan: {d}", { d: d > 0 ? `+${d} 📈` : d < 0 ? `${d}` : L("o'zgarishsiz") }));
     }
     const last = week[week.length - 1];
     const r = await getResult(db, studentId, last.id, now);
     const weak = r.topics.filter((t) => t.total >= 2).sort((x, y) => x.percent - y.percent)[0];
     const strong = r.topics.filter((t) => t.total >= 2).sort((x, y) => y.percent - x.percent)[0];
-    if (strong && strong.percent >= 60) lines.push(`   💪 Kuchli mavzu: ${strong.label} (${strong.percent}%)`);
-    if (weak && weak.percent < 60 && weak.id !== strong?.id) lines.push(`   🎯 E'tibor kerak: ${weak.label} (${weak.percent}%)`);
+    if (strong && strong.percent >= 60) lines.push("   " + L("💪 Kuchli mavzu: {t} ({p}%)", { t: L(strong.label), p: strong.percent }));
+    if (weak && weak.percent < 60 && weak.id !== strong?.id) lines.push("   " + L("🎯 E'tibor kerak: {t} ({p}%)", { t: L(weak.label), p: weak.percent }));
   } else {
-    lines.push("📝 Bu hafta mock imtihon topshirilmadi.");
+    lines.push(L("📝 Bu hafta mock imtihon topshirilmadi."));
   }
 
   const [{ days }] = await db.select({ days: sql<number>`count(*)::int` }).from(dailyTests)
     .where(and(eq(dailyTests.userId, studentId), gte(dailyTests.day, from), lt(dailyTests.day, today), sql`${dailyTests.submittedAt} is not null`));
   const streak = await streakOf(db, studentId, now);
-  lines.push(`🔥 Kunlik test: 7 kundan ${days} kun${streak.current > 1 ? ` · ketma-ket ${streak.current} kun` : ""}`);
+  lines.push(L("🔥 Kunlik test: 7 kundan {n} kun", { n: days }) + (streak.current > 1 ? " · " + L("ketma-ket {n} kun", { n: streak.current }) : ""));
   const cards = await cardsOverview(db, studentId, now);
-  lines.push(`📅 Sana kartochkalari: o'rganilgan ${cards.learned} / ${cards.total}`);
+  lines.push(L("📅 Sana kartochkalari: o'rganilgan {a} / {b}", { a: cards.learned, b: cards.total }));
   const nb = await notebookOverview(db, studentId);
-  lines.push(`📕 Xatolar daftari: ${nb.count} ta savol takrorlanishi kerak${nb.cleared ? `, ${nb.cleared} tasi o'zlashtirilgan` : ""}`);
+  lines.push(L("📕 Xatolar daftari: {n} ta savol takrorlanishi kerak", { n: nb.count }) + (nb.cleared ? ", " + L("{n} tasi o'zlashtirilgan", { n: nb.cleared }) : ""));
   const tasks = (await myAssignments(db, studentId, now)).filter((t) => t.dueDay >= from);
-  if (tasks.length) lines.push(`📚 Uyga vazifa: ${tasks.filter((t) => t.done).length} / ${tasks.length} bajarildi${tasks.some((t) => t.overdue && !t.done) ? " (muddati o'tgani bor)" : ""}`);
+  if (tasks.length) lines.push(L("📚 Uyga vazifa: {a} / {b} bajarildi", { a: tasks.filter((t) => t.done).length, b: tasks.length }) + (tasks.some((t) => t.overdue && !t.done) ? " " + L("(muddati o'tgani bor)") : ""));
 
   const active = week.length > 0 || days > 0;
-  lines.push("", active ? "Davom etsin! 👏" : "Bu hafta faollik bo'lmadi — farzandingizni qo'llab-quvvatlang 🙂");
-  lines.push("", "Natijalar taxminiy (rasmiy Rasch hisobi emas). To'xtatish: /stop");
+  lines.push("", active ? L("Davom etsin! 👏") : L("Bu hafta faollik bo'lmadi — farzandingizni qo'llab-quvvatlang 🙂"));
+  lines.push("", L("Natijalar taxminiy (rasmiy Rasch hisobi emas). To'xtatish: /stop"));
   return lines.join("\n");
 }
 
 /** /farzand: ulangan barcha o'quvchilar hisoboti. */
 export async function parentReports(db: Db, parentTelegramId: number, now = new Date()) {
   const links = await db.select().from(parentLinks).where(eq(parentLinks.parentTelegramId, parentTelegramId)).orderBy(asc(parentLinks.id));
-  return Promise.all(links.map((l) => weeklyReport(db, l.studentId, now)));
+  return Promise.all(links.map((l) => weeklyReport(db, l.studentId, now, l.language === "ru" ? "ru" : "uz")));
 }
 
 /** Yakshanba (Toshkent) kuni: shu haftada hali yuborilmagan bog'lanishlar. */

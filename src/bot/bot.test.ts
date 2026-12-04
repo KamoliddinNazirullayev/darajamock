@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { appUrlFromEnv, createBot, TEXTS, type AccessPort, type ReportsPort } from "./bot";
 import { messageUpdate } from "./test-utils";
+import { tr } from "@/lib/i18n";
 
 const BOT_INFO = {
   id: 42, is_bot: true as const, first_name: "Daraja", username: "daraja_bot",
@@ -35,6 +36,23 @@ describe("bot", () => {
     expect(ctx.calls[0].payload.text).toBe(TEXTS.start);
     expect(ctx.calls[0].payload.text).toContain("taxminiy");
     expect(webAppUrlOf(ctx.calls[0])).toBe(URL);
+  });
+
+  it("rus tilidagi Telegram foydalanuvchiga ruscha javob, ilovada tanlangan til ustun", async () => {
+    const u = messageUpdate("/start") as any;
+    u.message.from.language_code = "ru";
+    await ctx.bot.handleUpdate(u);
+    expect(ctx.calls[0].payload.text).toBe(tr("ru", TEXTS.start));
+    expect(ctx.calls[0].payload.text).toContain("Здравствуйте");
+    expect(ctx.calls[0].payload.reply_markup.inline_keyboard[0][0].text).toBe("Открыть экзамен");
+
+    const bot = createBot({ token: "123:TEST", webAppUrl: URL, botInfo: BOT_INFO as never, langOf: async () => "uz" });
+    const calls: Call[] = [];
+    bot.api.config.use(async (_prev, method, payload) => { calls.push({ method, payload }); return { ok: true, result: { message_id: 1, date: 0, chat: { id: 1, type: "private" } } } as never; });
+    const u2 = messageUpdate("/help") as any;
+    u2.message.from.language_code = "ru";
+    await bot.handleUpdate(u2);
+    expect(calls[0].payload.text).toBe(TEXTS.help);
   });
 
   it("/help va oddiy xabar ham tugma bilan javob oladi", async () => {

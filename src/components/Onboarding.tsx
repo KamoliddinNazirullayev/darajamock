@@ -1,6 +1,8 @@
 "use client";
 import { useState } from "react";
 import { haptic } from "@/lib/tg";
+import { LANG_LABEL, LANGS, T } from "@/lib/i18n";
+import { chooseLang, useLang } from "@/lib/lang";
 import { IconChart, IconCloudCheck, IconColumns, IconListCheck, IconTimer } from "./icons";
 
 const FEATURES = [
@@ -19,6 +21,7 @@ const STEPS = [
 /** iOS "What's New" uslubidagi ikki sahifali tanishtiruv. */
 export function Onboarding({ onDone }: { onDone: () => void }) {
   const [page, setPage] = useState(0);
+  const lang = useLang();
   const next = () => {
     haptic.tap();
     if (page === 0) setPage(1);
@@ -29,27 +32,32 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
     <main className="onboard">
       {page === 0 ? (
         <div key="p0" className="enter">
+          <div className="segmented lang-switch" role="radiogroup" aria-label="Til / Язык">
+            {LANGS.map((l) => (
+              <button key={l} type="button" role="radio" aria-checked={lang === l} onClick={() => { haptic.select(); chooseLang(l); }}>{LANG_LABEL[l]}</button>
+            ))}
+          </div>
           <div className="app-icon"><IconColumns /></div>
-          <h1 className="t-large">DARAJA&apos;ga xush kelibsiz</h1>
-          <p className="lead t-sub">Tarix fanidan milliy sertifikat imtihoniga haqiqiy formatda tayyorlaning.</p>
+          <h1 className="t-large">{T("DARAJA'ga xush kelibsiz")}</h1>
+          <p className="lead t-sub">{T("Tarix fanidan milliy sertifikat imtihoniga haqiqiy formatda tayyorlaning.")}</p>
           <ul className="features">
             {FEATURES.map(({ icon: Icon, title, text }) => (
               <li key={title}>
                 <div className="ficon"><Icon /></div>
-                <div><b>{title}</b><span>{text}</span></div>
+                <div><b>{T(title)}</b><span>{T(text)}</span></div>
               </li>
             ))}
           </ul>
         </div>
       ) : (
         <div key="p1" className="enter">
-          <h1 className="t-large" style={{ textAlign: "center" }}>Qanday ishlaydi</h1>
-          <p className="lead t-sub">Uch qadam va bor-yo&apos;g&apos;i 90 daqiqa.</p>
+          <h1 className="t-large" style={{ textAlign: "center" }}>{T("Qanday ishlaydi")}</h1>
+          <p className="lead t-sub">{T("Uch qadam va bor-yo'g'i 90 daqiqa.")}</p>
           <ul className="features">
             {STEPS.map((s) => (
               <li key={s.n}>
                 <div className="ficon"><div className="step-num">{s.n}</div></div>
-                <div><b>{s.title}</b><span>{s.text}</span></div>
+                <div><b>{T(s.title)}</b><span>{T(s.text)}</span></div>
               </li>
             ))}
           </ul>
@@ -59,9 +67,9 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
       <div className="spacer" />
       <div className="onboard-foot">
       <div className="pager" aria-hidden="true"><i className={page === 0 ? "on" : ""} /><i className={page === 1 ? "on" : ""} /></div>
-      {page === 1 && <p className="fine t-foot muted">Natija taxminiy: rasmiy Rasch hisobi emas.</p>}
-      <button className="btn filled block" onClick={next}>{page === 0 ? "Davom etish" : "Boshladik"}</button>
-      {page === 1 && <button className="btn plain block" style={{ marginTop: 6 }} onClick={() => setPage(0)}>Orqaga</button>}
+      {page === 1 && <p className="fine t-foot muted">{T("Natija taxminiy: rasmiy Rasch hisobi emas.")}</p>}
+      <button className="btn filled block" onClick={next}>{page === 0 ? T("Davom etish") : T("Boshladik")}</button>
+      {page === 1 && <button className="btn plain block" style={{ marginTop: 6 }} onClick={() => setPage(0)}>{T("Orqaga")}</button>}
       </div>
     </main>
   );

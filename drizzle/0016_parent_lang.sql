@@ -1,0 +1,1 @@
+ALTER TABLE "parent_links" ADD COLUMN "language" text DEFAULT 'uz' NOT NULL;

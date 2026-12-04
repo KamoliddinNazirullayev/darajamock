@@ -1,3 +1,4 @@
+import { isLang } from "@/lib/i18n";
 import { and, asc, desc, eq, isNotNull, ne, sql } from "drizzle-orm";
 import { attempts, exams, invites, users } from "@/db/schema";
 import { ApiError, type Db } from "./attempts";
@@ -83,6 +84,7 @@ export async function profile(db: Db, userId: number) {
     memberSince: u.createdAt,
     group: u.inviteCode,
     showInRating: u.showInRating,
+    language: u.language,
   };
 }
 
@@ -102,6 +104,13 @@ export async function saveProfile(db: Db, userId: number, raw: unknown, now = ne
     .where(eq(users.id, userId));
   if (!cur?.at) await track(db, userId, "profile_done", now);
   return profile(db, userId);
+}
+
+/** Ilova tili (bot xabarlari ham shu tilda). */
+export async function setLanguage(db: Db, userId: number, value: unknown) {
+  if (!isLang(value)) throw new ApiError(400, "Til noto'g'ri");
+  await db.update(users).set({ language: value }).where(eq(users.id, userId));
+  return { language: value };
 }
 
 export async function setShowInRating(db: Db, userId: number, value: unknown) {

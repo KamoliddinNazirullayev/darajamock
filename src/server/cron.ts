@@ -46,7 +46,7 @@ export async function dailyJob(db: Db, now = new Date(), opts: { pauseMs?: numbe
   // 4) yakshanba: ota-onalarga haftalik hisobot
   let parents = 0;
   for (const l of await weeklyRecipients(db, now)) {
-    const text = await weeklyReport(db, l.studentId, now).catch((e) => { console.error("OTA-ONA HISOBOTI:", e); return null; });
+    const text = await weeklyReport(db, l.studentId, now, l.language === "ru" ? "ru" : "uz").catch((e) => { console.error("OTA-ONA HISOBOTI:", e); return null; });
     if (!text) continue;
     const st = await sendStatus(l.parentTelegramId, text);
     if (st === "off") break;

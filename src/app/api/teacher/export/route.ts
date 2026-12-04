@@ -7,6 +7,7 @@ import { ApiError } from "@/server/attempts";
 import { handle } from "@/server/http";
 import { groupXlsx } from "@/server/teacher";
 import { telegramApi } from "@/server/notify";
+import { asLang, tr } from "@/lib/i18n";
 
 /** POST /api/teacher/export { code } — Excel faylni o'qituvchiga bot orqali yuboradi (Telegram ichida asosiy yo'l). */
 export async function POST(req: Request) {
@@ -15,8 +16,8 @@ export async function POST(req: Request) {
     const { buffer, fileName } = await groupXlsx(db, userId, String(body.code ?? ""));
     const api = telegramApi();
     if (!api) throw new ApiError(503, "Bot sozlanmagan — yuklab olishdan foydalaning");
-    const [u] = await db.select({ tg: users.telegramId }).from(users).where(eq(users.id, userId));
-    await api.sendDocument(u.tg, new InputFile(buffer, fileName), { caption: "📊 Guruh natijalari (taxminiy)" });
+    const [u] = await db.select({ tg: users.telegramId, lang: users.language }).from(users).where(eq(users.id, userId));
+    await api.sendDocument(u.tg, new InputFile(buffer, fileName), { caption: tr(asLang(u.lang), "📊 Guruh natijalari (taxminiy)") });
     return { ok: true, fileName };
   });
 }

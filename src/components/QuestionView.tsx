@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { T } from "@/lib/i18n";
 import type { QuestionDto } from "@/lib/api-client";
 import { sortedEntries } from "@/lib/order";
 import { haptic } from "@/lib/tg";
@@ -23,9 +24,9 @@ type Props = {
 function SaveButton({ variantId, label }: { variantId: string; label: string }) {
   const on = useSaved(variantId, label);
   return (
-    <button type="button" className={`flag-btn save-btn${on ? " on" : ""}`} aria-pressed={on} aria-label={on ? "Saqlanganlardan olib tashlash" : "Saqlash"}
+    <button type="button" className={`flag-btn save-btn${on ? " on" : ""}`} aria-pressed={on} aria-label={on ? T("Saqlanganlardan olib tashlash") : T("Saqlash")}
       onClick={() => { haptic.select(); toggleSaved(variantId, label).catch(() => haptic.warn()); }}>
-      <IconStar size={15} filled={on} /> {on ? "Saqlangan" : "Saqlash"}
+      <IconStar size={15} filled={on} /> {on ? T("Saqlangan") : T("Saqlash")}
     </button>
   );
 }
@@ -110,7 +111,7 @@ function OpenInput({ k, part, value, onChange, mark }: { k: string; part: any; v
   useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
   return (
     <div className="row open-part">
-      <label className="prompt" htmlFor={`in-${k}`}><b>{part.label})</b> {part.prompt} <span className="pts">· {part.points} ball</span></label>
+      <label className="prompt" htmlFor={`in-${k}`}><b>{part.label})</b> {part.prompt} <span className="pts">· {T("{n} ball", { n: part.points })}</span></label>
       <input
         className="field"
         id={`in-${k}`}
@@ -121,7 +122,7 @@ function OpenInput({ k, part, value, onChange, mark }: { k: string; part: any; v
         value={text}
         readOnly={!!mark}
         data-state={mark ? (mark.correct ? "right" : "wrong") : undefined}
-        placeholder={mark ? "Javob berilmagan" : "Javobingiz"}
+        placeholder={mark ? T("Javob berilmagan") : T("Javobingiz")}
         onChange={(e) => {
           setText(e.target.value);
           if (timer.current) clearTimeout(timer.current);
@@ -129,7 +130,7 @@ function OpenInput({ k, part, value, onChange, mark }: { k: string; part: any; v
         }}
         onBlur={() => { if (mark) return; if (timer.current) clearTimeout(timer.current); onChange(k, text, true); }}
       />
-      {mark && !mark.correct && <p className="answer-note">To&apos;g&apos;ri javob: <b>{mark.expected}</b></p>}
+      {mark && !mark.correct && <p className="answer-note">{T("To'g'ri javob:")} <b>{mark.expected}</b></p>}
     </div>
   );
 }
@@ -140,8 +141,8 @@ function Meta({ label, kind, onReport, save }: { label: string; kind: string; on
       <span>{label}</span><span className="badge">{kind}</span>
       {save && <SaveButton variantId={save.variantId} label={save.label} />}
       {onReport && (
-        <button type="button" className="flag-btn" onClick={() => { haptic.tap(); onReport(); }} aria-label="Savolda xato bor">
-          <IconFlag size={15} /> <span className="lbl">Xato bor</span>
+        <button type="button" className="flag-btn" onClick={() => { haptic.tap(); onReport(); }} aria-label={T("Savolda xato bor")}>
+          <IconFlag size={15} /> <span className="lbl">{T("Xato bor")}</span>
         </button>
       )}
     </div>
@@ -155,7 +156,7 @@ export function QuestionView({ q, answers, onChange, marks, onReport, saveVarian
   if (q.type === "open") {
     return (
       <article className="question">
-        <Meta label={`${q.label}-topshiriq`} kind="Ochiq javob" onReport={onReport} save={save} />
+        <Meta label={T("{label}-topshiriq", { label: q.label })} kind={T("Ochiq javob")} onReport={onReport} save={save} />
         <div className="card"><Stem text={p.stem} /></div>
         <div className="group" style={{ marginTop: 12 }}>
           {p.parts.map((part: any) => {
@@ -171,7 +172,7 @@ export function QuestionView({ q, answers, onChange, marks, onReport, saveVarian
     const opts = Object.fromEntries(Object.entries(p.shared_options).map(([k, v]: any) => [k, v.text]));
     return (
       <article className="question">
-        <Meta label={`${q.label}-topshiriqlar`} kind="Moslashtirish" onReport={onReport} save={save} />
+        <Meta label={T("{label}-topshiriqlar", { label: q.label })} kind={T("Moslashtirish")} onReport={onReport} save={save} />
         <div className="card">
           <Stem text={p.stem} />
           <dl className="shared">{Object.entries(opts).map(([k, t]) => <div key={k}><dt>{k}</dt><dd>{t as string}</dd></div>)}</dl>
@@ -180,13 +181,13 @@ export function QuestionView({ q, answers, onChange, marks, onReport, saveVarian
           const key = String(s.no);
           return (
             <div key={s.no} className="card sub">
-              <h3 className="sub-h"><span className="no">{s.no}.</span><span>{s.stem} <span className="pts">· {s.points} ball</span></span></h3>
-              <div className="segmented" role="radiogroup" aria-label={`${s.no}-savol`}>
+              <h3 className="sub-h"><span className="no">{s.no}.</span><span>{s.stem} <span className="pts">· {T("{n} ball", { n: s.points })}</span></span></h3>
+              <div className="segmented" role="radiogroup" aria-label={T("{n}-savol", { n: s.no })}>
                 {Object.keys(opts).map((k) => (
                   <button key={k} type="button" role="radio" aria-checked={answers[key] === k} data-state={stateOf(k, answers[key], marks?.[key])} disabled={!!marks} onClick={() => { haptic.select(); onChange(key, answers[key] === k ? "" : k, true); }}>{k}</button>
                 ))}
               </div>
-              {marks?.[key] && !marks[key].correct && <p className="answer-note">To&apos;g&apos;ri javob: <b>{marks[key].expected}</b>{answers[key] ? "" : " (javob berilmagan)"}</p>}
+              {marks?.[key] && !marks[key].correct && <p className="answer-note">{T("To'g'ri javob:")} <b>{marks[key].expected}</b>{answers[key] ? "" : ` (${T("javob berilmagan")})`}</p>}
             </div>
           );
         })}
@@ -198,17 +199,17 @@ export function QuestionView({ q, answers, onChange, marks, onReport, saveVarian
   const options = Object.fromEntries(LETTERS.map((k) => [k, p.options[k]]));
   return (
     <article className="question">
-      <Meta label={`${q.label}-topshiriq`} kind={`${p.points} ball`} onReport={onReport} save={save} />
+      <Meta label={T("{label}-topshiriq", { label: q.label })} kind={T("{n} ball", { n: p.points })} onReport={onReport} save={save} />
       <div className="card">
         <Stem text={p.stem} />
-        {p.image && <img className="figure" src={p.image} alt="Topshiriq rasmi" />}
+        {p.image && <img className="figure" src={p.image} alt={T("Topshiriq rasmi")} />}
         {p.table && <DataTable table={p.table} />}
         {p.left && p.right && <PairTable left={p.left} right={p.right} />}
         <Items items={p.items} />
         {p.facts?.length ? <ol className="items facts" type="1">{p.facts.map((f: string, i: number) => <li key={i}>{f}</li>)}</ol> : null}
       </div>
       <ChoiceList options={options} value={answers[q.label]} onPick={(v) => onChange(q.label, v, true)} mark={marks?.[q.label]} />
-      {marks?.[q.label] && !answers[q.label] && <p className="answer-note">Javob berilmagan. To&apos;g&apos;ri javob: <b>{marks[q.label].expected}</b></p>}
+      {marks?.[q.label] && !answers[q.label] && <p className="answer-note">{T("Javob berilmagan. To'g'ri javob:")} <b>{marks[q.label].expected}</b></p>}
     </article>
   );
 }

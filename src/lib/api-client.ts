@@ -1,5 +1,6 @@
 "use client";
 import { tg } from "./tg";
+import { getLang, T } from "./i18n";
 import type { FeedbackDto } from "./feedback";
 
 export type QuestionDto = { position: number; label: string; type: string; payload: any; variantId?: string; explanation?: string | null };
@@ -38,7 +39,7 @@ export type RatingDto = { group: string | null; rows: Array<{ place: number; nam
 export type ProfileDto = {
   telegramId: number; username: string | null; firstName: string | null; lastName: string | null; photoUrl: string | null;
   fullName: string | null; displayName: string; region: string | null; school: string | null; grade: string | null; targetLevel: string | null;
-  registered: boolean; registeredAt: string | null; memberSince: string; group: string | null; showInRating: boolean;
+  registered: boolean; registeredAt: string | null; memberSince: string; group: string | null; showInRating: boolean; language?: string;
 };
 export type ProfileForm = { fullName: string; region: string; school: string; grade: string; targetLevel: string | null };
 export type MeDto = { showInRating: boolean; profile: ProfileDto; history: HistoryItem[]; rating: RatingDto };
@@ -89,7 +90,7 @@ export type ReportReason = "question" | "options" | "answer" | "image" | "other"
 
 function headers(): HeadersInit {
   const initData = tg()?.initData ?? "";
-  const h: Record<string, string> = { "content-type": "application/json" };
+  const h: Record<string, string> = { "content-type": "application/json", "x-lang": getLang() };
   if (initData) h.authorization = `tma ${initData}`; // lokal devda server DEV_TELEGRAM_ID dan foydalanadi
   return h;
 }
@@ -97,7 +98,11 @@ function headers(): HeadersInit {
 async function call<T>(url: string, init?: RequestInit): Promise<T> {
   const res = await fetch(url, { ...init, headers: headers(), cache: "no-store" });
   const body = await res.json().catch(() => ({}));
-  if (!res.ok) throw Object.assign(new Error(body.error ?? "Xatolik"), { status: res.status, fields: body.fields });
+  if (!res.ok) {
+    // server xabarlari o'zbekcha — joriy tilga o'giriladi
+    const fields = body.fields ? Object.fromEntries(Object.entries(body.fields as Record<string, string>).map(([k, v]) => [k, T(v)])) : undefined;
+    throw Object.assign(new Error(T(body.error ?? "Xatolik")), { status: res.status, fields });
+  }
   return body as T;
 }
 
@@ -124,6 +129,7 @@ export const api = {
   savedCheck: (variantId: string, label: string, answers: Record<string, string>) => call<SavedCheck>("/api/saved/check", { method: "POST", body: JSON.stringify({ variantId, label, answers }) }),
   profile: () => call<ProfileDto>("/api/profile"),
   saveProfile: (f: ProfileForm) => call<ProfileDto>("/api/profile", { method: "PUT", body: JSON.stringify(f) }),
+  setLanguage: (language: string) => call<{ language: string }>("/api/me", { method: "PUT", body: JSON.stringify({ language }) }),
   setShowInRating: (v: boolean) => call<{ showInRating: boolean }>("/api/me", { method: "PUT", body: JSON.stringify({ showInRating: v }) }),
   exams: () => call<ExamInfo[]>("/api/exams"),
   teacher: () => call<{ admin: boolean; groups: Array<{ code: string; note: string | null; size: number; active: number; avgBest: number | null }> }>("/api/teacher"),

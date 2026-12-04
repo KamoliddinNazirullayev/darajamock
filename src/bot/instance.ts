@@ -4,7 +4,8 @@ import { appUrlFromEnv, createBot, type AccessPort, type ParentsPort, type Repor
 import { linkParent, parentReports, unlinkParent } from "@/server/parents";
 import { sendSafe } from "@/server/notify";
 import { eq } from "drizzle-orm";
-import { invites } from "@/db/schema";
+import { invites, users } from "@/db/schema";
+import { asLang, tr } from "@/lib/i18n";
 import { examStats, groupsText, overviewText, statsText, teacherGroups } from "@/server/stats";
 import { listReports, REPORT_REASONS, resolveReport, type ReportReason } from "@/server/reports";
 import { normalizeCode } from "@/server/access";
@@ -55,21 +56,29 @@ function dbReports(): ReportsPort {
   };
 }
 
+/** Ilovada tanlangan til (foydalanuvchi bazada bo'lmasa — null). */
+async function userLangOrNull(telegramId: number) {
+  const [u] = await getDb().select({ lang: users.language }).from(users).where(eq(users.telegramId, telegramId));
+  return u ? asLang(u.lang) : null;
+}
+const userLang = async (telegramId: number) => (await userLangOrNull(telegramId)) ?? "uz";
+
 function dbParents(): ParentsPort {
   return {
     link: async (parent, code) => {
       const r = await linkParent(getDb(), parent, code);
       // xavfsizlik: o'quvchi kim ulanganini biladi va kerak bo'lsa profilda uzadi
       if (r.status === "linked") {
-        const who = [parent.first_name, parent.last_name].filter(Boolean).join(" ") || "Kimdir";
-        await sendSafe(r.studentTelegramId, `👨‍👩‍👦 ${who} haftalik hisobotingizga ulandi.\nBu siz bo'lmasangiz yoki xato bo'lsa: ilovada Profil → «Ota-ona hisoboti» → uzish.`);
+        const lang = await userLang(r.studentTelegramId);
+        const who = [parent.first_name, parent.last_name].filter(Boolean).join(" ") || tr(lang, "Kimdir");
+        await sendSafe(r.studentTelegramId, tr(lang, "👨‍👩‍👦 {who} haftalik hisobotingizga ulandi.\nBu siz bo'lmasangiz yoki xato bo'lsa: ilovada Profil → «Ota-ona hisoboti» → uzish.", { who }));
       }
       return r;
     },
     reports: (parentId) => parentReports(getDb(), parentId),
     unlink: async (parentId) => {
       const students = await unlinkParent(getDb(), parentId);
-      for (const tg of students) await sendSafe(tg, "Ota-onangiz haftalik hisobotni to'xtatdi.");
+      for (const tg of students) await sendSafe(tg, tr(await userLang(tg), "Ota-onangiz haftalik hisobotni to'xtatdi."));
       return students.length;
     },
   };
@@ -82,6 +91,6 @@ export function getBot() {
   const appUrl = appUrlFromEnv();
   if (!token) throw new Error("TELEGRAM_BOT_TOKEN o'rnatilmagan");
   if (!appUrl) throw new Error("APP_URL o'rnatilmagan");
-  cached = createBot({ token, webAppUrl: `${appUrl}/exam`, access: dbAccess(), reports: dbReports(), parents: dbParents() });
+  cached = createBot({ token, webAppUrl: `${appUrl}/exam`, access: dbAccess(), reports: dbReports(), parents: dbParents(), langOf: (u) => userLangOrNull(u.id) });
   return cached;
 }
