@@ -1,5 +1,5 @@
-import { eq, ne } from "drizzle-orm";
-import { exams } from "@/db/schema";
+import { and, eq, ne } from "drizzle-orm";
+import { exams, practiceLog } from "@/db/schema";
 import { gradeUnits } from "@/lib/scoring";
 import { TOPIC_IDS, topicLabel } from "@/lib/topics";
 import { ApiError, loadExamRows, unitIndex, type Db } from "./attempts";
@@ -26,7 +26,12 @@ const num = (v: string) => Number(v.replace(/\D/g, "")) || 0;
  * Mavzular ro'yxati va tanlangan mavzu savollari. variantId berilmasa — barcha variantlardan
  * (har bir savolda variantId bor: tekshiruvda kerak).
  */
-export async function practiceSet(db: Db, variantId: string | null, topic: string | null, who?: Who) {
+export const PRACTICE_COUNTS = [10, 20, 30] as const;
+
+/** Mavzu parametri: "a" yoki "a,b,c" (aralash). "all" — barcha mavzular. */
+export const parseTopics = (t: string | null | undefined) => (t ? t.split(",").map((x) => x.trim()).filter(Boolean).slice(0, 20) : []);
+
+export async function practiceSet(db: Db, variantId: string | null, topic: string | null, who?: Who, count?: number | null, rand = Math.random) {
   const active = who ? await activeVariants(db, who.userId, who.now) : new Set<string>();
   if (variantId && active.has(variantId)) await assertNotActive(db, who!.userId, variantId, who!.now);
   const list = (await db.select().from(exams).where(ne(exams.status, "draft")))
@@ -43,7 +48,16 @@ export async function practiceSet(db: Db, variantId: string | null, topic: strin
   const topics = [...counts.entries()]
     .map(([id, count]) => ({ id, label: topicLabel(id), count }))
     .sort((a, b) => order(a.id) - order(b.id));
-  const picked = topic ? all.filter(({ row }) => topicOf(row) === topic) : [];
+  const want = parseTopics(topic);
+  let picked = !want.length ? [] : want.includes("all") ? all : all.filter(({ row }) => want.includes(topicOf(row)));
+  if (count && picked.length > count) {
+    // N ta savol: avval hali mashq qilinmaganlar, tasodifiy tartibda
+    const seen = who ? new Set((await db.select({ v: practiceLog.variantId, l: practiceLog.label }).from(practiceLog)
+      .where(and(eq(practiceLog.userId, who.userId)))).map((r) => `${r.v}:${r.l}`)) : new Set<string>();
+    const shuffle = <T,>(a: T[]) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    const isSeen = (x: (typeof picked)[number]) => seen.has(`${x.variantId}:${x.row.label}`);
+    picked = [...shuffle(picked.filter((x) => !isSeen(x))), ...shuffle(picked.filter(isSeen))].slice(0, count);
+  }
   return {
     variantId,
     hidden: active.size,

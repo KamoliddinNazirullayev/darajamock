@@ -52,9 +52,9 @@ export type QueueItem = { id: number; variantId: string; label: string; verified
 export type DailyOverview = { today: { status: "submitted" | "expired" | "in_progress"; correct: number | null; total: number } | null; streak: { current: number; best: number; doneToday: boolean }; last: Array<{ day: string; correct: number | null; total: number }>; reminder: boolean; notebook: number; cards?: { due: number; fresh: number; learned: number; total: number } };
 export type DailyState = { id: number; day: string; status: "submitted" | "in_progress"; secondsLeft: number; questions: Array<QuestionDto & { index: number }>; answers: Record<string, string>; result?: DailyResult };
 export type DailyResult = { correct: number; total: number; items: Array<{ index: number; variantId: string; label: string; correct: boolean; given: string | null; expected: string | null; explanation: string | null }>; streak?: { current: number; best: number } };
-export type BlitsState = { id: number; status: "submitted" | "in_progress"; secondsLeft: number; questions: Array<QuestionDto & { index: number }>; answers: Record<string, string> };
+export type BlitsState = { id: number; kind?: "blits" | "practice"; status: "submitted" | "in_progress"; secondsLeft: number; questions: Array<QuestionDto & { index: number }>; answers: Record<string, string> };
 export type BlitsTopic = { id: string; label: string; correct: number; total: number };
-export type BlitsResult = DailyResult & { id: number; scaled: number; level: string; topics: BlitsTopic[]; weak: BlitsTopic[]; state?: BlitsState };
+export type BlitsResult = DailyResult & { id: number; kind?: "blits" | "practice"; scaled: number; level: string; topics: BlitsTopic[]; weak: BlitsTopic[]; state?: BlitsState };
 export type BlitsOverview = { inProgress: boolean; count: number; last: { id: number; correct: number; total: number; level: string; scaled: number; weak: Array<{ id: string; label: string }>; at: string } | null };
 export type NotebookDto = { count: number; cleared: number; topics: Array<{ id: string; label: string; count: number }>; items: Array<{ variantId: string; label: string; topic: string | null; streak: number; misses: number }> };
 export type NotebookCheck = CheckDto & { allCorrect: boolean; streak: number; cleared: boolean; need: number };
@@ -173,7 +173,8 @@ export const api = {
   adminResolve: (variantId: string, label: string) => call<{ resolved: number }>("/api/admin/reports", { method: "POST", body: JSON.stringify({ variantId, label }) }),
   report: (variantId: string, label: string, reason: ReportReason, message: string) =>
     call<{ ok: true; id: number }>("/api/reports", { method: "POST", body: JSON.stringify({ variantId, label, reason, message }) }),
-  practice: (topic?: string) => call<PracticeDto>(`/api/practice${topic ? `?topic=${encodeURIComponent(topic)}` : ""}`),
+  practice: (topic?: string, count?: number) => call<PracticeDto>(`/api/practice${topic ? `?topic=${encodeURIComponent(topic)}${count ? `&count=${count}` : ""}` : ""}`),
+  practiceSession: (topics: string[], count: number) => call<BlitsState>("/api/practice/session", { method: "POST", body: JSON.stringify({ topics, count }) }),
   check: (variantId: string, label: string, answers: Record<string, string>) =>
     call<CheckDto>("/api/practice/check", { method: "POST", body: JSON.stringify({ variantId, label, answers }) }),
 };

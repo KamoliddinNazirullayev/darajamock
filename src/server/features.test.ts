@@ -163,6 +163,11 @@ describe("mashq rejimi", () => {
     expect(set.questions.every((q) => q.variantId === "v07")).toBe(true);
     expect((await practiceSet(db, "v07", "jahon_orta")).questions).toHaveLength(set.questions.length);
     await expect(practiceSet(db, "v99", null)).rejects.toThrow("topilmadi");
+    // aralash mavzular va savollar soni
+    const two = await practiceSet(db, null, "jahon_orta,vatan_xonlik");
+    expect(new Set(two.questions.map((q) => (q.payload as any).topic))).toEqual(new Set(["jahon_orta", "vatan_xonlik"]));
+    expect((await practiceSet(db, null, "jahon_orta,vatan_xonlik", undefined, 3)).questions).toHaveLength(3);
+    expect((await practiceSet(db, null, "all", undefined, 10)).questions).toHaveLength(10);
     expect(JSON.stringify(set.questions)).not.toContain('"correct"');
 
     const ok = await checkPractice(db, "v07", "1", { "1": KEY1 });
