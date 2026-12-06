@@ -1,7 +1,7 @@
 # DARAJA — tarix fanidan milliy sertifikat mock imtihoni
 
 Telegram Mini App (bot kirish eshigi) + Next.js. Stek: TypeScript, Next.js (App Router), Drizzle ORM, PostgreSQL, grammY, Vitest, zod.
-Pilot: yopiq, ~20–50 foydalanuvchi, bepul. Kontent: 7 variant — v07, v08, v09, v11 (Alijonov/Usmonov TMS), v12, v13 (muallif noma'lum), v15 (Tilavaddinov) — data/exams/*.json.
+Pilot: yopiq, ~20–50 foydalanuvchi, bepul. Kontent: 9 variant — v06, v07, v08, v09, v10, v11 (Alijonov/Usmonov TMS), v12, v13 (muallif noma'lum), v15 (Tilavaddinov) — data/exams/*.json.
 
 ## Buyruqlar
 - `npm test` — barcha testlar (PGlite xotirada, DB shart emas)
@@ -76,7 +76,7 @@ Pilot: yopiq, ~20–50 foydalanuvchi, bepul. Kontent: 7 variant — v07, v08, v0
 Savol turlari uchun `data/exams/v07.json` ga qarang. O'zbek lotin interfeys.
 
 ## Ochiq muammolar
-- Barcha variantlarda `flags` bor (v07: 11 savol, v08–v15: 5–9 tadan; kalit shubhalari, manba imlo xatolari) — o'qituvchi tekshiruvi kerak
+- Barcha variantlarda `flags` bor (v07: 11 savol, v06: 11, v10: 10, boshqalar 5–9 tadan; v06/v10 skanlardan qo'lda ko'chirilgan, 45b (v06) javobi manbada yo'q, v10 33/35 ikkalasi F; kalit shubhalari, manba imlo xatolari) — o'qituvchi tekshiruvi kerak
 - v12, v13 muallifi noma'lum; v15 xaritasida 'Tilavaddinov' suv belgisi; v15 ballari manbada yo'q (standart ballar)
 - Daraja chegaralari va maks. ball qoidasi rasmiy tasdiqlanmagan
 Qo'shimcha hujjatlar: claude.ai "Daraja" Project (01–06 hujjatlar).
