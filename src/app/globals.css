@@ -726,3 +726,44 @@ dl { margin: 0; } dl > div { display: flex; gap: 10px; margin: 6px 0; } dt { fon
   .shell:has(.navbar) { --tabbar: 0px; }
   .shell:has(.navbar) .tabbar { display: none; }
 }
+
+/* ---------- Bosh sahifa: hero ichida variant tanlagich va boshlash tugmasi; tayyorgarlik kartochkalari ---------- */
+.vpick { position: relative; z-index: 1; margin-top: 16px; }
+.vpick-h { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .5px; opacity: .8; }
+.vpick-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(34px, 1fr)); gap: 6px; margin-top: 8px; }
+.vtile {
+  position: relative; height: 42px; min-width: 0; border-radius: 12px; border: 0;
+  background: rgba(255,255,255,.18); color: #fff; font: inherit; font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; cursor: pointer;
+  transition: transform .15s var(--ease), background .2s;
+}
+.vtile:active { transform: scale(.92); }
+.vtile[aria-checked="true"] { background: #fff; color: #0A84FF; box-shadow: 0 4px 14px rgba(0,0,0,.18); }
+.vtile.tried::after { content: ""; position: absolute; right: 5px; top: 5px; width: 6px; height: 6px; border-radius: 50%; background: #34C759; box-shadow: 0 0 0 1.5px rgba(255,255,255,.9); }
+.vtile.live::after { background: #FF9F0A; }
+.vpick-info { margin-top: 8px; font-size: 14px; line-height: 19px; opacity: .92; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hero-btn {
+  position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; height: 50px; margin-top: 16px;
+  border: 0; border-radius: 14px; background: #fff; color: #0A84FF; font: inherit; font-size: 17px; font-weight: 600; cursor: pointer;
+  box-shadow: 0 6px 18px rgba(0,0,0,.16); transition: transform .15s var(--ease), opacity .2s;
+}
+.hero-btn:active { transform: scale(.98); }
+.hero-btn:disabled { opacity: .7; }
+.hero-btn .spinner { border-color: rgba(10,132,255,.25); border-top-color: #0A84FF; }
+
+.prep-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.prep-card {
+  position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; min-height: 118px; padding: 14px;
+  border: 0; border-radius: var(--r-card); background: var(--bg-2); color: var(--label); font: inherit; text-align: left; cursor: pointer;
+  transition: transform .15s var(--ease);
+}
+.prep-card:active { transform: scale(.97); }
+.prep-card b { margin-top: 10px; font-size: 16px; line-height: 20px; font-weight: 600; letter-spacing: -0.3px; }
+.prep-card > span:last-child { font-size: 13px; line-height: 17px; color: var(--label-2); }
+.prep-icon { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 11px; }
+.prep-icon svg { width: 22px; height: 22px; }
+.prep-icon.green { color: var(--green); background: color-mix(in srgb, var(--green) 15%, transparent); }
+.prep-icon.red { color: var(--red); background: color-mix(in srgb, var(--red) 14%, transparent); }
+.prep-icon.purple { color: var(--purple); background: color-mix(in srgb, var(--purple) 15%, transparent); }
+.prep-icon.blue { color: var(--tint); background: color-mix(in srgb, var(--tint) 14%, transparent); }
+.prep-badge { position: absolute; top: 14px; right: 14px; }
+@media (min-width: 1024px) { .prep-card:hover { background: color-mix(in srgb, var(--fill) 40%, var(--bg-2)); } }
