@@ -148,7 +148,7 @@ export function ProfileFormView({ p, mode, onSaved, onBack }: { p: ProfileDto; m
 const fmtDate = (iso: string | null) =>
   iso ? new Date(iso).toLocaleDateString("en-GB", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "Asia/Tashkent" }).replace(/\//g, ".") : "—";
 
-type Nav = { onReports: () => void; onSaved: () => void; onStats: () => void; onResults: () => void; onBadges: () => void; onNotebook: () => void; onCards: () => void };
+type Nav = { onReports: () => void; onSaved: () => void; onStats: () => void; onResults: () => void; onBadges: () => void; onNotebook: () => void; onCards: () => void; onGuides: () => void };
 
 /** Profil to'ldirilganligi: ism, viloyat, kim, maktab, maqsad. */
 export function completion(p: ProfileDto) {
@@ -234,6 +234,7 @@ export function ProfileView({ p, history, onEdit, onBack, onOpenAdmin, onOpenTea
           <MenuRow tile="bg-purple" icon={<IconTrophy />} label="Yutuqlar" value={badges ? `${badges.earned} / ${badges.total}` : undefined} onClick={nav.onBadges} />
           <MenuRow tile="bg-red" icon={<IconBookmark />} label="Xatolar daftari" value={daily?.notebook || undefined} onClick={nav.onNotebook} />
           <MenuRow tile="bg-teal" icon={<IconClock />} label="Sana kartochkalari" value={daily?.cards ? `${daily.cards.learned} / ${daily.cards.total}` : undefined} onClick={nav.onCards} />
+          <MenuRow tile="bg-red" icon={<IconDoc />} label="Qo'llanmalar" sub="PDF: yilnomalar, shaxslar" onClick={nav.onGuides} />
         </div>
       </section>
 

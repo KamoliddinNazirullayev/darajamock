@@ -10,7 +10,7 @@ import { useEffect, useState } from "react";
 import { Sheet } from "./Sheet";
 import { vname } from "@/lib/variants";
 import { T } from "@/lib/i18n";
-import { IconBolt, IconBookmark, IconCards, IconChart, IconCheck, IconChevronRight, IconCloudCheck, IconInfo, IconListCheck, IconPencil, IconTarget, IconTimer, IconTrophy } from "./icons";
+import { IconDoc, IconBolt, IconBookmark, IconCards, IconChart, IconCheck, IconChevronRight, IconCloudCheck, IconInfo, IconListCheck, IconPencil, IconTarget, IconTimer, IconTrophy } from "./icons";
 
 const STRUCTURE = [
   { range: "1–32", title: "Test topshiriqlari", text: "To'rt variantdan bittasini tanlang" },
@@ -39,6 +39,7 @@ type Props = {
   onStats: () => void;
   onBadges?: () => void;
   onCards: () => void;
+  onGuides: () => void;
   exams: ExamInfo[] | null;
   variant: string;
   onSelectVariant: (variantId: string) => void;
@@ -76,7 +77,7 @@ export function Chart({ items }: { items: HistoryItem[] }) {
   );
 }
 
-export function Home({ busy, me, profile, daily, tasks, onTask, onDaily, onNotebook, onCards, onOpenProfile, onStats, onBadges, exams, variant, onSelectVariant, onStart, onOpenResult, onPractice, onBlits, onGoalChanged, onToggleRating }: Props) {
+export function Home({ busy, me, profile, daily, tasks, onTask, onDaily, onNotebook, onCards, onGuides, onOpenProfile, onStats, onBadges, exams, variant, onSelectVariant, onStart, onOpenResult, onPractice, onBlits, onGoalChanged, onToggleRating }: Props) {
   const [rules, setRules] = useState(false);
   const [blits, setBlits] = useState<BlitsOverview | null>(null);
   useEffect(() => { api.blits().then(setBlits).catch(() => {}); }, []);
@@ -207,8 +208,9 @@ export function Home({ busy, me, profile, daily, tasks, onTask, onDaily, onNoteb
               { key: "notebook", icon: <IconBookmark />, color: "red", title: "Xatolar daftari", sub: daily?.notebook ? "Xato qilgan savollaringizni takrorlang" : "Hozircha bo'sh", onClick: onNotebook, badge: daily?.notebook ?? 0 },
               { key: "cards", icon: <IconCards />, color: "purple", title: "Sana kartochkalari", sub: "Voqea → yil", onClick: onCards, badge: daily?.cards?.due ?? 0 },
               { key: "stats", icon: <IconChart />, color: "blue", title: "Statistika", sub: "O'sish, bo'limlar, mavzular", onClick: onStats, badge: 0 },
+              { key: "guides", icon: <IconDoc />, color: "red", title: "Qo'llanmalar", sub: "PDF: yilnomalar, shaxslar va boshqalar", onClick: onGuides, badge: 0 },
             ].map((c) => (
-              <button key={c.key} className="prep-card" onClick={() => { haptic.tap(); c.onClick(); }}>
+              <button key={c.key} className={`prep-card${c.key === "guides" ? " wide" : ""}`} onClick={() => { haptic.tap(); c.onClick(); }}>
                 <span className={`prep-icon ${c.color}`}>{c.icon}</span>
                 {c.badge > 0 && <span className="cb-badge prep-badge">{c.badge > 99 ? "99+" : c.badge}</span>}
                 <b>{T(c.title)}</b>

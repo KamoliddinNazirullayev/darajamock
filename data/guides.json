@@ -1,0 +1,17 @@
+{
+  "sections": [
+    {
+      "id": "6-sinf",
+      "title": "6-sinf · Qadimgi dunyo tarixi",
+      "items": [
+        { "id": "6-yilnomalar", "title": "Yilnomalar", "description": "Muhim sanalar va voqealar — xronologik jadval", "file": null },
+        { "id": "6-shaxslar", "title": "Shaxslar va ularning islohotlari", "description": "Hukmdorlar, qonunchilar va ularning islohotlari", "file": null }
+      ]
+    },
+    {
+      "id": "7-sinf",
+      "title": "7-sinf · Jahon tarixi",
+      "items": []
+    }
+  ]
+}

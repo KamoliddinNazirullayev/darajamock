@@ -104,6 +104,7 @@ export async function founderStats(db: Db, days: number, now = new Date()) {
       (select count(*) from blits b join real r on r.id = b.user_id where b.kind = 'blits' and ${dayOf(sql`b.started_at`)} between ${from} and ${today}) as blits_n,
       (select count(distinct c.user_id) from card_progress c join real r on r.id = c.user_id where ${dayOf(sql`c.last_at`)} between ${from} and ${today}) as cards_u,
       (select count(distinct s.user_id) from saved_questions s join real r on r.id = s.user_id where ${dayOf(sql`s.created_at`)} between ${from} and ${today}) as saved_u,
+      (select count(distinct e.user_id) from events e join real r on r.id = e.user_id where e.name = 'guide_sent' and e.day between ${from} and ${today}) as guide_u,
       (select count(*) from (select t.user_id from daily_tests t join real r on r.id = t.user_id
          where t.submitted_at is not null and t.day between ${shift(today, -6)} and ${today} group by t.user_id having count(*) >= 3) h) as habit`);
 
@@ -189,6 +190,7 @@ export async function founderStats(db: Db, days: number, now = new Date()) {
       { key: "blits", label: "Blits", users: n(u.blits_u), count: n(u.blits_n) },
       { key: "cards", label: "Sana kartochkalari", users: n(u.cards_u), count: null },
       { key: "saved", label: "Saqlanganlar", users: n(u.saved_u), count: null },
+      { key: "guides", label: "Qo'llanmalar (PDF)", users: n(u.guide_u), count: null },
     ],
     habit: n(u.habit),
     outcomes: {

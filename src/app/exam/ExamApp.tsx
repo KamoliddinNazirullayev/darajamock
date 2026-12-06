@@ -15,6 +15,7 @@ import { Toast } from "@/components/Sheet";
 import { LoginView, ProfileFormView, ProfileView } from "@/components/Account";
 import { GroupsView } from "@/components/Groups";
 import { FounderView } from "@/components/Founder";
+import { GuidesView } from "@/components/Guides";
 import { AdminPanel } from "@/components/AdminPanel";
 import { DailyView, NotebookView } from "@/components/Daily";
 import { CardsView } from "@/components/Cards";
@@ -26,7 +27,7 @@ import { TeacherPanel } from "@/components/TeacherPanel";
 import { Shell, type NavId } from "@/components/Shell";
 import { IconBookmark, IconChevronLeft, IconChevronRight, IconGrid, IconLock, IconTimer, IconInfo } from "@/components/icons";
 
-type Phase = "loading" | "welcome" | "login" | "register" | "home" | "profile" | "editProfile" | "admin" | "daily" | "blits" | "notebook" | "cards" | "saved" | "reports" | "stats" | "results" | "badges" | "teacher" | "groups" | "founder" | "exam" | "result" | "practice" | "error" | "closed";
+type Phase = "loading" | "welcome" | "login" | "register" | "home" | "profile" | "editProfile" | "admin" | "daily" | "blits" | "notebook" | "cards" | "saved" | "reports" | "stats" | "results" | "badges" | "teacher" | "groups" | "founder" | "guides" | "exam" | "result" | "practice" | "error" | "closed";
 type SaveStatus = "idle" | "saving" | "saved" | "failed";
 
 function fmt(sec: number) {
@@ -300,7 +301,7 @@ export default function ExamApp() {
       isEditor={isEditor}
       isAdmin={isAdmin}
       onNav={(id: NavId) => {
-        if (id === "notebook" || id === "cards") setBackTo("home");
+        if (id === "notebook" || id === "cards" || id === "guides") setBackTo("home");
         setPracticeTopic(null);
         if (id === "results" || id === "stats" || id === "home" || id === "profile") loadMe();
         setPhase(id); window.scrollTo(0, 0);
@@ -335,6 +336,8 @@ export default function ExamApp() {
   if (phase === "badges")
     return wrap(<BadgesView onBack={() => nav("profile")} />);
 
+  if (phase === "guides")
+    return wrap(<GuidesView onBack={() => nav(backTo)} />);
   if (phase === "founder")
     return wrap(<FounderView onBack={() => nav("profile")} />);
   if (phase === "groups")
@@ -364,6 +367,7 @@ export default function ExamApp() {
             onBadges: () => nav("badges"),
             onNotebook: () => { setBackTo("profile"); nav("notebook"); },
             onCards: () => { setBackTo("profile"); nav("cards"); },
+            onGuides: () => { setBackTo("profile"); nav("guides"); },
           }}
           onToggleReminder={async (v) => {
             setDaily((d) => (d ? { ...d, reminder: v } : d));
@@ -411,6 +415,7 @@ export default function ExamApp() {
         onDaily={() => { setPhase("daily"); window.scrollTo(0, 0); }}
         onNotebook={() => { setBackTo("home"); setPhase("notebook"); window.scrollTo(0, 0); }}
         onCards={() => { setBackTo("home"); setPhase("cards"); window.scrollTo(0, 0); }}
+        onGuides={() => { setBackTo("home"); setPhase("guides"); window.scrollTo(0, 0); }}
         onBadges={() => { setPhase("badges"); window.scrollTo(0, 0); }}
         onOpenProfile={() => { setPhase("profile"); window.scrollTo(0, 0); }}
         onStats={() => { loadMe(); setPhase("stats"); window.scrollTo(0, 0); }}
