@@ -3,10 +3,10 @@ import { useEffect, useState, type ReactNode } from "react";
 import type { ProfileDto } from "@/lib/api-client";
 import { haptic, prefs, setThemePref } from "@/lib/tg";
 import { Avatar } from "./Account";
-import { TillaCoin } from "./Rating";
 import { T } from "@/lib/i18n";
 import {
-  IconBolt, IconBookmark, IconCards, IconChart, IconDoc, IconFlag, IconHome, IconListCheck, IconMoon, IconSidebar, IconStar, IconSun, IconTarget, IconTrophy, IconUser,
+  IconMoon, IconSidebar, IconSun, IconUser, NavBadges, NavCards, NavContent, NavDaily, NavFounder, NavGroups, NavGuides, NavHome, NavNotebook,
+  NavPractice, NavRating, NavReports, NavResults, NavSaved, NavStats, NavTeacher,
 } from "./icons";
 
 /** Yon menyudan ochiladigan sahifalar (ExamApp phase nomlari bilan bir xil). */
@@ -24,11 +24,11 @@ const ACTIVE: Record<string, NavId> = { result: "results", editProfile: "profile
 
 /** Telefon/planshet pastki tab paneli (<1024px). Profil menyusidagi sahifalar "Profil" tabini yoritadi. */
 const TABS: Array<{ id: NavId; label: string; icon: ReactNode }> = [
-  { id: "home", label: "Asosiy", icon: <IconHome /> },
-  { id: "practice", label: "Mashq", icon: <IconTarget /> },
+  { id: "home", label: "Asosiy", icon: <NavHome /> },
+  { id: "practice", label: "Mashq", icon: <NavPractice /> },
   // "Kunlik test" tab emas: ochilishi bilan 15 daqiqalik taymer boshlanadi (bosh sahifadagi "Bugun" blokidan)
-  { id: "notebook", label: "Xatolar", icon: <IconBookmark /> },
-  { id: "results", label: "Natijalar", icon: <IconListCheck /> },
+  { id: "notebook", label: "Xatolar", icon: <NavNotebook /> },
+  { id: "results", label: "Natijalar", icon: <NavResults /> },
   { id: "profile", label: "Profil", icon: null },
 ];
 const TAB_OF: Record<string, NavId> = {
@@ -57,27 +57,27 @@ export function Shell({ phase, profile, streak, notebook, isTeacher, isEditor, i
 
   const groups: Array<{ title?: string; items: Item[] }> = [
     { items: [
-      { id: "home", label: "Bosh sahifa", icon: <IconHome /> },
-      { id: "practice", label: "Mashq", icon: <IconTarget /> },
-      { id: "daily", label: "Kunlik test", icon: <IconBolt /> },
-      { id: "cards", label: "Sana kartochkalari", icon: <IconCards /> },
-      { id: "rating", label: "Reyting", icon: <TillaCoin size={19} /> },
-      { id: "guides", label: "Qo'llanmalar", icon: <IconDoc /> },
+      { id: "home", label: "Bosh sahifa", icon: <NavHome /> },
+      { id: "practice", label: "Mashq", icon: <NavPractice /> },
+      { id: "daily", label: "Kunlik test", icon: <NavDaily /> },
+      { id: "cards", label: "Sana kartochkalari", icon: <NavCards /> },
+      { id: "rating", label: "Reyting", icon: <NavRating /> },
+      { id: "guides", label: "Qo'llanmalar", icon: <NavGuides /> },
     ] },
     { title: "Mening o'qishim", items: [
-      { id: "results", label: "Natijalarim", icon: <IconListCheck /> },
-      { id: "stats", label: "Statistika", icon: <IconChart /> },
-      { id: "notebook", label: "Xatolar daftari", icon: <IconBookmark />, count: notebook },
-      { id: "saved", label: "Saqlanganlar", icon: <IconStar /> },
-      { id: "reports", label: "Mening xabarlarim", icon: <IconFlag /> },
-      { id: "badges", label: "Yutuqlar", icon: <IconTrophy /> },
+      { id: "results", label: "Natijalarim", icon: <NavResults /> },
+      { id: "stats", label: "Statistika", icon: <NavStats /> },
+      { id: "notebook", label: "Xatolar daftari", icon: <NavNotebook />, count: notebook },
+      { id: "saved", label: "Saqlanganlar", icon: <NavSaved /> },
+      { id: "reports", label: "Mening xabarlarim", icon: <NavReports /> },
+      { id: "badges", label: "Yutuqlar", icon: <NavBadges /> },
     ] },
   ];
   const admin: Item[] = [
-    ...(isTeacher ? [{ id: "teacher" as const, label: "O'qituvchi paneli", icon: <IconDoc /> }] : []),
-    ...(isAdmin ? [{ id: "founder" as const, label: "Asoschi paneli", icon: <IconChart /> }] : []),
-    ...(isAdmin ? [{ id: "groups" as const, label: "Guruhlar", icon: <IconUser /> }] : []),
-    ...(isEditor ? [{ id: "admin" as const, label: "Kontent paneli", icon: <IconFlag /> }] : []),
+    ...(isTeacher ? [{ id: "teacher" as const, label: "O'qituvchi paneli", icon: <NavTeacher /> }] : []),
+    ...(isAdmin ? [{ id: "founder" as const, label: "Asoschi paneli", icon: <NavFounder /> }] : []),
+    ...(isAdmin ? [{ id: "groups" as const, label: "Guruhlar", icon: <NavGroups /> }] : []),
+    ...(isEditor ? [{ id: "admin" as const, label: "Kontent paneli", icon: <NavContent /> }] : []),
   ];
   if (admin.length) groups.push({ title: "Boshqaruv", items: admin });
 
