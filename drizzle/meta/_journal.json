@@ -127,6 +127,13 @@
       "when": 1796565395322,
       "tag": "0017_blits",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1796566359505,
+      "tag": "0018_session_kind",
+      "breakpoints": true
     }
   ]
 }

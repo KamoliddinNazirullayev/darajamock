@@ -195,12 +195,13 @@ export const errorLog = pgTable("error_log", {
 });
 
 /** Voronka hodisalari: foydalanuvchi + hodisa + kun bo'yicha bitta qator (app_open, profile_done, exam_started, exam_finished). */
-/** Blits: 10 savollik qisqa diagnostika (har mavzudan bittadan, ~5 daqiqa). Qayta topshirish mumkin. */
+/** Vaqtli test seanslari: kind="blits" — 10 savollik diagnostika (har mavzudan bittadan); kind="practice" — vaqtli mashq (tanlangan mavzular, N savol). */
 export const blits = pgTable(
   "blits",
   {
     id: serial("id").primaryKey(),
     userId: integer("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    kind: text("kind").notNull().default("blits"), // blits | practice
     items: jsonb("items").notNull(), // [{ variantId, label, topic }]
     answers: jsonb("answers").notNull().default({}), // { "0": "B", ... }
     startedAt: timestamp("started_at", { withTimezone: true }).notNull().defaultNow(),

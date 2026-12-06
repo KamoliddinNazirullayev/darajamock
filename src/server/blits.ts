@@ -1,5 +1,6 @@
 import { and, desc, eq, isNull, ne } from "drizzle-orm";
 import { blits, exams, questions } from "@/db/schema";
+import { logPractice } from "./teacher";
 import { levelFor, round1, SCALE_MAX } from "@/lib/scoring";
 import { topicLabel } from "@/lib/topics";
 import { ApiError, GRACE_SEC, type Db } from "./attempts";
@@ -14,18 +15,27 @@ import { track } from "./monitor";
  */
 export const BLITS_SIZE = 10;
 export const BLITS_MINUTES = 8;
+/** Vaqtli mashq: har savolga 1,5 daqiqa (kunlik test bilan bir xil sur'at). */
+export const PRACTICE_SEC_PER_Q = 90;
 
 type Item = { variantId: string; label: string; topic: string | null };
+export type SessionOpts = { kind: "blits" } | { kind: "practice"; topics: string[]; count: number };
+const BLITS: SessionOpts = { kind: "blits" };
 
 /** Savollar: mavzular aralash tartibda, har biridan bittadan; oldingi blitslarda bo'lganlari imkon qadar takrorlanmaydi. */
-export async function pickBlitsItems(db: Db, userId: number, rand = Math.random, now = new Date()): Promise<Item[]> {
+export async function pickBlitsItems(db: Db, userId: number, rand = Math.random, now = new Date(), opts: SessionOpts = BLITS): Promise<Item[]> {
   const active = await activeVariants(db, userId, now);
-  const prev = await db.select({ items: blits.items }).from(blits).where(eq(blits.userId, userId));
+  const prev = await db.select({ items: blits.items }).from(blits).where(and(eq(blits.userId, userId), eq(blits.kind, opts.kind)));
   const seen = new Set(prev.flatMap((p) => (p.items as Item[]).map((i) => `${i.variantId}:${i.label}`)));
   const pool = (await db.select({ v: exams.variantId, q: questions }).from(questions).innerJoin(exams, eq(exams.id, questions.examId)).where(ne(exams.status, "draft")))
     .filter((x) => CLOSED.has(x.q.type) && !active.has(x.v))
     .map((x) => ({ variantId: x.v, label: x.q.label, topic: ((x.q.payload as any).topic as string | undefined) ?? null }));
   const shuffle = <T,>(a: T[]) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  if (opts.kind === "practice") {
+    const want = opts.topics.includes("all") || !opts.topics.length ? pool : pool.filter((p) => p.topic && opts.topics.includes(p.topic));
+    const isSeen = (p: Item) => seen.has(`${p.variantId}:${p.label}`);
+    return [...shuffle(want.filter((p) => !isSeen(p))), ...shuffle(want.filter(isSeen))].slice(0, opts.count);
+  }
   const fresh = pool.filter((p) => !seen.has(`${p.variantId}:${p.label}`));
   const src = fresh.length >= BLITS_SIZE ? fresh : pool;
   const byTopic = new Map<string, Item[]>();
@@ -51,6 +61,7 @@ async function blitsState(db: Db, b: typeof blits.$inferSelect, now: Date) {
   }
   return {
     id: b.id,
+    kind: b.kind,
     status: b.submittedAt ? "submitted" : "in_progress",
     secondsLeft: Math.max(0, Math.floor((b.deadlineAt.getTime() - now.getTime()) / 1000)),
     questions: qs,
@@ -68,17 +79,26 @@ async function own(db: Db, userId: number, id: unknown) {
   return b;
 }
 
-/** Boshlash yoki davom ettirish. Vaqti o'tgan tugallanmagani avval yakunlanadi. */
-export async function startBlits(db: Db, userId: number, now = new Date(), rand = Math.random) {
-  const [open] = await db.select().from(blits).where(and(eq(blits.userId, userId), isNull(blits.submittedAt))).orderBy(desc(blits.startedAt)).limit(1);
+/** Boshlash yoki davom ettirish (shu turdagi ochiq seans bo'lsa — o'sha). Vaqti o'tgan tugallanmagani avval yakunlanadi. */
+export async function startBlits(db: Db, userId: number, now = new Date(), rand = Math.random, opts: SessionOpts = BLITS) {
+  const [open] = await db.select().from(blits).where(and(eq(blits.userId, userId), eq(blits.kind, opts.kind), isNull(blits.submittedAt))).orderBy(desc(blits.startedAt)).limit(1);
   if (open && !expired(open, now)) return blitsState(db, open, now);
   if (open) await finalize(db, userId, open, now);
-  const items = await pickBlitsItems(db, userId, rand, now);
+  const items = await pickBlitsItems(db, userId, rand, now, opts);
   if (!items.length) throw new ApiError(404, "Savollar topilmadi");
+  const sec = opts.kind === "practice" ? items.length * PRACTICE_SEC_PER_Q : BLITS_MINUTES * 60;
   const [b] = await db.insert(blits)
-    .values({ userId, items, startedAt: now, deadlineAt: new Date(now.getTime() + BLITS_MINUTES * 60_000), total: items.length })
+    .values({ userId, kind: opts.kind, items, startedAt: now, deadlineAt: new Date(now.getTime() + sec * 1000), total: items.length })
     .returning();
   return blitsState(db, b, now);
+}
+
+/** Vaqtli mashq: mavzular ("all" — hammasi) va savollar soni (10/20/30). Faqat test (yopiq) savollari. */
+export async function startTimedPractice(db: Db, userId: number, topics: unknown, count: unknown, now = new Date(), rand = Math.random) {
+  const list = (Array.isArray(topics) ? topics : []).filter((t): t is string => typeof t === "string").slice(0, 20);
+  const n = Number(count);
+  if (![10, 20, 30].includes(n)) throw new ApiError(400, "Savollar soni 10, 20 yoki 30 bo'lishi kerak");
+  return startBlits(db, userId, now, rand, { kind: "practice", topics: list.length ? list : ["all"], count: n });
 }
 
 export async function saveBlitsAnswer(db: Db, userId: number, id: unknown, index: unknown, value: unknown, now = new Date()) {
@@ -132,7 +152,8 @@ async function finalize(db: Db, userId: number, b: typeof blits.$inferSelect, no
       .where(and(eq(blits.id, b.id), isNull(blits.submittedAt))).returning({ id: blits.id });
     if (upd.length) {
       for (const it of g.items) if (!it.correct) await addMistake(db, userId, it.variantId, it.label, it.topic, now);
-      await track(db, userId, "blits_done", now);
+      if (b.kind === "practice") { for (const it of g.items) if (it.given) await logPractice(db, userId, it.variantId, it.label, it.topic, it.correct, now); }
+      else await track(db, userId, "blits_done", now);
     }
   }
   return g;
@@ -142,7 +163,7 @@ async function finalize(db: Db, userId: number, b: typeof blits.$inferSelect, no
 export async function submitBlits(db: Db, userId: number, id: unknown, now = new Date()) {
   const b = await own(db, userId, id);
   const g = await finalize(db, userId, b, now);
-  return { id: b.id, ...summary(g), ...(await maskActive(db, userId, g, now)) };
+  return { id: b.id, kind: b.kind, ...summary(g), ...(await maskActive(db, userId, g, now)) };
 }
 
 /** Yakunlangan diagnostika natijasi (tahlil bilan). */
@@ -150,12 +171,12 @@ export async function blitsResult(db: Db, userId: number, id: unknown, now = new
   const b = await own(db, userId, id);
   if (!b.submittedAt) throw new ApiError(409, "Diagnostika hali yakunlanmagan");
   const g = await grade(db, b);
-  return { id: b.id, ...summary(g), ...(await maskActive(db, userId, g, now)), state: await blitsState(db, b, now) };
+  return { id: b.id, kind: b.kind, ...summary(g), ...(await maskActive(db, userId, g, now)), state: await blitsState(db, b, now) };
 }
 
 /** Bosh sahifa uchun: oxirgi natija (kalitsiz) va tugallanmagani bormi. */
 export async function blitsOverview(db: Db, userId: number, now = new Date()) {
-  const rows = await db.select().from(blits).where(eq(blits.userId, userId)).orderBy(desc(blits.startedAt)).limit(5);
+  const rows = await db.select().from(blits).where(and(eq(blits.userId, userId), eq(blits.kind, "blits"))).orderBy(desc(blits.startedAt)).limit(5);
   const open = rows.find((r) => !r.submittedAt && !expired(r, now));
   const last = rows.find((r) => r.submittedAt);
   let lastOut = null;

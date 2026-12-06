@@ -6,9 +6,9 @@ import { drizzle } from "drizzle-orm/pglite";
 import { migrate } from "drizzle-orm/pglite/migrator";
 import { prepareExam } from "@/lib/exam-import";
 import { importExam } from "@/db/import";
-import { events } from "@/db/schema";
+import { events, practiceLog } from "@/db/schema";
 import { startAttempt, upsertUser, type Db } from "./attempts";
-import { blitsOverview, blitsResult, BLITS_MINUTES, saveBlitsAnswer, startBlits, submitBlits } from "./blits";
+import { blitsOverview, blitsResult, BLITS_MINUTES, PRACTICE_SEC_PER_Q, saveBlitsAnswer, startBlits, startTimedPractice, submitBlits } from "./blits";
 import { notebookOverview } from "./daily";
 
 const json = JSON.parse(readFileSync(path.join(__dirname, "../../data/exams/v07.json"), "utf-8"));
@@ -83,5 +83,32 @@ describe("blits diagnostikasi", () => {
     expect(r.items.every((i) => i.expected === null && i.explanation === null)).toBe(true);
     // faqat v07 bor va u hozir yechilmoqda — yangi diagnostika uchun savol yo'q
     await expect(startBlits(db, u.id, at(4), rand)).rejects.toMatchObject({ status: 404 });
+  });
+});
+
+describe("vaqtli mashq", () => {
+  it("tanlangan mavzular, N savol, 1,5 daqiqa/savol; natija jurnalga, xatolar daftarga; blits bilan aralashmaydi", async () => {
+    const u = await upsertUser(db, { id: 1 });
+    const topic = (json.questions.find((q: any) => q.correct && q.topic)?.topic) as string;
+    const s = await startTimedPractice(db, u.id, [topic], 10, T0, rand);
+    expect(s.kind).toBe("practice");
+    expect(s.questions.length).toBeGreaterThan(0);
+    expect(s.questions.every((q) => (q.payload as any).topic === topic)).toBe(true);
+    expect(s.secondsLeft).toBe(s.questions.length * PRACTICE_SEC_PER_Q);
+    expect(JSON.stringify(s)).not.toContain('"correct"');
+    // blits alohida seans
+    const b = await startBlits(db, u.id, at(1), rand);
+    expect(b.id).not.toBe(s.id);
+    expect((await blitsOverview(db, u.id, at(1))).inProgress).toBe(true);
+    await saveBlitsAnswer(db, u.id, s.id, 0, W(KEY[s.questions[0].label]), at(2));
+    const r = await submitBlits(db, u.id, s.id, at(3));
+    expect(r.kind).toBe("practice");
+    expect(r.correct).toBe(0);
+    expect((await db.select().from(practiceLog)).length).toBe(1); // faqat javob berilgani
+    expect((await notebookOverview(db, u.id)).count).toBe(s.questions.length);
+    expect((await db.select().from(events)).length).toBe(0); // blits_done emas
+    await expect(startTimedPractice(db, u.id, [topic], 15, at(4), rand)).rejects.toMatchObject({ status: 400 });
+    const all = await startTimedPractice(db, u.id, [], 20, at(5), rand);
+    expect(all.questions).toHaveLength(20);
   });
 });

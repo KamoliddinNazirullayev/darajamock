@@ -9,13 +9,15 @@ import { IconBolt, IconCheck, IconChevronLeft, IconChevronRight, IconInfo, IconP
 
 const fmt = (sec: number) => `${String(Math.floor(sec / 60)).padStart(2, "0")}:${String(sec % 60).padStart(2, "0")}`;
 
-type Props = { resultId?: number | null; onExit: () => void; onExam: () => void; onPractice: (topic: string) => void };
+/** practice berilsa — vaqtli mashq: kirish ekranisiz darhol boshlanadi, natijada daraja ko'rsatilmaydi. */
+type Practice = { topics: string[]; count: number; title: string };
+type Props = { resultId?: number | null; practice?: Practice; onExit: () => void; onExam: () => void; onPractice: (topic: string) => void };
 
 /**
  * Blits — 10 savollik qisqa diagnostika (8 daqiqa, deadline serverda).
  * Kirish ekrani → test → natija: taxminiy daraja, zaif mavzular, tahlil, keyingi qadam.
  */
-export function BlitsView({ resultId, onExit, onExam, onPractice }: Props) {
+export function BlitsView({ resultId, practice, onExit, onExam, onPractice }: Props) {
   const [mode, setMode] = useState<"loading" | "intro" | "test" | "result">("loading");
   const [st, setSt] = useState<BlitsState | null>(null);
   const [answers, setAnswers] = useState<Record<string, string>>({});
@@ -31,11 +33,12 @@ export function BlitsView({ resultId, onExit, onExam, onPractice }: Props) {
   const begin = useCallback(async () => {
     setBusy(true); setError("");
     try {
-      const s = await api.blitsStart();
+      const s = practice ? await api.practiceSession(practice.topics, practice.count) : await api.blitsStart();
       setSt(s); setAnswers(s.answers); setIdx(0); setResult(null); done.current = false;
       deadline.current = Date.now() + s.secondsLeft * 1000; setLeft(s.secondsLeft);
       setMode("test"); window.scrollTo(0, 0);
-    } catch (e: any) { setError(e.message); } finally { setBusy(false); }
+    } catch (e: any) { setError(e.message); if (practice) setMode("intro"); } finally { setBusy(false); }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
@@ -43,6 +46,7 @@ export function BlitsView({ resultId, onExit, onExam, onPractice }: Props) {
       api.blitsResult(resultId).then((r) => { setResult(r); setSt(r.state ?? null); setMode("result"); }).catch((e) => { setError(e.message); setMode("intro"); });
       return;
     }
+    if (practice) { begin(); return; }
     api.blits().then((o) => { if (o.inProgress) begin(); else setMode("intro"); }).catch(() => setMode("intro"));
   }, [resultId, begin]);
 
@@ -65,6 +69,9 @@ export function BlitsView({ resultId, onExit, onExam, onPractice }: Props) {
   useEffect(() => { if (mode === "test") window.scrollTo(0, 0); }, [idx, mode]);
 
   if (mode === "loading") return <main className="state"><div className="spinner" /></main>;
+
+  if (mode === "intro" && practice)
+    return <main className="state"><p className="err">{error}</p><button className="btn filled" onClick={onExit}>{T("Orqaga")}</button></main>;
 
   if (mode === "intro")
     return (
@@ -91,7 +98,7 @@ export function BlitsView({ resultId, onExit, onExam, onPractice }: Props) {
       </>
     );
 
-  if (mode === "result" && result) return <BlitsResultView r={result} st={st} onExam={onExam} onPractice={onPractice} onAgain={begin} onExit={onExit} busy={busy} />;
+  if (mode === "result" && result) return <BlitsResultView r={result} st={st} practice={practice} onExam={onExam} onPractice={onPractice} onAgain={begin} onExit={onExit} busy={busy} />;
 
   if (!st) return <main className="state"><p className="err">{error}</p><button className="btn filled" onClick={onExit}>{T("Orqaga")}</button></main>;
   const q = st.questions[idx];
@@ -101,7 +108,7 @@ export function BlitsView({ resultId, onExit, onExam, onPractice }: Props) {
       <header className="navbar">
         <div className="navbar-row">
           <button className="btn plain" style={sure ? { color: "var(--red)" } : undefined} onClick={() => { haptic.warn(); if (sure) finish(); else { setSure(true); setTimeout(() => setSure(false), 3000); } }}>{sure ? T("Tasdiqlang") : T("Yakunlash")}</button>
-          <div className="nav-title"><span className="t-headline">{idx + 1} / {st.questions.length}</span><span className="t-cap">{T("Diagnostika")} · {T("{n} javob", { n: answered })}</span></div>
+          <div className="nav-title"><span className="t-headline">{idx + 1} / {st.questions.length}</span><span className="t-cap">{practice ? T("Vaqtli mashq") : T("Diagnostika")} · {T("{n} javob", { n: answered })}</span></div>
           <span className={`pill${left < 60 ? " warn" : ""}`}><IconTimer />{fmt(left)}</span>
         </div>
         <div className="progress"><i style={{ width: `${(answered / st.questions.length) * 100}%` }} /></div>
@@ -135,15 +142,15 @@ export function BlitsView({ resultId, onExit, onExam, onPractice }: Props) {
   );
 }
 
-function BlitsResultView({ r, st, onExam, onPractice, onAgain, onExit, busy }: { r: BlitsResult; st: BlitsState | null; onExam: () => void; onPractice: (t: string) => void; onAgain: () => void; onExit: () => void; busy: boolean }) {
+function BlitsResultView({ r, st, practice, onExam, onPractice, onAgain, onExit, busy }: { r: BlitsResult; st: BlitsState | null; practice?: Practice; onExam: () => void; onPractice: (t: string) => void; onAgain: () => void; onExit: () => void; busy: boolean }) {
   const [open, setOpen] = useState<number | null>(null);
   const pct = Math.round((r.correct / Math.max(1, r.total)) * 100);
   const strong = r.topics.filter((t) => t.correct === t.total);
   return (
     <>
       <main className="screen enter">
-        <h1 className="t-large">{T("Diagnostika natijasi")}</h1>
-        <section className="blits-score">
+        <h1 className="t-large">{practice ? T("Mashq natijasi") : T("Diagnostika natijasi")}</h1>
+        {practice ? <PracticeScore correct={r.correct} total={r.total} title={practice.title} /> : <section className="blits-score">
           <div className="bs-level">
             <span className="bs-cap">{T("Taxminiy daraja")}</span>
             <b>{r.level === "—" ? T("C dan past") : r.level}</b>
@@ -154,7 +161,7 @@ function BlitsResultView({ r, st, onExam, onPractice, onAgain, onExit, busy }: {
           </div>
           <div className="bar"><i className={pct >= 70 ? "hi" : pct >= 45 ? "mid" : "lo"} style={{ width: `${pct}%` }} /></div>
           <p className="bs-note">{T("Taxminiy natija: 10 savol bo'yicha. Aniq natija — to'liq imtihonda.")}</p>
-        </section>
+        </section>}
 
         <section className="section">
           <h2 className="section-h">{T("Zaif mavzular")}</h2>
@@ -176,7 +183,9 @@ function BlitsResultView({ r, st, onExam, onPractice, onAgain, onExit, busy }: {
           <h2 className="section-h">{T("Savollar")}</h2>
           <div className="group">
             {r.items.map((it) => (
-              <button className="row" key={it.index} onClick={() => setOpen(open === it.index ? null : it.index)} style={{ flexWrap: "wrap" }}>
+              <div className="row" role="button" tabIndex={0} key={it.index} aria-expanded={open === it.index} style={{ flexWrap: "wrap", cursor: "pointer" }}
+                onClick={() => setOpen(open === it.index ? null : it.index)}
+                onKeyDown={(e) => { if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); setOpen(open === it.index ? null : it.index); } }}>
                 <span className={`tile ${it.correct ? "bg-green" : "bg-red"}`}>{it.correct ? <IconCheck /> : <IconInfo />}</span>
                 <span className="grow">{vname(it.variantId)} · {T("{label}-topshiriq", { label: it.label })}</span>
                 <span className="t-foot muted">{it.given ?? "—"}{it.expected ? <> → <b style={{ color: "var(--green)" }}>{it.expected}</b></> : null}</span>
@@ -191,17 +200,32 @@ function BlitsResultView({ r, st, onExam, onPractice, onAgain, onExit, busy }: {
                     </div>
                   );
                 })()}
-              </button>
+              </div>
             ))}
           </div>
           <p className="section-f">{T("Xato javoblar xatolar daftariga tushdi.")}</p>
         </section>
         <div className="btn-row">
-          <button className="btn" disabled={busy} onClick={() => { haptic.tap(); onAgain(); }}>{T("Qayta topshirish")}</button>
-          <button className="btn" onClick={onExit}>{T("Bosh sahifa")}</button>
+          <button className="btn" disabled={busy} onClick={() => { haptic.tap(); onAgain(); }}>{practice ? T("Yana {n} ta", { n: practice.count }) : T("Qayta topshirish")}</button>
+          <button className="btn" onClick={onExit}>{practice ? T("Mavzular") : T("Bosh sahifa")}</button>
         </div>
       </main>
-      <div className="dock"><div><button className="btn filled block" onClick={() => { haptic.tap(); onExam(); }}><IconPencil size={20} />{T("To'liq imtihonga o'tish")}</button></div></div>
+      {!practice && <div className="dock"><div><button className="btn filled block" onClick={() => { haptic.tap(); onExam(); }}><IconPencil size={20} />{T("To'liq imtihonga o'tish")}</button></div></div>}
     </>
+  );
+}
+
+/** Mashq xulosasi: to'g'ri/jami, foiz va mavzu nomi (vaqtsiz va vaqtli mashqda umumiy). */
+export function PracticeScore({ correct, total, title }: { correct: number; total: number; title: string }) {
+  const pct = Math.round((correct / Math.max(1, total)) * 100);
+  return (
+    <section className="blits-score">
+      <div className="bs-level">
+        <span className="bs-cap">{title}</span>
+        <b>{correct}<small style={{ fontSize: 22, opacity: .7 }}> / {total}</small></b>
+      </div>
+      <div className="bar"><i className={pct >= 70 ? "hi" : pct >= 45 ? "mid" : "lo"} style={{ width: `${pct}%` }} /></div>
+      <p className="bs-note">{pct >= 80 ? T("Zo'r natija!") : pct >= 50 ? T("Yaxshi, davom eting") : T("Xatolar daftariga qo'shildi — takrorlang")} · {pct}%</p>
+    </section>
   );
 }
