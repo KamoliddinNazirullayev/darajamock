@@ -38,10 +38,10 @@ export type HistoryItem = { attemptId: number; variantId: string; status: string
 export type RatingDto = { group: string | null; rows: Array<{ place: number; name: string; best: number; isMe: boolean }>; me: { place: number; best: number } | null; size: number };
 export type ProfileDto = {
   telegramId: number; username: string | null; firstName: string | null; lastName: string | null; photoUrl: string | null;
-  fullName: string | null; displayName: string; region: string | null; school: string | null; grade: string | null; targetLevel: string | null;
+  fullName: string | null; displayName: string; region: string | null; school: string | null; grade: string | null; targetLevel: string | null; examDate?: string | null;
   registered: boolean; registeredAt: string | null; memberSince: string; group: string | null; showInRating: boolean; language?: string;
 };
-export type ProfileForm = { fullName: string; region: string; school: string; grade: string; targetLevel: string | null };
+export type ProfileForm = { fullName: string; region: string; school: string; grade: string; targetLevel: string | null; examDate: string | null };
 export type MeDto = { showInRating: boolean; profile: ProfileDto; history: HistoryItem[]; rating: RatingDto };
 export type PracticeDto = { variantId: string; hidden?: number; topics: Array<{ id: string; label: string; count: number }>; questions: QuestionDto[] };
 export type CheckDto = { label: string; explanation?: string | null; units: Array<{ key: string; given: string | null; correct: boolean; expected: string }> };
@@ -76,7 +76,8 @@ export type Badge = { id: string; emoji: string; title: string; desc: string; ea
 export type GoalPlanItem = { id: "daily" | "exam" | "practice"; title: string; done: number; target: number; unit: string; topic?: string | null };
 export type GoalDto = {
   level: string | null; min: number | null; examDate: string | null; daysLeft: number | null;
-  current: number | null; best: number | null; exams: number; gap: number | null; reached: boolean; perWeek: number | null;
+  current: number | null; currentLevel: string | null; source: "exam" | "blits" | null; diagnosed: boolean; intensity: "low" | "mid" | "high";
+  best: number | null; exams: number; gap: number | null; reached: boolean; perWeek: number | null;
   weak: Array<{ id: string; label: string; percent: number }>;
   week: { start: string; end: string; plan: GoalPlanItem[]; done: number };
 };

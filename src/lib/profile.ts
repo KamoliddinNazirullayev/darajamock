@@ -35,10 +35,14 @@ export type RegionId = keyof typeof REGIONS;
 export type GradeId = keyof typeof GRADES;
 export type TargetLevel = (typeof TARGET_LEVELS)[number];
 
-export type ProfileInput = { fullName: string; region: RegionId; school: string | null; grade: GradeId; targetLevel: TargetLevel | null };
+export type ProfileInput = { fullName: string; region: RegionId; school: string | null; grade: GradeId; targetLevel: TargetLevel | null;
+  /** imtihon kuni YYYY-MM-DD (Toshkent); kalit berilmasa — o'zgarmaydi, null — "hali bilmayman" */
+  examDate?: string | null };
+
+const addDaysIso = (day: string, n: number) => new Date(Date.parse(day + "T00:00:00Z") + n * 86400_000).toISOString().slice(0, 10);
 
 /** Anketa tekshiruvi. Xato bo'lsa maydon -> xabar ro'yxati qaytadi. */
-export function validateProfile(raw: unknown): { ok: true; value: ProfileInput } | { ok: false; errors: Record<string, string> } {
+export function validateProfile(raw: unknown, today?: string): { ok: true; value: ProfileInput } | { ok: false; errors: Record<string, string> } {
   const r = (raw ?? {}) as Record<string, unknown>;
   const errors: Record<string, string> = {};
   const fullName = typeof r.fullName === "string" ? r.fullName.trim().replace(/\s+/g, " ") : "";
@@ -50,8 +54,17 @@ export function validateProfile(raw: unknown): { ok: true; value: ProfileInput }
   if (!grade) errors.grade = "Kim ekanligingizni tanlang";
   const school = typeof r.school === "string" ? r.school.trim().slice(0, 100) || null : null;
   const targetLevel = typeof r.targetLevel === "string" && (TARGET_LEVELS as readonly string[]).includes(r.targetLevel) ? (r.targetLevel as TargetLevel) : null;
+  let examDate: string | null | undefined;
+  if ("examDate" in r) {
+    examDate = r.examDate == null || r.examDate === "" ? null : String(r.examDate);
+    if (examDate !== null) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(examDate) || Number.isNaN(Date.parse(examDate + "T00:00:00Z"))) errors.examDate = "Sana noto'g'ri";
+      else if (today && examDate < today) errors.examDate = "Sana o'tib ketgan";
+      else if (today && examDate > addDaysIso(today, 400)) errors.examDate = "Sana juda uzoq";
+    }
+  }
   if (Object.keys(errors).length) return { ok: false, errors };
-  return { ok: true, value: { fullName, region: region!, school, grade: grade!, targetLevel } };
+  return { ok: true, value: { fullName, region: region!, school, grade: grade!, targetLevel, ...(examDate !== undefined ? { examDate } : {}) } };
 }
 
 /** Ko'rsatiladigan ism: anketa > Telegram ismi > username. */

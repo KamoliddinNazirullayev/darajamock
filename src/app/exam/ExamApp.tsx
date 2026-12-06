@@ -58,6 +58,8 @@ export default function ExamApp() {
   const [profile, setProfile] = useState<ProfileDto | null>(null);
   const [practiceTopic, setPracticeTopic] = useState<string | null>(null);
   const [blitsResultId, setBlitsResultId] = useState<number | null>(null);
+  /** ro'yxatdan o'tgandan keyingi diagnostika ("Darajangizni bilib oling", "Keyinroq" bilan) */
+  const [onboardBlits, setOnboardBlits] = useState(false);
   const [isEditor, setIsEditor] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
   /** "Guruhlar" sahifasidan ochilgan guruh natijasi (admin) */
@@ -284,7 +286,9 @@ export default function ExamApp() {
           setProfile(p);
           if (phase === "register") showToast(T("Xush kelibsiz, {name}!", { name: p.displayName.split(" ")[0] }));
           else showToast(T("Saqlandi"));
-          setPhase(phase === "register" ? "home" : "profile");
+          // yangi o'quvchi: darhol diagnostika (o'qituvchiga emas) — daraja va shaxsiy reja shundan
+          if (phase === "register" && p.grade !== "oqituvchi") { setBlitsResultId(null); setOnboardBlits(true); setPhase("blits"); }
+          else setPhase(phase === "register" ? "home" : "profile");
           window.scrollTo(0, 0);
         }}
       />
@@ -319,7 +323,8 @@ export default function ExamApp() {
   if (phase === "daily")
     return wrap(<DailyView onExit={() => nav("home")} />);
   if (phase === "blits")
-    return wrap(<BlitsView key={blitsResultId ?? "new"} resultId={blitsResultId} onExit={() => nav("home")} onExam={() => nav("home")}
+    return wrap(<BlitsView key={blitsResultId ?? "new"} resultId={blitsResultId} onboarding={onboardBlits}
+      onExit={() => { setOnboardBlits(false); nav("home"); }} onExam={() => { setOnboardBlits(false); nav("home"); }}
       onPractice={(t) => { setPracticeTopic(t); nav("practice"); }} />);
   if (phase === "cards")
     return wrap(<CardsView onExit={() => nav(backTo)} />);

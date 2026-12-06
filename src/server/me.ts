@@ -1,3 +1,4 @@
+import { tashkentDay } from "./daily";
 import { isLang } from "@/lib/i18n";
 import { and, asc, desc, eq, isNotNull, ne, sql } from "drizzle-orm";
 import { attempts, exams, invites, users } from "@/db/schema";
@@ -79,6 +80,7 @@ export async function profile(db: Db, userId: number) {
     school: u.school,
     grade: u.grade,
     targetLevel: u.targetLevel,
+    examDate: u.examDate,
     registered: !!u.registeredAt,
     registeredAt: u.registeredAt,
     memberSince: u.createdAt,
@@ -95,7 +97,7 @@ export async function overview(db: Db, userId: number) {
 
 /** Anketani saqlaydi (birinchi marta — ro'yxatdan o'tish, keyin — tahrirlash). */
 export async function saveProfile(db: Db, userId: number, raw: unknown, now = new Date()) {
-  const v = validateProfile(raw);
+  const v = validateProfile(raw, tashkentDay(now));
   if (!v.ok) throw Object.assign(new ApiError(400, Object.values(v.errors)[0]), { fields: v.errors });
   const [cur] = await db.select({ at: users.registeredAt }).from(users).where(eq(users.id, userId));
   await db
