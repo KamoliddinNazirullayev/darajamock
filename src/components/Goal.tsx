@@ -18,12 +18,15 @@ const EMOJI: Record<GoalPlanItem["id"], string> = { daily: "🔥", exam: "📝",
  * Bosh sahifa: Maqsadim — maqsad daraja, imtihongacha kunlar, joriy (taxminiy) daraja va haftalik reja.
  * Maqsad yo'q bo'lsa — qo'yishga taklif.
  */
-export function GoalCard({ onDaily, onPractice, onStart, onChanged }: {
+export function GoalCard({ g: given, onGoal, onDaily, onPractice, onStart, onChanged }: {
+  /** Bosh sahifa ma'lumotni o'zi yuklasa (sanoq bilan umumiy) */ g?: GoalDto | null; onGoal?: (g: GoalDto) => void;
   onDaily: () => void; onPractice: (topic: string | null) => void; onStart: () => void; onChanged?: (level: string | null) => void;
 }) {
-  const [g, setG] = useState<GoalDto | null>(null);
+  const [own, setOwn] = useState<GoalDto | null>(null);
   const [edit, setEdit] = useState(false);
-  useEffect(() => { api.goal().then(setG).catch(() => {}); }, []);
+  useEffect(() => { if (given === undefined) api.goal().then(setOwn).catch(() => {}); }, [given]);
+  const g = given === undefined ? own : given;
+  const setG = (n: GoalDto) => { setOwn(n); onGoal?.(n); };
   if (!g) return null;
 
   const open = () => { haptic.tap(); setEdit(true); };
@@ -53,7 +56,7 @@ export function GoalCard({ onDaily, onPractice, onStart, onChanged }: {
 
   return (
     <>
-      <section className="goal">
+      <section className="goal" id="goal">
         <div className="goal-head">
           <div>
             <div className="eyebrow">{T("Maqsadim")}</div>
@@ -72,11 +75,12 @@ export function GoalCard({ onDaily, onPractice, onStart, onChanged }: {
         </div>
         <div className="goal-bar" aria-label={`${pct}%`}><i style={{ width: `${pct}%` }} /><s style={{ left: "100%" }} /></div>
         <p className="t-foot muted goal-note">
-          {g.current === null ? T("Birinchi imtihonni topshiring — joriy darajangiz shundan hisoblanadi.")
-            : g.reached ? T("Oxirgi imtihonlar o'rtachasi maqsaddan yuqori. Barqaror ushlab turing!")
+          {g.current === null ? T("Diagnostikadan o'ting yoki imtihon topshiring — joriy darajangiz va rejangiz shundan hisoblanadi.")
+            : g.reached ? T("Joriy darajangiz maqsaddan yuqori. Barqaror ushlab turing!")
             : g.perWeek ? T("Har hafta o'rtacha +{n} ball qo'shish kerak.", { n: g.perWeek })
             : !g.examDate ? T("Imtihon kunini qo'shsangiz, haftalik sur'atni hisoblaymiz.") : ""}
-          {" "}{T("Taxminiy: oxirgi 3 imtihon o'rtachasi.")}
+          {g.current !== null && <>{" "}{g.source === "blits" ? T("Taxminiy: diagnostika (10 savol) bo'yicha — to'liq imtihon aniqroq.") : T("Taxminiy: oxirgi 3 imtihon o'rtachasi.")}</>}
+          {g.intensity === "high" && <>{" "}{T("Vaqt kam — reja zichlashtirildi.")}</>}
         </p>
 
         <div className="goal-week-h">
@@ -137,5 +141,30 @@ function GoalSheet({ g, onClose, onSaved }: { g: GoalDto; onClose: () => void; o
       <button className="btn filled block" style={{ marginTop: 16 }} disabled={busy || !level} onClick={() => save()}>{T("Saqlash")}</button>
       {g.level && <button className="btn plain block" style={{ marginTop: 6, color: "var(--red)" }} disabled={busy} onClick={() => save(true)}>{T("Maqsadni o'chirish")}</button>}
     </Sheet>
+  );
+}
+
+/**
+ * Bosh sahifa tepasidagi sanoq: imtihongacha kunlar va joriy → maqsad daraja (taxminiy). Bosilsa — Maqsadim kartasiga.
+ * Imtihon kuni bo'lmasa ko'rinmaydi (Maqsadim kartasi sana so'raydi).
+ */
+export function Countdown({ g }: { g: GoalDto | null }) {
+  if (!g?.examDate || g.daysLeft === null) return null;
+  const go = () => { haptic.tap(); document.getElementById("goal")?.scrollIntoView({ behavior: "smooth", block: "start" }); };
+  const weeks = Math.floor(g.daysLeft / 7);
+  return (
+    <button className="countdown" onClick={go} aria-label={T("Imtihongacha {n} kun", { n: g.daysLeft })}>
+      <span className="cd-num"><b>{g.daysLeft}</b><span>{T("kun")}</span></span>
+      <span className="grow">
+        <span className="cd-title">{g.daysLeft === 0 ? T("Imtihon bugun! Omad!") : T("Imtihongacha")}</span>
+        <span className="t-foot muted">{fmtDay(g.examDate)}{weeks >= 1 ? ` · ${T("{n} hafta", { n: weeks })}` : ""}</span>
+      </span>
+      {g.level && (
+        <span className="cd-lvl">
+          {g.currentLevel ? <><span className="cd-cur">{g.currentLevel === "—" ? T("C dan past") : g.currentLevel}</span><span className="muted">→</span></> : null}
+          <span className="cd-goal">{g.level}</span>
+        </span>
+      )}
+    </button>
   );
 }

@@ -1,10 +1,10 @@
 "use client";
-import { api, type BlitsOverview } from "@/lib/api-client";
+import { api, type BlitsOverview, type GoalDto } from "@/lib/api-client";
 import type { DailyOverview, ExamInfo, HistoryItem, MeDto, MyAssignment, ProfileDto } from "@/lib/api-client";
 import { Avatar } from "./Account";
 import { haptic } from "@/lib/tg";
 import { NewBadgesBanner } from "./Badges";
-import { GoalCard } from "./Goal";
+import { Countdown, GoalCard } from "./Goal";
 import { EmptyState } from "./Empty";
 import { useEffect, useState } from "react";
 import { Sheet } from "./Sheet";
@@ -81,6 +81,8 @@ export function Home({ busy, me, profile, daily, tasks, onTask, onDaily, onNoteb
   const [rules, setRules] = useState(false);
   const [blits, setBlits] = useState<BlitsOverview | null>(null);
   useEffect(() => { api.blits().then(setBlits).catch(() => {}); }, []);
+  const [goal, setGoal] = useState<GoalDto | null>(null);
+  useEffect(() => { api.goal().then(setGoal).catch(() => {}); }, []);
   const cur = exams?.find((e) => e.variantId === variant);
   const hist = me?.history ?? [];
   const last = hist.at(-1);
@@ -120,6 +122,8 @@ export function Home({ busy, me, profile, daily, tasks, onTask, onDaily, onNoteb
           )}
         </div>
 
+        <Countdown g={goal} />
+
         <div className="cols">
         <div className="col">
         <section className="hero">
@@ -154,7 +158,7 @@ export function Home({ busy, me, profile, daily, tasks, onTask, onDaily, onNoteb
 
         {blits && <BlitsCard o={blits} onOpen={onBlits} />}
 
-        <GoalCard onDaily={onDaily} onPractice={(t) => onPractice(t)} onStart={start} onChanged={onGoalChanged} />
+        <GoalCard g={goal} onGoal={setGoal} onDaily={onDaily} onPractice={(t) => onPractice(t)} onStart={start} onChanged={onGoalChanged} />
 
         <NewBadgesBanner onOpen={onBadges ?? onOpenProfile} />
 

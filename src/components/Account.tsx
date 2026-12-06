@@ -60,6 +60,8 @@ const TgLogo = () => (
   <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21.5 4.3 18.4 19c-.2 1-.8 1.3-1.7.8l-4.6-3.4-2.2 2.1c-.3.3-.5.5-1 .5l.3-4.7 8.6-7.8c.4-.3-.1-.5-.6-.2L6.6 13 2 11.6c-1-.3-1-1 .2-1.5L20.2 3.1c.8-.3 1.6.2 1.3 1.2Z" /></svg>
 );
 
+const todayIso = () => new Date(Date.now() + 5 * 3600_000).toISOString().slice(0, 10);
+
 /** Anketa: birinchi kirishda va profilni tahrirlashda. */
 export function ProfileFormView({ p, mode, onSaved, onBack }: { p: ProfileDto; mode: "register" | "edit"; onSaved: (p: ProfileDto) => void; onBack?: () => void }) {
   const [f, setF] = useState<ProfileForm>({
@@ -68,7 +70,9 @@ export function ProfileFormView({ p, mode, onSaved, onBack }: { p: ProfileDto; m
     school: p.school ?? "",
     grade: p.grade ?? "",
     targetLevel: p.targetLevel,
+    examDate: p.examDate && p.examDate >= todayIso() ? p.examDate : null,
   });
+  const [dateUnknown, setDateUnknown] = useState(mode === "edit" && !(p.examDate && p.examDate >= todayIso()));
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const set = <K extends keyof ProfileForm>(k: K, v: ProfileForm[K]) => { setF((x) => ({ ...x, [k]: v })); setErrors((e) => ({ ...e, [k]: "" })); };
@@ -76,7 +80,7 @@ export function ProfileFormView({ p, mode, onSaved, onBack }: { p: ProfileDto; m
   async function submit() {
     setBusy(true);
     try {
-      const saved = await api.saveProfile(f);
+      const saved = await api.saveProfile({ ...f, examDate: dateUnknown ? null : f.examDate || null });
       haptic.success();
       onSaved(saved);
     } catch (e: any) {
@@ -135,6 +139,16 @@ export function ProfileFormView({ p, mode, onSaved, onBack }: { p: ProfileDto; m
             ))}
           </div>
           <p className="section-f">{T("Natijada maqsadingizgacha qancha qolgani ko'rsatiladi.")}</p>
+        </section>
+
+        <section className="section">
+          <h2 className="section-h">{T("Imtihonni qachon topshirasiz?")}</h2>
+          <input className={`field solid${errors.examDate ? " invalid" : ""}`} type="date" value={dateUnknown ? "" : f.examDate ?? ""} min={todayIso()} disabled={dateUnknown}
+            aria-label={T("Imtihon kuni")} onChange={(e) => set("examDate", e.target.value || null)} />
+          <div className="chips" style={{ marginTop: 10 }}>
+            <button type="button" role="checkbox" aria-checked={dateUnknown} className="chip-btn" onClick={() => { haptic.select(); setDateUnknown(!dateUnknown); setErrors((x) => ({ ...x, examDate: "" })); }}>{T("Hali bilmayman")}</button>
+          </div>
+          {errors.examDate ? <p className="section-f err">{errors.examDate}</p> : <p className="section-f">{T("Imtihongacha qolgan kunlar va shaxsiy rejangiz shu sanadan hisoblanadi.")}</p>}
         </section>
         {errors._ && <p className="err t-foot" style={{ margin: "16px 4px 0" }}>{errors._}</p>}
       </main>

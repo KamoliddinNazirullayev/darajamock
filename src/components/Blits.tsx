@@ -11,13 +11,13 @@ const fmt = (sec: number) => `${String(Math.floor(sec / 60)).padStart(2, "0")}:$
 
 /** practice berilsa — vaqtli mashq: kirish ekranisiz darhol boshlanadi, natijada daraja ko'rsatilmaydi. */
 type Practice = { topics: string[]; count: number; title: string };
-type Props = { resultId?: number | null; practice?: Practice; onExit: () => void; onExam: () => void; onPractice: (topic: string) => void };
+type Props = { resultId?: number | null; practice?: Practice; /** ro'yxatdan keyin: shaxsiy reja uchun, "Keyinroq" bilan */ onboarding?: boolean; onExit: () => void; onExam: () => void; onPractice: (topic: string) => void };
 
 /**
  * Blits — 10 savollik qisqa diagnostika (8 daqiqa, deadline serverda).
  * Kirish ekrani → test → natija: taxminiy daraja, zaif mavzular, tahlil, keyingi qadam.
  */
-export function BlitsView({ resultId, practice, onExit, onExam, onPractice }: Props) {
+export function BlitsView({ resultId, practice, onboarding, onExit, onExam, onPractice }: Props) {
   const [mode, setMode] = useState<"loading" | "intro" | "test" | "result">("loading");
   const [st, setSt] = useState<BlitsState | null>(null);
   const [answers, setAnswers] = useState<Record<string, string>>({});
@@ -77,8 +77,10 @@ export function BlitsView({ resultId, practice, onExit, onExam, onPractice }: Pr
     return (
       <>
         <main className="screen enter">
-          <h1 className="t-large">{T("Diagnostika")}</h1>
-          <p className="t-sub muted">{T("10 ta savol — har mavzudan bittadan. Taxminiy darajangiz va zaif mavzularingizni bilib olasiz.")}</p>
+          <h1 className="t-large">{onboarding ? T("Darajangizni bilib oling") : T("Diagnostika")}</h1>
+          <p className="t-sub muted">{onboarding
+            ? T("10 ta savol — har mavzudan bittadan. Natija bo'yicha imtihongacha shaxsiy reja tuzamiz: nimani va qancha mashq qilish kerak.")
+            : T("10 ta savol — har mavzudan bittadan. Taxminiy darajangiz va zaif mavzularingizni bilib olasiz.")}</p>
           <section className="blits-intro">
             <div className="bi-mark"><IconBolt /></div>
             <div className="bi-facts">
@@ -94,11 +96,14 @@ export function BlitsView({ resultId, practice, onExit, onExam, onPractice }: Pr
           <p className="section-f">{T("Natija taxminiy: 10 savol bo'yicha. Aniq natija — to'liq imtihonda.")}</p>
           {error && <p className="err t-foot">{error}</p>}
         </main>
-        <div className="dock"><div><button className="btn filled block" disabled={busy} onClick={() => { haptic.tap(); begin(); }}>{busy ? "…" : <><IconBolt size={20} />{T("Diagnostikani boshlash")}</>}</button></div></div>
+        <div className="dock"><div>
+          <button className="btn filled block" disabled={busy} onClick={() => { haptic.tap(); begin(); }}>{busy ? "…" : <><IconBolt size={20} />{T("Diagnostikani boshlash")}</>}</button>
+          {onboarding && <button className="btn plain block" style={{ marginTop: 4 }} disabled={busy} onClick={() => { haptic.select(); onExit(); }}>{T("Keyinroq")}</button>}
+        </div></div>
       </>
     );
 
-  if (mode === "result" && result) return <BlitsResultView r={result} st={st} practice={practice} onExam={onExam} onPractice={onPractice} onAgain={begin} onExit={onExit} busy={busy} />;
+  if (mode === "result" && result) return <BlitsResultView r={result} st={st} practice={practice} onboarding={onboarding} onExam={onExam} onPractice={onPractice} onAgain={begin} onExit={onExit} busy={busy} />;
 
   if (!st) return <main className="state"><p className="err">{error}</p><button className="btn filled" onClick={onExit}>{T("Orqaga")}</button></main>;
   const q = st.questions[idx];
@@ -142,7 +147,7 @@ export function BlitsView({ resultId, practice, onExit, onExam, onPractice }: Pr
   );
 }
 
-function BlitsResultView({ r, st, practice, onExam, onPractice, onAgain, onExit, busy }: { r: BlitsResult; st: BlitsState | null; practice?: Practice; onExam: () => void; onPractice: (t: string) => void; onAgain: () => void; onExit: () => void; busy: boolean }) {
+function BlitsResultView({ r, st, practice, onboarding, onExam, onPractice, onAgain, onExit, busy }: { r: BlitsResult; st: BlitsState | null; practice?: Practice; onboarding?: boolean; onExam: () => void; onPractice: (t: string) => void; onAgain: () => void; onExit: () => void; busy: boolean }) {
   const [open, setOpen] = useState<number | null>(null);
   const pct = Math.round((r.correct / Math.max(1, r.total)) * 100);
   const strong = r.topics.filter((t) => t.correct === t.total);
@@ -210,7 +215,9 @@ function BlitsResultView({ r, st, practice, onExam, onPractice, onAgain, onExit,
           <button className="btn" onClick={onExit}>{practice ? T("Mavzular") : T("Bosh sahifa")}</button>
         </div>
       </main>
-      {!practice && <div className="dock"><div><button className="btn filled block" onClick={() => { haptic.tap(); onExam(); }}><IconPencil size={20} />{T("To'liq imtihonga o'tish")}</button></div></div>}
+      {!practice && <div className="dock"><div>{onboarding
+        ? <button className="btn filled block" onClick={() => { haptic.tap(); onExit(); }}><IconTarget size={20} />{T("Shaxsiy rejamni ko'rish")}</button>
+        : <button className="btn filled block" onClick={() => { haptic.tap(); onExam(); }}><IconPencil size={20} />{T("To'liq imtihonga o'tish")}</button>}</div></div>}
     </>
   );
 }

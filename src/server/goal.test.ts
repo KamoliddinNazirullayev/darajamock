@@ -9,7 +9,10 @@ import { prepareExam } from "@/lib/exam-import";
 import { importExam } from "@/db/import";
 import { attempts, practiceLog } from "@/db/schema";
 import { startAttempt, submitAttempt, upsertUser, type Db } from "./attempts";
-import { myGoal, setGoal, weekOf } from "./goal";
+import { myGoal, planIntensity, setGoal, weekOf } from "./goal";
+import { startBlits, submitBlits } from "./blits";
+import { profile, saveProfile } from "./me";
+import { validateProfile } from "@/lib/profile";
 
 const json = JSON.parse(readFileSync(path.join(__dirname, "../../data/exams/v07.json"), "utf-8"));
 const NOW = new Date("2026-12-03T06:00:00Z"); // payshanba, Toshkent
@@ -70,5 +73,49 @@ describe("maqsadim", () => {
     await expect(setGoal(db, u.id, { level: "A", examDate: "03.12.2026" }, NOW)).rejects.toMatchObject({ status: 400 });
     await setGoal(db, u.id, { level: "A", examDate: "2026-12-05" }, NOW);
     expect((await myGoal(db, u.id, new Date("2026-12-10T06:00:00Z"))).examDate).toBeNull();
+  });
+
+  it("reja zichligi: farq va qolgan haftalar", () => {
+    expect(planIntensity(null, 3)).toBe("low");
+    expect(planIntensity(0, 1)).toBe("low");
+    expect(planIntensity(12, 3)).toBe("high");
+    expect(planIntensity(25, 8)).toBe("high");
+    expect(planIntensity(12, 20)).toBe("mid");
+    expect(planIntensity(3, 6)).toBe("mid");
+    expect(planIntensity(3, null)).toBe("low");
+  });
+
+  it("imtihon yo'q — joriy daraja diagnostikadan (blits)", async () => {
+    const u = await upsertUser(db, { id: 1 });
+    await setGoal(db, u.id, { level: "B", examDate: "2026-12-24" }, NOW);
+    const before = await myGoal(db, u.id, NOW);
+    expect([before.source, before.diagnosed, before.current]).toEqual([null, false, null]);
+
+    const b = await startBlits(db, u.id, NOW, () => 0.5);
+    await submitBlits(db, u.id, b.id, new Date(NOW.getTime() + 60_000));
+    const g = await myGoal(db, u.id, NOW);
+    expect([g.source, g.diagnosed, g.current]).toEqual(["blits", true, 0]); // javobsiz → 0
+    expect(g.gap).toBe(55);
+    expect(g.intensity).toBe("high"); // katta farq, 3 hafta
+    const plan = Object.fromEntries(g.week.plan.map((p) => [p.id, p.target]));
+    expect(plan).toEqual({ daily: 7, exam: 2, practice: 60 });
+
+    await finished(u.id, 50, NOW);
+    expect((await myGoal(db, u.id, NOW)).source).toBe("exam"); // imtihon ustun
+  });
+
+  it("anketada imtihon sanasi", async () => {
+    const today = "2026-12-03";
+    const base = { fullName: "Ali Valiyev", grade: "11", region: "toshkent", targetLevel: "B" };
+    expect(validateProfile({ ...base, examDate: "2026-12-20" }, today)).toMatchObject({ ok: true });
+    expect(validateProfile({ ...base, examDate: "2026-12-01" }, today)).toMatchObject({ ok: false });
+    expect(validateProfile({ ...base, examDate: "2028-12-01" }, today)).toMatchObject({ ok: false });
+    expect(validateProfile({ ...base, examDate: "20.12.2026" }, today)).toMatchObject({ ok: false });
+    expect(validateProfile({ ...base, examDate: null }, today)).toMatchObject({ ok: true });
+
+    const u = await upsertUser(db, { id: 1 });
+    await saveProfile(db, u.id, { ...base, examDate: "2026-12-20" }, NOW);
+    expect((await profile(db, u.id))!.examDate).toBe("2026-12-20");
+    expect((await myGoal(db, u.id, NOW)).daysLeft).toBe(17);
   });
 });
