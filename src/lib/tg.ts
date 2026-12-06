@@ -39,7 +39,7 @@ export const haptic = {
 };
 
 // iOS tizim fonlari (systemGroupedBackground)
-const BG = { light: "#F2F2F7", dark: "#000000" } as const;
+const BG = { light: "#F3F5FA", dark: "#05070D" } as const;
 
 /**
  * Yorug'/qorong'i rejimni Telegram'dan (yo'q bo'lsa tizimdan) olib <html data-theme> ga yozadi

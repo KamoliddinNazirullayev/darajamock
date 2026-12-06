@@ -15,7 +15,7 @@ function drawCard(r: ResultDto): string {
   const font = (w: number, s: number) => `${w} ${s}px -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", Arial, sans-serif`;
 
   const bg = g.createLinearGradient(0, 0, W, H);
-  bg.addColorStop(0, "#0A84FF"); bg.addColorStop(.65, "#5E5CE6"); bg.addColorStop(1, "#BF5AF2");
+  bg.addColorStop(0, "#2B6BFF"); bg.addColorStop(.55, "#1D3FB8"); bg.addColorStop(1, "#0B1638");
   g.fillStyle = bg; g.fillRect(0, 0, W, H);
   g.fillStyle = "rgba(255,255,255,.10)";
   g.beginPath(); g.arc(W - 60, 120, 260, 0, Math.PI * 2); g.fill();
