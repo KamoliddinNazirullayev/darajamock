@@ -88,3 +88,74 @@ export const IconBolt = (p: P) => (
 export const IconUser = (p: P) => (
   <svg {...base(p)}><circle cx="12" cy="8.5" r="4" /><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0" /></svg>
 );
+
+/*
+ * Navigatsiya ikonkalari (yon menyu, pastki tablar, profil menyusi): har bir bo'limga o'z belgisi,
+ * bir xil uslub — 1.8 chiziq, yumaloq uchlar, ichida kichik to'ldirilgan urg'u (currentColor, 20% shaffof).
+ */
+const nav = (p: P) => ({ ...base(p), strokeWidth: p.strokeWidth ?? 1.8 });
+const accent = { fill: "currentColor", fillOpacity: 0.2, stroke: "none" } as const;
+
+export const NavHome = (p: P) => (
+  <svg {...nav(p)}><path d="M3.5 10.8 12 3.8l8.5 7" /><path d="M5.5 9.3V19a1.5 1.5 0 0 0 1.5 1.5h10a1.5 1.5 0 0 0 1.5-1.5V9.3" /><path {...accent} d="M10 20.5v-5a2 2 0 0 1 4 0v5Z" /><path d="M10 20.5v-5a2 2 0 0 1 4 0v5" /></svg>
+);
+/** Mashq: nishon va o'q */
+export const NavPractice = (p: P) => (
+  <svg {...nav(p)}><path d="M20.2 10.6A8.5 8.5 0 1 1 13.4 3.8" /><circle {...accent} cx="11.5" cy="12.5" r="4.6" /><path d="M15.4 9.8a4.6 4.6 0 1 1-2.2-1.7" /><path d="M11.5 12.5 19 5" /><path d="M16.5 4.6 19 5l.4 2.5" /><path d="M19 5l1.7-1.7" /></svg>
+);
+/** Kunlik test: taqvim varag'i va chaqmoq */
+export const NavDaily = (p: P) => (
+  <svg {...nav(p)}><rect x="3.5" y="5" width="17" height="15.5" rx="3" /><path d="M3.5 9.5h17M8 3v4M16 3v4" /><path {...accent} d="M12.8 11.5 9.5 16h3l-.6 3.2 3.4-4.6h-3Z" /><path d="M12.8 11.5 9.5 16h3l-.6 3.2 3.4-4.6h-3Z" /></svg>
+);
+/** Sana kartochkalari: ustma-ust kartalar, ustida yil */
+export const NavCards = (p: P) => (
+  <svg {...nav(p)}><path d="M7 4.5h10.5a2 2 0 0 1 2 2V16" /><rect {...accent} x="4" y="7.5" width="12.5" height="13" rx="2.2" /><rect x="4" y="7.5" width="12.5" height="13" rx="2.2" /><path d="M7.2 12.3h6.1M7.2 15.8h3.8" /></svg>
+);
+/** Reyting: shohsupa (1-2-3) */
+export const NavRating = (p: P) => (
+  <svg {...nav(p)}><path {...accent} d="M9 9.5h6v11H9Z" /><path d="M9 20.5v-11h6v11M3.5 20.5v-7H9M15 15.5h5.5v5M2.5 20.5h19" /><path d="m12 3.2.9 1.8 2 .3-1.45 1.4.35 2-1.8-.95-1.8.95.35-2L9.1 5.3l2-.3Z" /></svg>
+);
+/** Qo'llanmalar: ochiq kitob */
+export const NavGuides = (p: P) => (
+  <svg {...nav(p)}><path {...accent} d="M12 6.5c-2-1.6-4.9-2.1-8.5-1.8v13.6c3.6-.3 6.5.2 8.5 1.8Z" /><path d="M12 6.5c-2-1.6-4.9-2.1-8.5-1.8v13.6c3.6-.3 6.5.2 8.5 1.8 2-1.6 4.9-2.1 8.5-1.8V4.7c-3.6-.3-6.5.2-8.5 1.8Z" /><path d="M12 6.5v13.6" /></svg>
+);
+/** Natijalarim: belgilangan varaq (klipbord) */
+export const NavResults = (p: P) => (
+  <svg {...nav(p)}><path d="M9 4.5H7A2.5 2.5 0 0 0 4.5 7v11.5A2.5 2.5 0 0 0 7 21h10a2.5 2.5 0 0 0 2.5-2.5V7A2.5 2.5 0 0 0 17 4.5h-2" /><rect {...accent} x="9" y="3" width="6" height="3.5" rx="1.2" /><rect x="9" y="3" width="6" height="3.5" rx="1.2" /><path d="m8.5 13.5 2.3 2.3 4.7-4.8" /></svg>
+);
+/** Statistika: o'sish chizig'i */
+export const NavStats = (p: P) => (
+  <svg {...nav(p)}><path d="M3.5 3.5v15a2 2 0 0 0 2 2h15" /><path {...accent} d="M7 16.5 10.5 12l3 2.5 5.5-6.5v8.5Z" /><path d="m7 16.5 3.5-4.5 3 2.5L19 8" /><path d="M15.5 8H19v3.5" /></svg>
+);
+/** Xatolar daftari: daftar va qizil chiziqli belgi */
+export const NavNotebook = (p: P) => (
+  <svg {...nav(p)}><path d="M6.5 3.5h11a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2h-11Z" /><path d="M6.5 3.5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2M4.5 7.5H3M4.5 12H3M4.5 16.5H3" /><path {...accent} d="M11 3.5h4.5v7.5l-2.25-1.6L11 11Z" /><path d="M11 3.5v7.5l2.25-1.6 2.25 1.6V3.5" /></svg>
+);
+/** Saqlanganlar: yulduz */
+export const NavSaved = (p: P) => (
+  <svg {...nav(p)}><path {...accent} d="m12 3.6 2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8Z" /><path d="m12 3.6 2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8Z" /></svg>
+);
+/** Mening xabarlarim: undov belgili xabar */
+export const NavReports = (p: P) => (
+  <svg {...nav(p)}><path {...accent} d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 3.5V17A2.5 2.5 0 0 1 4 14.5Z" /><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 3.5V17A2.5 2.5 0 0 1 4 14.5Z" /><path d="M12 7.5v4M12 14.2v.1" /></svg>
+);
+/** Yutuqlar: medal */
+export const NavBadges = (p: P) => (
+  <svg {...nav(p)}><path d="M8.5 3h7l-2 6M8.5 3l2 6" /><circle {...accent} cx="12" cy="15" r="5.5" /><circle cx="12" cy="15" r="5.5" /><path d="m12 12.3.8 1.6 1.8.3-1.3 1.2.3 1.8-1.6-.9-1.6.9.3-1.8-1.3-1.2 1.8-.3Z" /></svg>
+);
+/** O'qituvchi paneli: bitiruv qalpog'i */
+export const NavTeacher = (p: P) => (
+  <svg {...nav(p)}><path {...accent} d="M2.5 9 12 4.5 21.5 9 12 13.5Z" /><path d="M2.5 9 12 4.5 21.5 9 12 13.5Z" /><path d="M6.5 11v4.5c0 1.4 2.5 3 5.5 3s5.5-1.6 5.5-3V11M21.5 9v5" /></svg>
+);
+/** Asoschi paneli: spidometr */
+export const NavFounder = (p: P) => (
+  <svg {...nav(p)}><path d="M4.2 17.5a8.5 8.5 0 1 1 15.6 0" /><path {...accent} d="M4.2 17.5a8.5 8.5 0 0 1 4-11.1L12 14Z" /><path d="m12 14 4-5" /><circle cx="12" cy="14" r="1.4" /><path d="M7 20.5h10" /></svg>
+);
+/** Guruhlar: ikki kishi */
+export const NavGroups = (p: P) => (
+  <svg {...nav(p)}><circle {...accent} cx="9" cy="8" r="3.5" /><circle cx="9" cy="8" r="3.5" /><path d="M2.5 19.5a6.5 6.5 0 0 1 13 0" /><path d="M15.5 4.8a3.5 3.5 0 0 1 0 6.4M18 14a6.5 6.5 0 0 1 3.5 5.5" /></svg>
+);
+/** Kontent paneli: tahrir qilinayotgan varaq */
+export const NavContent = (p: P) => (
+  <svg {...nav(p)}><path d="M13 20.5H7A2.5 2.5 0 0 1 4.5 18V6A2.5 2.5 0 0 1 7 3.5h7l4.5 4.5v3" /><path d="M8 9h5M8 12.5h3" /><path {...accent} d="M14 20.5v-2.6l5.2-5.2a1.8 1.8 0 0 1 2.6 2.6l-5.2 5.2Z" /><path d="M14 20.5v-2.6l5.2-5.2a1.8 1.8 0 0 1 2.6 2.6l-5.2 5.2Z" /></svg>
+);

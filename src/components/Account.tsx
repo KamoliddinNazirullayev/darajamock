@@ -5,10 +5,10 @@ import { GRADES, REGIONS, TARGET_LEVELS } from "@/lib/profile";
 import { haptic, setThemePref, themePref, type ThemePref } from "@/lib/tg";
 import { getLang, LANG_LABEL, LANGS, T } from "@/lib/i18n";
 import { districtName, districtsOf } from "@/lib/districts";
-import { TillaCoin } from "./Rating";
 import { chooseLang, useLang } from "@/lib/lang";
 import { ParentsSection } from "./Parents";
-import { IconBookmark, IconChart, IconCheck, IconChevronLeft, IconChevronRight, IconClock, IconDoc, IconFlag, IconListCheck, IconLock, IconStar, IconTrophy, IconUser } from "./icons";
+import { IconCheck, IconChevronLeft, IconChevronRight, IconDoc, IconLock } from "./icons";
+import { NavBadges, NavCards, NavContent, NavFounder, NavGroups, NavGuides, NavNotebook, NavRating, NavReports, NavResults, NavSaved, NavStats, NavTeacher } from "./icons";
 
 /** Telegram rasmi yoki bosh harflar (rang telegram id'dan). */
 export function Avatar({ p, size = 40 }: { p: Pick<ProfileDto, "photoUrl" | "displayName" | "telegramId">; size?: number }) {
@@ -268,14 +268,14 @@ export function ProfileView({ p, history, onEdit, onBack, onOpenAdmin, onOpenTea
       <section className="section">
         <h2 className="section-h">{T("O'qishim")}</h2>
         <div className="group">
-          <MenuRow tile="bg-blue" icon={<IconListCheck />} label="Natijalarim" value={done.length || undefined} onClick={nav.onResults} />
-          <MenuRow tile="bg-orange" icon={<IconStar filled />} label="Saqlanganlar" onClick={nav.onSaved} />
-          <MenuRow tile="bg-indigo" icon={<IconChart />} label="Statistika" sub="Bo'limlar, mavzular, o'sish" onClick={nav.onStats} />
-          {nav.onRating && <MenuRow tile="bg-yellow" icon={<TillaCoin size={18} />} label="Reyting" sub="Tilla: viloyat, tuman, sinf" onClick={nav.onRating} />}
-          <MenuRow tile="bg-purple" icon={<IconTrophy />} label="Yutuqlar" value={badges ? `${badges.earned} / ${badges.total}` : undefined} onClick={nav.onBadges} />
-          <MenuRow tile="bg-red" icon={<IconBookmark />} label="Xatolar daftari" value={daily?.notebook || undefined} onClick={nav.onNotebook} />
-          <MenuRow tile="bg-teal" icon={<IconClock />} label="Sana kartochkalari" value={daily?.cards ? `${daily.cards.learned} / ${daily.cards.total}` : undefined} onClick={nav.onCards} />
-          <MenuRow tile="bg-red" icon={<IconDoc />} label="Qo'llanmalar" sub="PDF: yilnomalar, shaxslar" onClick={nav.onGuides} />
+          <MenuRow tile="bg-blue" icon={<NavResults />} label="Natijalarim" value={done.length || undefined} onClick={nav.onResults} />
+          <MenuRow tile="bg-orange" icon={<NavSaved />} label="Saqlanganlar" onClick={nav.onSaved} />
+          <MenuRow tile="bg-indigo" icon={<NavStats />} label="Statistika" sub="Bo'limlar, mavzular, o'sish" onClick={nav.onStats} />
+          {nav.onRating && <MenuRow tile="bg-yellow" icon={<NavRating />} label="Reyting" sub="Tilla: viloyat, tuman, sinf" onClick={nav.onRating} />}
+          <MenuRow tile="bg-purple" icon={<NavBadges />} label="Yutuqlar" value={badges ? `${badges.earned} / ${badges.total}` : undefined} onClick={nav.onBadges} />
+          <MenuRow tile="bg-red" icon={<NavNotebook />} label="Xatolar daftari" value={daily?.notebook || undefined} onClick={nav.onNotebook} />
+          <MenuRow tile="bg-teal" icon={<NavCards />} label="Sana kartochkalari" value={daily?.cards ? `${daily.cards.learned} / ${daily.cards.total}` : undefined} onClick={nav.onCards} />
+          <MenuRow tile="bg-red" icon={<NavGuides />} label="Qo'llanmalar" sub="PDF: yilnomalar, shaxslar" onClick={nav.onGuides} />
         </div>
       </section>
 
@@ -299,7 +299,7 @@ export function ProfileView({ p, history, onEdit, onBack, onOpenAdmin, onOpenTea
       <div className="col">
       <section className="section">
         <div className="group">
-          <MenuRow tile="bg-red" icon={<IconFlag />} label="Mening xabarlarim" sub="Savollardagi xatolar haqida"
+          <MenuRow tile="bg-red" icon={<NavReports />} label="Mening xabarlarim" sub="Savollardagi xatolar haqida"
             value={reports?.fresh ? <span className="count-dot">{reports.fresh}</span> : reports?.total || undefined} onClick={nav.onReports} />
         </div>
       </section>
@@ -334,10 +334,10 @@ export function ProfileView({ p, history, onEdit, onBack, onOpenAdmin, onOpenTea
         <section className="section">
           <h2 className="section-h">{T("Boshqaruv")}</h2>
           <div className="group">
-            {onOpenTeacher && <MenuRow tile="bg-indigo" icon={<IconDoc />} label="O'qituvchi paneli" onClick={onOpenTeacher} />}
-            {onOpenFounder && <MenuRow tile="bg-purple" icon={<IconChart />} label="Asoschi paneli" onClick={onOpenFounder} />}
-            {onOpenGroups && <MenuRow tile="bg-teal" icon={<IconUser />} label="Guruhlar" onClick={onOpenGroups} />}
-            {onOpenAdmin && <MenuRow tile="bg-orange" icon={<IconFlag />} label="Kontent paneli" onClick={onOpenAdmin} />}
+            {onOpenTeacher && <MenuRow tile="bg-indigo" icon={<NavTeacher />} label="O'qituvchi paneli" onClick={onOpenTeacher} />}
+            {onOpenFounder && <MenuRow tile="bg-purple" icon={<NavFounder />} label="Asoschi paneli" onClick={onOpenFounder} />}
+            {onOpenGroups && <MenuRow tile="bg-teal" icon={<NavGroups />} label="Guruhlar" onClick={onOpenGroups} />}
+            {onOpenAdmin && <MenuRow tile="bg-orange" icon={<NavContent />} label="Kontent paneli" onClick={onOpenAdmin} />}
           </div>
         </section>
       )}
