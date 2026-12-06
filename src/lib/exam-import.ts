@@ -1,4 +1,5 @@
 import { examFileSchema, maxRawScore, type ExamFile, type ExamQuestion } from "./exam-schema";
+import { translateExam } from "./exam-ru";
 
 /**
  * Savolni talabaga ko'rinadigan qism (payload) va kalit (answerKey) ga ajratadi.
@@ -61,8 +62,32 @@ export type PreparedExam = {
   questions: Array<ReturnType<typeof splitQuestion> & { position: number; flags: string[]; verified: boolean }>;
 };
 
-export function prepareExam(json: unknown): PreparedExam {
+/**
+ * Ruscha tarjima (bo'lsa) payload ichiga `ru` sifatida qo'shiladi — xuddi shu kalitsiz shaklda;
+ * ochiq javoblarning ruscha variantlari kalitdagi `accepted` ga qo'shiladi (ikkala til qabul qilinadi).
+ */
+export function withRu(base: ReturnType<typeof splitQuestion>, ruQ: ExamQuestion | undefined) {
+  if (!ruQ) return base;
+  const ru = splitQuestion(ruQ);
+  const { topic: _t, ...ruPayload } = ru.payload as Record<string, unknown>;
+  void _t;
+  let answerKey = base.answerKey as any;
+  if (base.type === "open") {
+    const ruParts = (ru.answerKey as any).parts as Array<{ label: string; accepted: string[] }>;
+    answerKey = {
+      ...answerKey,
+      parts: answerKey.parts.map((p: { label: string; accepted: string[] }) => ({
+        ...p,
+        accepted: [...new Set([...p.accepted, ...(ruParts.find((r) => r.label === p.label)?.accepted ?? [])])],
+      })),
+    };
+  }
+  return { ...base, payload: { ...(base.payload as object), ru: ruPayload }, answerKey };
+}
+
+export function prepareExam(json: unknown, ruJson?: unknown): PreparedExam {
   const exam: ExamFile = examFileSchema.parse(json);
+  const ru = ruJson ? translateExam(exam, ruJson) : null;
   const label = typeof exam.source.label === "string" ? exam.source.label : exam.variant_id;
   return {
     variantId: exam.variant_id,
@@ -71,7 +96,7 @@ export function prepareExam(json: unknown): PreparedExam {
     source: exam.source,
     questions: exam.questions.map((q, i) => ({
       position: i + 1,
-      ...splitQuestion(q),
+      ...withRu(splitQuestion(q), ru?.questions[i]),
       flags: q.flags,
       verified: q.verified,
     })),

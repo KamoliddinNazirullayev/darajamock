@@ -1,4 +1,4 @@
-import { and, eq, isNull, notInArray } from "drizzle-orm";
+import { and, eq, isNull, notInArray, sql } from "drizzle-orm";
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 import { exams, questions } from "./schema";
 import type { PreparedExam } from "@/lib/exam-import";
@@ -38,7 +38,23 @@ export async function importExam(db: PgDatabase<PgQueryResultHKT>, prepared: Pre
           setWhere: isNull(questions.editedAt),
         })
         .returning({ id: questions.id });
-      if (!res.length) kept++;
+      if (!res.length) {
+        kept++;
+        // tahrirlangan savol: o'zbekcha matn/kalit saqlanadi, faqat ruscha tarjima va ruscha javoblar yangilanadi
+        const ru = (q.payload as { ru?: unknown }).ru;
+        if (ru) {
+          const [cur] = await tx.select({ answerKey: questions.answerKey }).from(questions)
+            .where(and(eq(questions.examId, exam.id), eq(questions.position, q.position)));
+          let answerKey = cur?.answerKey as any;
+          if (q.type === "open" && answerKey?.parts) {
+            const fresh = (q.answerKey as any).parts as Array<{ label: string; accepted: string[] }>;
+            answerKey = { ...answerKey, parts: answerKey.parts.map((p: { label: string; accepted: string[] }) => ({ ...p, accepted: [...new Set([...p.accepted, ...(fresh.find((f) => f.label === p.label)?.accepted ?? [])])] })) };
+          }
+          await tx.update(questions)
+            .set({ payload: sql`${questions.payload} || jsonb_build_object('ru', ${JSON.stringify(ru)}::jsonb)`, answerKey })
+            .where(and(eq(questions.examId, exam.id), eq(questions.position, q.position)));
+        }
+      }
     }
     return { examId: exam.id, questions: prepared.questions.length, keptEdited: kept };
   });

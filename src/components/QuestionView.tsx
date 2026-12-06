@@ -1,6 +1,8 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { T } from "@/lib/i18n";
+import { useLang } from "@/lib/lang";
+import { localPayload } from "@/lib/question-lang";
 import type { QuestionDto } from "@/lib/api-client";
 import { sortedEntries } from "@/lib/order";
 import { haptic } from "@/lib/tg";
@@ -150,7 +152,8 @@ function Meta({ label, kind, onReport, save }: { label: string; kind: string; on
 }
 
 export function QuestionView({ q, answers, onChange, marks, onReport, saveVariant }: Props) {
-  const p = q.payload;
+  const lang = useLang();
+  const p = localPayload(q.payload, lang);
   const save = saveVariant ? { variantId: saveVariant, label: q.label } : undefined;
 
   if (q.type === "open") {

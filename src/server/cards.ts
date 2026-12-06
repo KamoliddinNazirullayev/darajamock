@@ -18,7 +18,7 @@ export const LEARNED_BOX = 4;
 export const SESSION_SIZE = 20;
 export const NEW_PER_SESSION = 10;
 
-export type Card = { id: string; text: string; year: number; topic: string | null; variantIds: string[] };
+export type Card = { id: string; text: string; textRu?: string; year: number; topic: string | null; variantIds: string[] };
 
 const addDays = (day: string, n: number) => new Date(Date.parse(day + "T00:00:00Z") + n * 86400_000).toISOString().slice(0, 10);
 const norm = (s: string) => s.toLowerCase().replace(/[‘’ʻʼ'`"“”«»]/g, "").replace(/\s+/g, " ").trim();
@@ -32,22 +32,25 @@ export async function buildDeck(db: Db): Promise<Card[]> {
     .innerJoin(exams, eq(questions.examId, exams.id))
     .where(inArray(questions.type, ["chronology", "block_matching"]));
   const deck = new Map<string, Card>();
-  const add = (text: unknown, year: unknown, topic: string | null, variantId: string) => {
+  const add = (text: unknown, year: unknown, topic: string | null, variantId: string, ru?: unknown) => {
     if (typeof text !== "string" || !text.trim() || typeof year !== "number" || !Number.isFinite(year)) return;
     const id = cardId(text, year);
     const c = deck.get(id);
-    if (c) { if (!c.variantIds.includes(variantId)) c.variantIds.push(variantId); return; }
-    deck.set(id, { id, text: text.trim(), year, topic, variantIds: [variantId] });
+    const textRu = typeof ru === "string" && ru.trim() ? ru.trim() : undefined;
+    if (c) { if (!c.variantIds.includes(variantId)) c.variantIds.push(variantId); c.textRu ??= textRu; return; }
+    deck.set(id, { id, text: text.trim(), ...(textRu ? { textRu } : {}), year, topic, variantIds: [variantId] });
   };
   for (const r of rows) {
     const p = r.payload as any;
     const k = r.answerKey as any;
     const topic = p?.topic ?? null;
     if (r.type === "chronology" && Array.isArray(p?.items) && Array.isArray(k?.years)) {
-      p.items.forEach((it: any, i: number) => add(typeof it === "string" ? it : it?.text, k.years[i], topic, r.variantId));
+      const ruItems: any[] = Array.isArray(p.ru?.items) ? p.ru.items : [];
+      const txt = (it: any) => (typeof it === "string" ? it : it?.text);
+      p.items.forEach((it: any, i: number) => add(txt(it), k.years[i], topic, r.variantId, txt(ruItems[i])));
     }
     if (r.type === "block_matching" && p?.shared_options && k?.years) {
-      for (const [letter, o] of Object.entries(p.shared_options as Record<string, { text: string }>)) add(o?.text, k.years[letter], topic, r.variantId);
+      for (const [letter, o] of Object.entries(p.shared_options as Record<string, { text: string }>)) add(o?.text, k.years[letter], topic, r.variantId, p.ru?.shared_options?.[letter]?.text);
     }
   }
   return [...deck.values()].sort((a, b) => a.year - b.year || a.id.localeCompare(b.id));
@@ -87,7 +90,7 @@ export async function cardsSession(db: Db, userId: number, now = new Date(), ran
   const picked = [...due.slice(0, SESSION_SIZE)];
   picked.push(...fresh.slice(0, Math.min(NEW_PER_SESSION, SESSION_SIZE - picked.length)));
   return {
-    cards: picked.map((c) => ({ id: c.id, text: c.text, topic: c.topic, topicLabel: c.topic ? topicLabel(c.topic) : null, variantIds: c.variantIds, box: progress.get(c.id)?.box ?? 0 })),
+    cards: picked.map((c) => ({ id: c.id, text: c.text, textRu: c.textRu ?? null, topic: c.topic, topicLabel: c.topic ? topicLabel(c.topic) : null, variantIds: c.variantIds, box: progress.get(c.id)?.box ?? 0 })),
   };
 }
 

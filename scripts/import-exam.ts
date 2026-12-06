@@ -2,10 +2,11 @@
  * Foydalanish:
  *   DATABASE_URL=... npm run import:exam -- data/exams/v07.json [--status=pilot]
  *   DATABASE_URL=... npm run import:exam -- data/exams            (papkadagi barcha *.json)
+ * Ruscha tarjima: data/exams/ru/vXX.json (bo'lsa avtomatik qo'shiladi; src/lib/exam-ru.ts).
  * Fayllarni sxema bo'yicha tekshiradi va bazaga yozadi (idempotent). Avval hammasi tekshiriladi:
  * bittasi xato bo'lsa, hech narsa yozilmaydi.
  */
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import postgres from "postgres";
 import { drizzle } from "drizzle-orm/postgres-js";
@@ -23,7 +24,9 @@ async function main() {
 
   const prepared = files.map((f) => {
     try {
-      return prepareExam(JSON.parse(readFileSync(f, "utf-8")));
+      const ruFile = path.join(path.dirname(f), "ru", path.basename(f)); // ruscha tarjima (bo'lsa)
+      const ru = existsSync(ruFile) ? JSON.parse(readFileSync(ruFile, "utf-8")) : undefined;
+      return prepareExam(JSON.parse(readFileSync(f, "utf-8")), ru);
     } catch (e) {
       throw new Error(`${f}: ${e instanceof Error ? e.message : e}`);
     }

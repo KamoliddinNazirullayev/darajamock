@@ -6,10 +6,11 @@ import { vname } from "@/lib/variants";
 import { QuestionView } from "./QuestionView";
 import { IconCheck, IconChevronLeft, IconChevronRight, IconGrid, IconInfo, IconStar, IconTarget } from "./icons";
 import { EmptyState } from "./Empty";
-import { T } from "@/lib/i18n";
+import { T, getLang } from "@/lib/i18n";
+import { localPayload } from "@/lib/question-lang";
 
 const snippet = (q: SavedItem) => {
-  const p = q.payload ?? {};
+  const p = localPayload(q.payload ?? {}, getLang());
   const t = String(p.stem ?? p.title ?? p.instruction ?? "").replace(/\s+/g, " ").trim();
   return t.length > 90 ? t.slice(0, 88) + "…" : t;
 };

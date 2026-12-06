@@ -3,7 +3,7 @@ import { vname } from "@/lib/variants";
 import { useEffect, useRef, useState } from "react";
 import { api, type CardCheck, type CardsOverview, type FlashCard } from "@/lib/api-client";
 import { haptic } from "@/lib/tg";
-import { T } from "@/lib/i18n";
+import { T, getLang } from "@/lib/i18n";
 import { IconCheck, IconChevronLeft, IconChevronRight, IconInfo } from "./icons";
 
 const BOX_LABEL = ["Yangi", "1-quti · ertaga", "2-quti · 3 kun", "3-quti · 1 hafta", "4-quti · 16 kun", "5-quti · 35 kun"];
@@ -87,7 +87,7 @@ export function CardsView({ onExit }: { onExit: () => void }) {
         <main className="exam-body">
           <div key={`${card.id}:${idx}`} className="flash enter">
             <div className="flash-meta">{card.topicLabel ? T(card.topicLabel) : T("Tarix")} · {card.variantIds.map((v) => vname(v)).join(", ")}</div>
-            <div className="flash-text">{card.text}</div>
+            <div className="flash-text">{getLang() === "ru" && card.textRu ? card.textRu : card.text}</div>
             {res ? (
               <div className={`flash-year ${res.correct ? "ok" : "bad"}`}>{res.year}</div>
             ) : (

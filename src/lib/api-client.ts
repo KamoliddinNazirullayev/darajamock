@@ -63,7 +63,7 @@ export type TeacherAssignment = { id: number; title: string; note: string | null
 export type TeacherGroup = { code: string; note: string | null; members: TeacherMember[]; topics: Array<{ id: string; label: string }>; assignments: TeacherAssignment[] };
 export type MyAssignment = { id: number; title: string; note: string | null; dueDay: string; kind: "variant" | "topic"; variantId: string | null; topic: string | null; target: number; done: boolean; progress: number; overdue: boolean };
 export type CardsOverview = { total: number; learned: number; due: number; fresh: number; hidden: number; boxes: number[] };
-export type FlashCard = { id: string; text: string; topic: string | null; topicLabel: string | null; variantIds: string[]; box: number };
+export type FlashCard = { id: string; text: string; textRu?: string | null; topic: string | null; topicLabel: string | null; variantIds: string[]; box: number };
 export type CardCheck = { id: string; correct: boolean; given: number | null; year: number; box: number; dueDay: string; diff: number | null };
 export type AdminGroup = {
   code: string; note: string | null; maxUses: number; usedCount: number; disabled: boolean; createdAt: string;
