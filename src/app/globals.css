@@ -672,7 +672,7 @@ dl { margin: 0; } dl > div { display: flex; gap: 10px; margin: 6px 0; } dt { fon
 .fb-tag { padding: 7px 12px; border: 0; border-radius: 16px; background: var(--fill); color: var(--label); font: 500 14px var(--font); cursor: pointer; }
 .fb-tag.on { background: color-mix(in srgb, var(--tint) 16%, transparent); color: var(--tint); }
 .fb-text { margin-top: 12px; min-height: 76px; resize: vertical; font-size: 15px; text-align: left; }
-.fb .btn-row { grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); }
+.fb .btn-row, .btn-row.grp { grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); }
 .fb-done { flex-direction: row; align-items: center; gap: 12px; text-align: left; }
 .fb-done b { display: block; font-size: 15px; }
 

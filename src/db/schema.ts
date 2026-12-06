@@ -40,6 +40,8 @@ export const invites = pgTable("invites", {
   disabled: boolean("disabled").notNull().default(false),
   createdBy: bigint("created_by", { mode: "number" }), // admin telegram id
   teacherId: bigint("teacher_id", { mode: "number" }), // guruh o'qituvchisi (telegram id): /guruh bilan natijalarni ko'radi
+  /** o'qituvchi taklif havolasi (t.me/<bot>?start=t_TOKEN): bir martalik, ishlatilgach null */
+  teacherToken: text("teacher_token").unique(),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 

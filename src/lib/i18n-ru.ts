@@ -723,4 +723,20 @@ export const RU: Record<string, string> = {
   "Tekshirilgan: {n} ta": "Проверено: {n}",
   "{n} ta xato daftarga tushdi": "{n} ошибок добавлено в тетрадь",
   "Savollar soni 10, 20 yoki 30 bo'lishi kerak": "Число вопросов должно быть 10, 20 или 30",
+  // --- Guruhlar (admin) va o'qituvchi havolasi ---
+  "✅ Siz «{group}» guruhiga o'qituvchi sifatida biriktirildingiz.\n\nIlovada Profil → «O'qituvchi paneli» bo'limida o'quvchilaringiz natijalari, zaif mavzulari va uyga vazifalar bor.":
+    "✅ Вы назначены учителем группы «{group}».\n\nВ приложении: Профиль → «Панель учителя» — результаты учеников, слабые темы и домашние задания.",
+  "Bu o'qituvchi havolasi eskirgan yoki allaqachon ishlatilgan. Administratordan yangi havola so'rang.":
+    "Эта ссылка для учителя устарела или уже использована. Попросите у администратора новую.",
+  "Bu bo'lim faqat admin uchun": "Этот раздел только для администратора",
+  "Nomi noto'g'ri": "Неверное название",
+  "Joylar soni 1 dan 1000 gacha bo'lishi kerak": "Число мест должно быть от 1 до 1000",
+  "Guruh nomini yozing": "Введите название группы",
+  "Guruh topilmadi": "Группа не найдена",
+  "Joylar soni a'zolar sonidan kam bo'lishi mumkin emas": "Число мест не может быть меньше числа участников",
+  "Hali guruh yo'q": "Групп пока нет",
+  "Birinchi guruhni yarating — o'quvchilar havola orqali kiradi.": "Создайте первую группу — ученики входят по ссылке.",
+  "Guruh nomi va joylar sonini yozing": "Укажите название группы и число мест",
+  "O'quvchilar havolasini yuboring": "Отправьте ссылку ученикам",
+  "O'qituvchiga alohida havola yuboring": "Отправьте учителю отдельную ссылку",
 };

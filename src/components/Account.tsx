@@ -6,7 +6,7 @@ import { haptic, setThemePref, themePref, type ThemePref } from "@/lib/tg";
 import { LANG_LABEL, LANGS, T } from "@/lib/i18n";
 import { chooseLang, useLang } from "@/lib/lang";
 import { ParentsSection } from "./Parents";
-import { IconBookmark, IconChart, IconCheck, IconChevronLeft, IconChevronRight, IconClock, IconDoc, IconFlag, IconListCheck, IconLock, IconStar, IconTrophy } from "./icons";
+import { IconBookmark, IconChart, IconCheck, IconChevronLeft, IconChevronRight, IconClock, IconDoc, IconFlag, IconListCheck, IconLock, IconStar, IconTrophy, IconUser } from "./icons";
 
 /** Telegram rasmi yoki bosh harflar (rang telegram id'dan). */
 export function Avatar({ p, size = 40 }: { p: Pick<ProfileDto, "photoUrl" | "displayName" | "telegramId">; size?: number }) {
@@ -174,7 +174,7 @@ function MenuRow({ tile, icon, label, sub, value, onClick }: { tile: string; ico
 const THEMES: Array<[ThemePref, string]> = [["auto", "Avtomatik"], ["light", "Yorug'"], ["dark", "Qorong'i"]];
 
 /** Profil: guruhlangan menyu — o'qishim, odatlar, ota-ona, sozlamalar. */
-export function ProfileView({ p, history, onEdit, onBack, onOpenAdmin, onOpenTeacher, daily, onToggleReminder, nav }: { p: ProfileDto; history: HistoryItem[]; onEdit: () => void; onBack: () => void; onOpenAdmin?: () => void; onOpenTeacher?: () => void; daily?: DailyOverview | null; onToggleReminder?: (v: boolean) => void; nav: Nav }) {
+export function ProfileView({ p, history, onEdit, onBack, onOpenAdmin, onOpenTeacher, onOpenGroups, daily, onToggleReminder, nav }: { p: ProfileDto; history: HistoryItem[]; onEdit: () => void; onBack: () => void; onOpenAdmin?: () => void; onOpenTeacher?: () => void; onOpenGroups?: () => void; daily?: DailyOverview | null; onToggleReminder?: (v: boolean) => void; nav: Nav }) {
   const [badges, setBadges] = useState<{ earned: number; total: number } | null>(null);
   const [reports, setReports] = useState<{ total: number; fresh: number } | null>(null);
   const [theme, setTheme] = useState<ThemePref>("auto");
@@ -288,11 +288,12 @@ export function ProfileView({ p, history, onEdit, onBack, onOpenAdmin, onOpenTea
         </div>
       </section>
 
-      {(onOpenTeacher || onOpenAdmin) && (
+      {(onOpenTeacher || onOpenAdmin || onOpenGroups) && (
         <section className="section">
           <h2 className="section-h">{T("Boshqaruv")}</h2>
           <div className="group">
             {onOpenTeacher && <MenuRow tile="bg-indigo" icon={<IconDoc />} label="O'qituvchi paneli" onClick={onOpenTeacher} />}
+            {onOpenGroups && <MenuRow tile="bg-teal" icon={<IconUser />} label="Guruhlar" onClick={onOpenGroups} />}
             {onOpenAdmin && <MenuRow tile="bg-orange" icon={<IconFlag />} label="Kontent paneli" onClick={onOpenAdmin} />}
           </div>
         </section>

@@ -8,7 +8,7 @@ import { langFromCode, tr, type Lang } from "@/lib/i18n";
  * web_app tugmalari faqat shaxsiy chatda ishlaydi, shuning uchun guruhlardagi xabarlar e'tiborsiz qoldiriladi.
  */
 
-type TgUser = { id: number; username?: string; first_name?: string; language_code?: string };
+type TgUser = { id: number; username?: string; first_name?: string; last_name?: string; language_code?: string };
 type InviteRow = { code: string; maxUses: number; usedCount: number; disabled: boolean; note: string | null };
 
 /** Ruxsat bilan ishlash (bazaga bog'liq qism tashqaridan beriladi). Berilmasa bot hamma uchun ochiq. */
@@ -19,6 +19,8 @@ export type AccessPort = {
   createInvite(adminId: number, maxUses: number, note: string | null): Promise<InviteRow>;
   listInvites(): Promise<InviteRow[]>;
   disableInvite(code: string): Promise<boolean>;
+  /** /start t_TOKEN — o'qituvchini guruhga biriktirish (ilovadagi "Guruhlar" havolasi) */
+  claimTeacher?(user: TgUser, payload: string): Promise<{ status: "ok"; note: string | null } | { status: "invalid" }>;
 };
 
 /** Admin va o'qituvchi hisobotlari (matn tayyor holda qaytadi). */
@@ -74,6 +76,10 @@ export const TEXTS = {
   parentLinked:
     "✅ Siz {name} hisobotiga ulandingiz.\n\nHar yakshanba ertalab haftalik hisobot keladi: mock imtihon natijalari, kunlik test faolligi, kuchli va zaif mavzular.\n\n/farzand — hozirgi hisobot\n/stop — hisobotni to'xtatish",
   parentInvalid: "Bu havola eskirgan yoki noto'g'ri. Farzandingizdan ilovadagi Profil → «Ota-ona hisoboti» orqali yangi havola so'rang.",
+  /** {group} — guruh nomi */
+  teacherLinked:
+    "✅ Siz «{group}» guruhiga o'qituvchi sifatida biriktirildingiz.\n\nIlovada Profil → «O'qituvchi paneli» bo'limida o'quvchilaringiz natijalari, zaif mavzulari va uyga vazifalar bor.",
+  teacherInvalid: "Bu o'qituvchi havolasi eskirgan yoki allaqachon ishlatilgan. Administratordan yangi havola so'rang.",
   invalid: "Bu taklif kodi topilmadi, o'chirilgan yoki joylar tugagan. Kodni tekshirib, qayta yuboring.",
 } as const;
 
@@ -118,6 +124,12 @@ export function createBot({ token, webAppUrl, access, reports, parents, langOf, 
       if (r.status === "linked" || r.status === "already")
         return ctx.reply(r.status === "linked" ? L(TEXTS.parentLinked, { name: r.studentName! }) : L("Siz allaqachon {name} hisobotiga ulangansiz.\n\n/farzand — hozirgi hisobot, /stop — to'xtatish.", { name: r.studentName! }));
       return ctx.reply(r.status === "self" ? L("Bu havola ota-onangiz uchun — uni ularga yuboring.") : r.status === "full" ? L("Bu o'quvchiga ulanish limiti tugagan.") : L(TEXTS.parentInvalid));
+    }
+    if (access?.claimTeacher && /^t_/.test(payload)) {
+      const r = await access.claimTeacher(ctx.from, payload);
+      const { L, keyboard } = await say(ctx.from);
+      if (r.status === "invalid") return ctx.reply(L(TEXTS.teacherInvalid));
+      return ctx.reply(L(TEXTS.teacherLinked, { group: r.note ?? "—" }), { reply_markup: keyboard() });
     }
     if (payload) return redeemAndReply(ctx, payload);
     const { L, keyboard } = await say(ctx.from);

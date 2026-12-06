@@ -3,6 +3,7 @@ import { accessMode, adminIds, createInvite, disableInvite, hasAccess, listInvit
 import { appUrlFromEnv, createBot, type AccessPort, type ParentsPort, type ReportsPort } from "./bot";
 import { linkParent, parentReports, unlinkParent } from "@/server/parents";
 import { sendSafe } from "@/server/notify";
+import { claimTeacher } from "@/server/groups";
 import { eq } from "drizzle-orm";
 import { invites, users } from "@/db/schema";
 import { asLang, tr } from "@/lib/i18n";
@@ -25,6 +26,14 @@ function dbAccess(): AccessPort {
     createInvite: (adminId, maxUses, note) => createInvite(getDb(), { maxUses, note, createdBy: adminId }),
     listInvites: () => listInvites(getDb()),
     disableInvite: (code) => disableInvite(getDb(), code),
+    claimTeacher: async (u, payload) => {
+      const r = await claimTeacher(getDb(), u, payload);
+      if (r.status === "ok") {
+        const who = [u.first_name, u.last_name].filter(Boolean).join(" ") || (u.username ? `@${u.username}` : String(u.id));
+        for (const id of admins) if (id !== u.id) await sendSafe(id, `👩‍🏫 ${who} «${r.note ?? "—"}» guruhiga o'qituvchi sifatida biriktirildi.`);
+      }
+      return r;
+    },
   };
 }
 

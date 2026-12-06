@@ -13,6 +13,7 @@ import { PracticeView } from "@/components/PracticeView";
 import { BlitsView } from "@/components/Blits";
 import { Toast } from "@/components/Sheet";
 import { LoginView, ProfileFormView, ProfileView } from "@/components/Account";
+import { GroupsView } from "@/components/Groups";
 import { AdminPanel } from "@/components/AdminPanel";
 import { DailyView, NotebookView } from "@/components/Daily";
 import { CardsView } from "@/components/Cards";
@@ -24,7 +25,7 @@ import { TeacherPanel } from "@/components/TeacherPanel";
 import { Shell, type NavId } from "@/components/Shell";
 import { IconBookmark, IconChevronLeft, IconChevronRight, IconGrid, IconLock, IconTimer, IconInfo } from "@/components/icons";
 
-type Phase = "loading" | "welcome" | "login" | "register" | "home" | "profile" | "editProfile" | "admin" | "daily" | "blits" | "notebook" | "cards" | "saved" | "reports" | "stats" | "results" | "badges" | "teacher" | "exam" | "result" | "practice" | "error" | "closed";
+type Phase = "loading" | "welcome" | "login" | "register" | "home" | "profile" | "editProfile" | "admin" | "daily" | "blits" | "notebook" | "cards" | "saved" | "reports" | "stats" | "results" | "badges" | "teacher" | "groups" | "exam" | "result" | "practice" | "error" | "closed";
 type SaveStatus = "idle" | "saving" | "saved" | "failed";
 
 function fmt(sec: number) {
@@ -56,6 +57,7 @@ export default function ExamApp() {
   const [practiceTopic, setPracticeTopic] = useState<string | null>(null);
   const [blitsResultId, setBlitsResultId] = useState<number | null>(null);
   const [isEditor, setIsEditor] = useState(false);
+  const [isAdmin, setIsAdmin] = useState(false);
   const [daily, setDaily] = useState<DailyOverview | null>(null);
   const [isTeacher, setIsTeacher] = useState(false);
   const [tasks, setTasks] = useState<MyAssignment[]>([]);
@@ -236,7 +238,7 @@ export default function ExamApp() {
   useEffect(() => {
     if (phase !== "profile" && (phase !== "home" || rolesLoaded.current)) return;
     rolesLoaded.current = true;
-    api.admin().then(() => setIsEditor(true)).catch(() => setIsEditor(false));
+    api.admin().then((r) => { setIsEditor(true); setIsAdmin(r.role === "admin"); }).catch(() => { setIsEditor(false); setIsAdmin(false); });
     api.teacher().then(() => setIsTeacher(true)).catch(() => setIsTeacher(false));
   }, [phase]);
 
@@ -293,6 +295,7 @@ export default function ExamApp() {
       notebook={daily?.notebook ?? 0}
       isTeacher={isTeacher}
       isEditor={isEditor}
+      isAdmin={isAdmin}
       onNav={(id: NavId) => {
         if (id === "notebook" || id === "cards") setBackTo("home");
         setPracticeTopic(null);
@@ -328,6 +331,9 @@ export default function ExamApp() {
   if (phase === "badges")
     return wrap(<BadgesView onBack={() => nav("profile")} />);
 
+  if (phase === "groups")
+    return wrap(<GroupsView onBack={() => nav("profile")} />);
+
   if (phase === "admin")
     return wrap(<AdminPanel onExit={() => { setPhase("profile"); window.scrollTo(0, 0); }} />);
 
@@ -341,6 +347,7 @@ export default function ExamApp() {
           onEdit={() => { setPhase("editProfile"); window.scrollTo(0, 0); }}
           onOpenAdmin={isEditor ? () => { setPhase("admin"); window.scrollTo(0, 0); } : undefined}
           onOpenTeacher={isTeacher ? () => { setPhase("teacher"); window.scrollTo(0, 0); } : undefined}
+          onOpenGroups={isAdmin ? () => { setPhase("groups"); window.scrollTo(0, 0); } : undefined}
           daily={daily}
           nav={{
             onSaved: () => nav("saved"),
