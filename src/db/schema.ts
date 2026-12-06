@@ -60,6 +60,7 @@ export const users = pgTable("users", {
   photoUrl: text("photo_url"), // Telegram initData'dan (foydalanuvchi ruxsat bergan bo'lsa)
   fullName: text("full_name"), // anketa: ism-familiya
   region: text("region"), // viloyat id (src/lib/profile.ts)
+  district: text("district"), // tuman id (src/lib/districts.ts), ixtiyoriy — tuman reytingi uchun
   school: text("school"),
   grade: text("grade"), // "9".."11", "litsey", "talaba", "boshqa"
   targetLevel: text("target_level"), // A+ .. C
@@ -312,3 +313,35 @@ export const examFeedback = pgTable("exam_feedback", {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
+
+/**
+ * Tilla — faollik uchun beriladigan tangalar (reyting). Har bir yozuv: sabab + ref (takrorlanmaslik uchun noyob).
+ * Kunlik chegarali sabablarda (mashq, kartochka) ref = kun, amount shu kun ichida oshib boradi.
+ */
+export const tillaLog = pgTable(
+  "tilla_log",
+  {
+    id: serial("id").primaryKey(),
+    userId: integer("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    amount: integer("amount").notNull(),
+    reason: text("reason").notNull(), // exam | daily | streak7 | blits | practice | cards | notebook | badge
+    ref: text("ref").notNull(),
+    day: text("day").notNull(), // Toshkent kuni YYYY-MM-DD
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("tilla_log_user_reason_ref").on(t.userId, t.reason, t.ref), index("tilla_log_day").on(t.day)],
+);
+
+/** Haftalik reyting medallari (dushanba cron'i yozadi): o'tgan haftada qaysi kesimda nechanchi o'rin (1–3). */
+export const ratingMedals = pgTable(
+  "rating_medals",
+  {
+    id: serial("id").primaryKey(),
+    userId: integer("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    week: text("week").notNull(), // hafta boshi (dushanba) YYYY-MM-DD
+    scope: text("scope").notNull(), // uz | region | district | grade | group
+    place: integer("place").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("rating_medals_user_week_scope").on(t.userId, t.week, t.scope)],
+);

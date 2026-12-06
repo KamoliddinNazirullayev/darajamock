@@ -5,8 +5,9 @@ import { levelFor, round1, SCALE_MAX } from "@/lib/scoring";
 import { topicLabel } from "@/lib/topics";
 import { ApiError, GRACE_SEC, type Db } from "./attempts";
 import { activeVariants } from "./guard";
-import { addMistake, CLOSED, gradeQuestion, maskActive, publicQ, questionRow } from "./daily";
+import { addMistake, CLOSED, gradeQuestion, maskActive, publicQ, questionRow, tashkentDay } from "./daily";
 import { track } from "./monitor";
+import { TILLA, award } from "./tilla";
 
 /**
  * Blits — qisqa diagnostika: 10 ta yopiq savol, imkon qadar har mavzudan bittadan, 8 daqiqa (deadline serverda).
@@ -153,7 +154,10 @@ async function finalize(db: Db, userId: number, b: typeof blits.$inferSelect, no
     if (upd.length) {
       for (const it of g.items) if (!it.correct) await addMistake(db, userId, it.variantId, it.label, it.topic, now);
       if (b.kind === "practice") { for (const it of g.items) if (it.given) await logPractice(db, userId, it.variantId, it.label, it.topic, it.correct, now); }
-      else await track(db, userId, "blits_done", now);
+      else {
+        await track(db, userId, "blits_done", now);
+        await award(db, userId, "blits", tashkentDay(now), TILLA.blits, now);
+      }
     }
   }
   return g;

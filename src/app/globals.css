@@ -130,6 +130,7 @@ button.row { cursor: pointer; } button.row:active { background: var(--fill); }
 .tile { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 7px; color: #fff; }
 .tile svg { width: 19px; height: 19px; }
 .bg-blue { background: var(--tint); } .bg-green { background: var(--green); } .bg-orange { background: var(--orange); }
+.bg-yellow { background: linear-gradient(160deg, #FFD95A, #E0A100); }
 .bg-purple { background: var(--purple); } .bg-indigo { background: var(--indigo); } .bg-red { background: var(--red); } .bg-teal { background: var(--teal); }
 
 /* ---------- Tanishtiruv (What's New uslubi) ---------- */
@@ -1034,3 +1035,42 @@ button.row:active { background: color-mix(in srgb, var(--tint) 10%, transparent)
 .cd-lvl { display: flex; align-items: center; gap: 6px; flex-shrink: 0; white-space: nowrap; font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .cd-cur { color: var(--label-2); }
 .cd-goal { padding: 2px 8px; border-radius: 8px; color: var(--tint); background: color-mix(in srgb, var(--tint) 16%, transparent); }
+
+/* --- Tilla reytingi --- */
+.tilla-coin { flex: none; display: block; filter: drop-shadow(0 1px 2px rgba(120,80,0,.35)); }
+.tile .tilla-coin { width: 19px; height: 19px; filter: none; }
+.t-large-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.info-btn { padding: 6px; color: var(--tint); }
+.tilla-hero { display: flex; align-items: center; gap: 14px; margin-top: 14px; padding: 16px 18px; border-radius: var(--r-card);
+  background: linear-gradient(135deg, rgba(255,200,60,.28), rgba(255,170,0,.08) 60%, transparent), var(--glass); box-shadow: inset 0 0 0 1px rgba(255,205,90,.35); }
+.tilla-hero .grow { flex: 1; min-width: 0; }
+.th-label { font-size: 12px; font-weight: 600; letter-spacing: .5px; text-transform: uppercase; color: var(--label-2); }
+.th-num { font-size: 34px; line-height: 38px; font-weight: 800; letter-spacing: -1px; font-variant-numeric: tabular-nums; }
+.th-num span { font-size: 17px; font-weight: 700; letter-spacing: 0; color: #C98500; }
+[data-theme="dark"] .th-num span { color: #FFC83D; }
+.th-sub { font-size: 13px; color: var(--label-2); font-variant-numeric: tabular-nums; }
+.th-place { display: flex; flex-direction: column; align-items: center; min-width: 58px; padding: 6px 10px; border-radius: 14px; background: var(--glass); }
+.th-place b { font-size: 26px; line-height: 28px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.th-place span { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .5px; color: var(--label-2); }
+.scope-pills { display: flex; gap: 8px; margin-top: 12px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+.scope-pills::-webkit-scrollbar { display: none; }
+.scope-pills .chip-btn { flex: none; }
+.rating-row .rr-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rating-row.me .rr-name { font-weight: 700; }
+.tilla-val { display: inline-flex; align-items: center; gap: 5px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.tilla-val.plus { color: #B57800; min-width: 54px; justify-content: flex-end; }
+[data-theme="dark"] .tilla-val.plus { color: #FFC83D; }
+.gap-row { justify-content: center; min-height: 28px; padding: 2px; color: var(--label-3); }
+.district-prompt b { font-weight: 600; }
+.link-row { margin-top: 16px; border-radius: var(--r-card); background: var(--glass); box-shadow: inset 0 0 0 1px var(--glass-hi); cursor: pointer; color: var(--tint); }
+.rating .empty-state.card { margin-top: 16px; }
+.tilla-card { display: flex; flex-direction: column; gap: 10px; width: 100%; padding: 14px 16px; border: 0; text-align: left; color: inherit; cursor: pointer; border-radius: var(--r-card);
+  background: linear-gradient(135deg, rgba(255,200,60,.24), rgba(255,170,0,.06) 60%, transparent), var(--glass); box-shadow: inset 0 0 0 1px rgba(255,205,90,.32); transition: transform .15s; }
+.tilla-card:active { transform: scale(.98); }
+.tc-head { display: flex; align-items: center; gap: 12px; }
+.tc-head .grow { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.tc-title { font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.tc-sub { font-size: 13px; color: var(--label-2); }
+.tc-top { display: flex; flex-wrap: wrap; gap: 6px; }
+.tc-top span { padding: 4px 10px; border-radius: 999px; font-size: 13px; background: var(--glass); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tc-top span.me { font-weight: 700; color: var(--tint); }

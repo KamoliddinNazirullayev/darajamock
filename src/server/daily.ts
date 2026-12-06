@@ -5,6 +5,7 @@ import { topicLabel, TOPIC_IDS } from "@/lib/topics";
 import { ApiError, GRACE_SEC, loadExamRows, unitIndex, type Db } from "./attempts";
 import { unitsFromRows } from "./units";
 import { activeVariants, assertNotActive } from "./guard";
+import { TILLA, award } from "./tilla";
 import { asLang, tr } from "@/lib/i18n";
 
 /**
@@ -142,6 +143,7 @@ export async function notebookCheck(db: Db, userId: number, variantId: unknown, 
     .update(notebook)
     .set({ streak, lastSeenAt: now, clearedAt: cleared ? now : null, misses: g.allCorrect ? item.misses : item.misses + 1 })
     .where(eq(notebook.id, item.id));
+  if (cleared) await award(db, userId, "notebook", `${item.id}:${tashkentDay(now)}`, TILLA.notebook, now);
   return { ...g, streak, cleared, need: Math.max(0, CLEAR_AFTER - streak) };
 }
 
@@ -264,7 +266,12 @@ export async function submitDaily(db: Db, userId: number, now = new Date()) {
     const at = now.getTime() > t.deadlineAt.getTime() + GRACE_SEC * 1000 ? t.deadlineAt : now;
     const upd = await db.update(dailyTests).set({ submittedAt: at, correct: res.correct })
       .where(and(eq(dailyTests.id, t.id), isNull(dailyTests.submittedAt))).returning({ id: dailyTests.id });
-    if (upd.length) for (const it of res.items) if (!it.correct) await addMistake(db, userId, it.variantId, it.label, it.topic, now);
+    if (upd.length) {
+      for (const it of res.items) if (!it.correct) await addMistake(db, userId, it.variantId, it.label, it.topic, now);
+      await award(db, userId, "daily", day, TILLA.daily + res.correct * TILLA.dailyCorrect, now);
+      const st = await streakOf(db, userId, now);
+      if (st.doneToday && st.current > 0 && st.current % 7 === 0) await award(db, userId, "streak7", day, TILLA.streak7, now);
+    }
   }
   return { ...(await maskActive(db, userId, res, now)), streak: await streakOf(db, userId, now) };
 }

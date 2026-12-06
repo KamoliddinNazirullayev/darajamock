@@ -4,9 +4,11 @@ import { GRACE_SEC, expireAttempt, type Db } from "./attempts";
 import { notifyResult, sendStatus } from "./notify";
 import { reminderRecipients } from "./daily";
 import { dueReminders } from "./teacher";
-import { dailyReport, setMeta } from "./monitor";
+import { dailyReport, getMeta, setMeta } from "./monitor";
 import { notifyAdmins } from "./notify";
 import { markSent, weeklyRecipients, weeklyReport } from "./parents";
+import { weeklyResults } from "./tilla";
+import { weekOf } from "./goal";
 
 /**
  * Kunlik vazifa (Vercel Cron, Hobby rejasida kuniga 1 marta):
@@ -14,6 +16,7 @@ import { markSent, weeklyRecipients, weeklyReport } from "./parents";
  * 2) natijasi hali yuborilmagan yakunlangan urinishlar haqida foydalanuvchiga xabar beradi (oxirgi 7 kun);
  * 3) kunlik test eslatmasi (04:00 UTC = 09:00 Toshkent): faol, eslatmasi yoqilgan, bugun test qilmaganlarga.
  * 4) yakshanba kuni ota-onalarga haftalik hisobot (bloklagan ota-ona bog'lanishi o'chadi).
+ * 5) dushanba: o'tgan haftaning Tilla reytingi — medallar va har bir o'quvchiga o'rinlari (haftasiga bir marta, `meta`).
  *    Telegram limiti (~30 xabar/s) uchun xabarlar orasida pauza; botni bloklaganlarda eslatma o'chiriladi.
  */
 export async function dailyJob(db: Db, now = new Date(), opts: { pauseMs?: number } = {}) {
@@ -54,7 +57,20 @@ export async function dailyJob(db: Db, now = new Date(), opts: { pauseMs?: numbe
     if (st === "blocked") await db.delete(parentLinks).where(eq(parentLinks.id, l.id));
     if (pause) await new Promise((res) => setTimeout(res, pause));
   }
-  const result = { expired: overdue.length, notified: sent, reminded, homework, parents };
+  // 5) dushanba: haftalik reyting yakunlari (cron bir kunda qayta ishlasa ham — bir marta)
+  let rating = 0;
+  const w = weekOf(now);
+  if (w.today === w.start && (await getMeta<string>(db, "rating.week"))?.value !== w.start) {
+    await setMeta(db, "rating.week", w.start, now);
+    const res = await weeklyResults(db, now).catch((e) => { console.error("REYTING YAKUNI:", e); return null; });
+    for (const m of res?.messages ?? []) {
+      const st = await sendStatus(m.telegramId, m.text);
+      if (st === "off") break;
+      if (st === "ok") rating++;
+      if (pause) await new Promise((r) => setTimeout(r, pause));
+    }
+  }
+  const result = { expired: overdue.length, notified: sent, reminded, homework, parents, rating };
   // kechagi kun hisoboti adminlarga; oxirgi ishga tushish /health uchun
   const report = await dailyReport(db, now);
   await notifyAdmins(report.text);

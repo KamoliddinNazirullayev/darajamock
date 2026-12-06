@@ -1,9 +1,10 @@
 import { and, asc, eq, isNull, ne, sql } from "drizzle-orm";
-import { attempts, dailyTests, exams, practiceLog, userBadges } from "@/db/schema";
+import { attempts, dailyTests, exams, practiceLog, ratingMedals, userBadges } from "@/db/schema";
 import type { Db } from "./attempts";
 import { cardsOverview } from "./cards";
 import { notebookOverview, streakOf } from "./daily";
 import { myAssignments } from "./teacher";
+import { TILLA, award } from "./tilla";
 
 /**
  * Yutuqlar: mavjud ma'lumotdan hisoblanadi (alohida hisoblagich yo'q), olingani user_badges ga yoziladi —
@@ -13,6 +14,7 @@ import { myAssignments } from "./teacher";
 export type BadgeStats = {
   exams: number; variants: number; variantsTotal: number; best: number; gain: number;
   streakBest: number; perfectDays: number; notebookCleared: number; cardsLearned: number; practice: number; homework: number;
+  medals: number;
 };
 
 type Def = { id: string; emoji: string; title: string; desc: string; goal: (s: BadgeStats) => number; value: (s: BadgeStats) => number };
@@ -32,6 +34,7 @@ export const BADGES: Def[] = [
   { id: "notebook_10", emoji: "📕", title: "Xatolar ustida", desc: "Xatolar daftaridan 10 ta savolni o'zlashtiring", goal: () => 10, value: (s) => s.notebookCleared },
   { id: "cards_30", emoji: "📅", title: "Sanalar ustasi", desc: "30 ta sana kartochkasini o'rganing (4–5-quti)", goal: () => 30, value: (s) => s.cardsLearned },
   { id: "practice_50", emoji: "✍️", title: "Mashqchi", desc: "Mashq rejimida 50 ta savol yeching", goal: () => 50, value: (s) => s.practice },
+  { id: "week_top", emoji: "🏅", title: "Hafta yetakchisi", desc: "Haftalik Tilla reytingida biror kesimda 1–3-o'rinni egallang", goal: () => 1, value: (s) => s.medals },
   { id: "homework_3", emoji: "✅", title: "Intizomli", desc: "3 ta uyga vazifani bajaring", goal: () => 3, value: (s) => s.homework },
 ];
 
@@ -50,12 +53,14 @@ export async function badgeStats(db: Db, userId: number, now = new Date()): Prom
   const [{ perfectDays }] = await db.select({ perfectDays: sql<number>`count(*)::int` }).from(dailyTests)
     .where(and(eq(dailyTests.userId, userId), sql`${dailyTests.submittedAt} is not null and ${dailyTests.correct} = ${dailyTests.total}`));
   const [{ practice }] = await db.select({ practice: sql<number>`count(*)::int` }).from(practiceLog).where(eq(practiceLog.userId, userId));
+  const [{ medals }] = await db.select({ medals: sql<number>`count(*)::int` }).from(ratingMedals).where(eq(ratingMedals.userId, userId));
   const [streak, nb, cards, tasks] = await Promise.all([
     streakOf(db, userId, now), notebookOverview(db, userId), cardsOverview(db, userId, now), myAssignments(db, userId, now),
   ]);
   return {
     exams: done.length, variants: first.size, variantsTotal, best, gain: Math.round(gain * 10) / 10,
     streakBest: streak.best, perfectDays, notebookCleared: nb.cleared, cardsLearned: cards.learned, practice, homework: tasks.filter((t) => t.done).length,
+    medals: Number(medals),
   };
 }
 
@@ -64,7 +69,9 @@ export async function badges(db: Db, userId: number, now = new Date()) {
   const stats = await badgeStats(db, userId, now);
   const reached = BADGES.filter((b) => b.value(stats) >= b.goal(stats)).map((b) => b.id);
   if (reached.length) {
-    await db.insert(userBadges).values(reached.map((badge) => ({ userId, badge, earnedAt: now }))).onConflictDoNothing();
+    const fresh = await db.insert(userBadges).values(reached.map((badge) => ({ userId, badge, earnedAt: now }))).onConflictDoNothing()
+      .returning({ badge: userBadges.badge });
+    for (const f of fresh) await award(db, userId, "badge", f.badge, TILLA.badge, now);
   }
   const rows = await db.select().from(userBadges).where(eq(userBadges.userId, userId));
   const got = new Map(rows.map((r) => [r.badge, r]));

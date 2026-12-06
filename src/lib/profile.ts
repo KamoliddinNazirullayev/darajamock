@@ -1,4 +1,5 @@
 /** Profil anketasi uchun ro'yxatlar (server va klient bir xil ishlatadi). */
+import { findDistrict } from "./districts";
 
 export const REGIONS = {
   toshkent_sh: "Toshkent shahri",
@@ -37,7 +38,9 @@ export type TargetLevel = (typeof TARGET_LEVELS)[number];
 
 export type ProfileInput = { fullName: string; region: RegionId; school: string | null; grade: GradeId; targetLevel: TargetLevel | null;
   /** imtihon kuni YYYY-MM-DD (Toshkent); kalit berilmasa — o'zgarmaydi, null — "hali bilmayman" */
-  examDate?: string | null };
+  examDate?: string | null;
+  /** tuman id (src/lib/districts.ts); kalit berilmasa — o'zgarmaydi, null — tanlanmagan */
+  district?: string | null };
 
 const addDaysIso = (day: string, n: number) => new Date(Date.parse(day + "T00:00:00Z") + n * 86400_000).toISOString().slice(0, 10);
 
@@ -63,8 +66,14 @@ export function validateProfile(raw: unknown, today?: string): { ok: true; value
       else if (today && examDate > addDaysIso(today, 400)) errors.examDate = "Sana juda uzoq";
     }
   }
+  let district: string | null | undefined;
+  if ("district" in r) {
+    district = typeof r.district === "string" && r.district ? r.district : null;
+    if (district !== null && region && !findDistrict(region, district)) errors.district = "Tumanni tanlang";
+  }
   if (Object.keys(errors).length) return { ok: false, errors };
-  return { ok: true, value: { fullName, region: region!, school, grade: grade!, targetLevel, ...(examDate !== undefined ? { examDate } : {}) } };
+  return { ok: true, value: { fullName, region: region!, school, grade: grade!, targetLevel,
+    ...(examDate !== undefined ? { examDate } : {}), ...(district !== undefined ? { district } : {}) } };
 }
 
 /** Ko'rsatiladigan ism: anketa > Telegram ismi > username. */

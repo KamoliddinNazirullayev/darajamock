@@ -4,6 +4,7 @@ import { and, asc, desc, eq, isNotNull, ne, sql } from "drizzle-orm";
 import { attempts, exams, invites, users } from "@/db/schema";
 import { ApiError, type Db } from "./attempts";
 import { displayName, validateProfile } from "@/lib/profile";
+import { findDistrict } from "@/lib/districts";
 import { track } from "./monitor";
 
 const finished = ne(attempts.status, "in_progress");
@@ -77,6 +78,7 @@ export async function profile(db: Db, userId: number) {
     fullName: u.fullName,
     displayName: displayName(u),
     region: u.region,
+    district: u.district,
     school: u.school,
     grade: u.grade,
     targetLevel: u.targetLevel,
@@ -99,10 +101,12 @@ export async function overview(db: Db, userId: number) {
 export async function saveProfile(db: Db, userId: number, raw: unknown, now = new Date()) {
   const v = validateProfile(raw, tashkentDay(now));
   if (!v.ok) throw Object.assign(new ApiError(400, Object.values(v.errors)[0]), { fields: v.errors });
-  const [cur] = await db.select({ at: users.registeredAt }).from(users).where(eq(users.id, userId));
+  const [cur] = await db.select({ at: users.registeredAt, district: users.district }).from(users).where(eq(users.id, userId));
+  // viloyat o'zgarsa, eski tuman endi mos emas — tozalanadi
+  const district = v.value.district !== undefined ? v.value.district : findDistrict(v.value.region, cur?.district) ? cur!.district : null;
   await db
     .update(users)
-    .set({ ...v.value, registeredAt: cur?.at ?? now })
+    .set({ ...v.value, district, registeredAt: cur?.at ?? now })
     .where(eq(users.id, userId));
   if (!cur?.at) await track(db, userId, "profile_done", now);
   return profile(db, userId);
@@ -113,6 +117,15 @@ export async function setLanguage(db: Db, userId: number, value: unknown) {
   if (!isLang(value)) throw new ApiError(400, "Til noto'g'ri");
   await db.update(users).set({ language: value }).where(eq(users.id, userId));
   return { language: value };
+}
+
+/** Faqat tumanni o'zgartirish (reyting sahifasidan): joriy viloyatga mos bo'lishi kerak. */
+export async function setDistrict(db: Db, userId: number, value: unknown) {
+  const [u] = await db.select({ region: users.region }).from(users).where(eq(users.id, userId));
+  const district = typeof value === "string" && value ? value : null;
+  if (district && !findDistrict(u?.region, district)) throw new ApiError(400, "Tumanni tanlang");
+  await db.update(users).set({ district }).where(eq(users.id, userId));
+  return { district };
 }
 
 export async function setShowInRating(db: Db, userId: number, value: unknown) {
