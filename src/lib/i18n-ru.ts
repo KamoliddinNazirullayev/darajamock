@@ -197,7 +197,6 @@ export const RU: Record<string, string> = {
   "{n} urinish · eng yaxshi {best}": "попыток: {n} · лучший {best}",
   "Hali topshirilmagan": "Ещё не сдавали",
   "Birinchi imtihoningiz": "Ваш первый экзамен",
-  "{min} daqiqa, 45 topshiriq. Pastdagi \"Imtihonni boshlash\" tugmasini bosing — yakunlagach ball, daraja, mavzular tahlili va o'sish grafigi shu yerda chiqadi.": "{min} минут, 45 заданий. Нажмите «Начать экзамен» внизу — после завершения здесь появятся балл, уровень, разбор по темам и график прогресса.",
   "Oxirgi natija": "Последний результат",
   "{n} ball": "{n} б.",
   "vaqt tugagan": "время вышло",
@@ -673,4 +672,10 @@ export const RU: Record<string, string> = {
   "Asosiy": "Главная",
   // Tab bar 2
   "Xatolar": "Ошибки",
+  // Home redesign
+  "{n} topshiriq · {min} daqiqa · haqiqiy format": "{n} заданий · {min} минут · реальный формат",
+  "Variantni tanlang": "Выберите вариант",
+  "Tayyorgarlik bo'limlari": "Разделы подготовки",
+  "O'sish, bo'limlar, mavzular": "Рост, разделы, темы",
+  "{min} daqiqa, 45 topshiriq. Yuqoridagi \"Imtihonni boshlash\" tugmasini bosing — yakunlagach ball, daraja, mavzular tahlili va o'sish grafigi shu yerda chiqadi.": "{min} минут, 45 заданий. Нажмите «Начать экзамен» выше — после завершения здесь появятся балл, уровень, разбор по темам и график прогресса.",
 };

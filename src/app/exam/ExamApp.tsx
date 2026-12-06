@@ -394,6 +394,7 @@ export default function ExamApp() {
         onCards={() => { setBackTo("home"); setPhase("cards"); window.scrollTo(0, 0); }}
         onBadges={() => { setPhase("badges"); window.scrollTo(0, 0); }}
         onOpenProfile={() => { setPhase("profile"); window.scrollTo(0, 0); }}
+        onStats={() => { loadMe(); setPhase("stats"); window.scrollTo(0, 0); }}
         exams={exams}
         variant={variant}
         onSelectVariant={(v) => { setVariant(v); prefs.set("variant", v); }}

@@ -9,7 +9,7 @@ import { useState } from "react";
 import { Sheet } from "./Sheet";
 import { vname } from "@/lib/variants";
 import { T } from "@/lib/i18n";
-import { IconCheck, IconChevronRight, IconCloudCheck, IconInfo, IconListCheck, IconPencil, IconTarget, IconTimer, IconTrophy } from "./icons";
+import { IconBookmark, IconCards, IconChart, IconCheck, IconChevronRight, IconCloudCheck, IconInfo, IconListCheck, IconPencil, IconTarget, IconTimer, IconTrophy } from "./icons";
 
 const STRUCTURE = [
   { range: "1–32", title: "Test topshiriqlari", text: "To'rt variantdan bittasini tanlang" },
@@ -35,6 +35,7 @@ type Props = {
   onDaily: () => void;
   onNotebook: () => void;
   onOpenProfile: () => void;
+  onStats: () => void;
   onBadges?: () => void;
   onCards: () => void;
   exams: ExamInfo[] | null;
@@ -73,7 +74,7 @@ export function Chart({ items }: { items: HistoryItem[] }) {
   );
 }
 
-export function Home({ busy, me, profile, daily, tasks, onTask, onDaily, onNotebook, onCards, onOpenProfile, onBadges, exams, variant, onSelectVariant, onStart, onOpenResult, onPractice, onGoalChanged, onToggleRating }: Props) {
+export function Home({ busy, me, profile, daily, tasks, onTask, onDaily, onNotebook, onCards, onOpenProfile, onStats, onBadges, exams, variant, onSelectVariant, onStart, onOpenResult, onPractice, onGoalChanged, onToggleRating }: Props) {
   const [rules, setRules] = useState(false);
   const cur = exams?.find((e) => e.variantId === variant);
   const hist = me?.history ?? [];
@@ -117,14 +118,33 @@ export function Home({ busy, me, profile, daily, tasks, onTask, onDaily, onNoteb
         <div className="cols">
         <div className="col">
         <section className="hero">
-          <div className="eyebrow">{cur?.label ? T(cur.label) : vname(variant)}</div>
+          <div className="eyebrow">{T("Tarix · Milliy sertifikat")}</div>
           <h2 className="t-title2">{T("Tarix fanidan sinov imtihoni")}</h2>
-          <p>{T("Haqiqiy imtihon sharoitida o'zingizni sinab ko'ring.")}</p>
-          <div className="stats">
-            <div className="stat"><b>45</b><span>{T("topshiriq")}</span></div>
-            <div className="stat"><b>{cur?.durationMin ?? 90}</b><span>{T("daqiqa")}</span></div>
-            <div className="stat"><b>{cur?.best ?? "—"}</b><span>{cur?.best != null ? T("eng yaxshi") : T("maks. 75")}</span></div>
-          </div>
+          <p>{T("{n} topshiriq · {min} daqiqa · haqiqiy format", { n: 45, min: cur?.durationMin ?? 90 })}</p>
+
+          {exams && exams.length > 1 && (
+            <div className="vpick">
+              <div className="vpick-h">{T("Variantni tanlang")}</div>
+              <div className="vpick-row" role="radiogroup" aria-label={T("Variantlar")}>
+                {exams.map((e) => (
+                  <button key={e.variantId} type="button" role="radio" aria-checked={e.variantId === variant} aria-label={T(e.label)}
+                    className={`vtile${e.attempts ? " tried" : ""}${e.inProgress ? " live" : ""}`}
+                    onClick={() => { haptic.select(); onSelectVariant(e.variantId); }}>
+                    {e.label.match(/\d+/)?.[0] ?? e.variantId}
+                  </button>
+                ))}
+              </div>
+              <div className="vpick-info">
+                <b>{cur?.label ? T(cur.label) : vname(variant)}</b>
+                {" · "}
+                {cur?.inProgress ? T("Davom etmoqda") : cur?.attempts ? T("{n} urinish · eng yaxshi {best}", { n: cur.attempts, best: cur.best }) : T("Hali topshirilmagan")}
+              </div>
+            </div>
+          )}
+
+          <button className="hero-btn" onClick={start} disabled={busy}>
+            {busy ? <span className="spinner" style={{ width: 20, height: 20 }} /> : <><IconPencil size={20} /> {cur?.inProgress ? T("Davom ettirish") : T("Imtihonni boshlash")}</>}
+          </button>
         </section>
 
         <GoalCard onDaily={onDaily} onPractice={(t) => onPractice(t)} onStart={start} onChanged={onGoalChanged} />
@@ -174,52 +194,30 @@ export function Home({ busy, me, profile, daily, tasks, onTask, onDaily, onNoteb
         )}
 
         <section className="section">
-          <h2 className="section-h">{T("Mashq")}</h2>
-          <div className="group">
-            <button className="row with-icon" onClick={() => { haptic.tap(); onPractice(); }}>
-              <span className="tile bg-green"><IconTarget /></span>
-              <span className="grow">
-                <span style={{ display: "block" }}>{T("Mavzular bo'yicha mashq")}</span>
-                <span className="t-foot muted">{T("Vaqtsiz, javob darhol tekshiriladi")}</span>
-              </span>
-              <IconChevronRight className="chev" size={18} />
-            </button>
-            <button className="row with-icon" onClick={() => { haptic.tap(); onNotebook(); }}>
-              <span className="tile bg-red"><IconListCheck /></span>
-              <span className="grow">
-                <span style={{ display: "block" }}>{T("Xatolar daftari")}</span>
-                <span className="t-foot muted">{daily?.notebook ? T("Xato qilgan savollaringizni takrorlang") : T("Hozircha bo'sh")}</span>
-              </span>
-              {!!daily?.notebook && <span className="value">{daily.notebook}</span>}
-              <IconChevronRight className="chev" size={18} />
-            </button>
+          <h2 className="section-h">{T("Tayyorgarlik bo'limlari")}</h2>
+          <div className="prep-grid">
+            {[
+              { key: "practice", icon: <IconTarget />, color: "green", title: "Mavzular bo'yicha mashq", sub: "Vaqtsiz, javob darhol tekshiriladi", onClick: () => onPractice(), badge: 0 },
+              { key: "notebook", icon: <IconBookmark />, color: "red", title: "Xatolar daftari", sub: daily?.notebook ? "Xato qilgan savollaringizni takrorlang" : "Hozircha bo'sh", onClick: onNotebook, badge: daily?.notebook ?? 0 },
+              { key: "cards", icon: <IconCards />, color: "purple", title: "Sana kartochkalari", sub: "Voqea → yil", onClick: onCards, badge: daily?.cards?.due ?? 0 },
+              { key: "stats", icon: <IconChart />, color: "blue", title: "Statistika", sub: "O'sish, bo'limlar, mavzular", onClick: onStats, badge: 0 },
+            ].map((c) => (
+              <button key={c.key} className="prep-card" onClick={() => { haptic.tap(); c.onClick(); }}>
+                <span className={`prep-icon ${c.color}`}>{c.icon}</span>
+                {c.badge > 0 && <span className="cb-badge prep-badge">{c.badge > 99 ? "99+" : c.badge}</span>}
+                <b>{T(c.title)}</b>
+                <span>{T(c.sub)}</span>
+              </button>
+            ))}
           </div>
         </section>
         </div>
 
         <div className="col">
-        {exams && exams.length > 1 && (
-          <section className="section">
-            <h2 className="section-h">{T("Variantlar")} · {exams.length}</h2>
-            <div className="group choice-list" role="radiogroup">
-              {exams.map((e) => (
-                <button key={e.variantId} type="button" role="radio" aria-checked={e.variantId === variant} className="row" onClick={() => { haptic.select(); onSelectVariant(e.variantId); }}>
-                  <span className="grow">
-                    <span style={{ display: "block" }}>{T(e.label)}</span>
-                    <span className="t-foot muted">
-                      {e.inProgress ? T("Davom etmoqda") : e.attempts ? T("{n} urinish · eng yaxshi {best}", { n: e.attempts, best: e.best }) : T("Hali topshirilmagan")}
-                    </span>
-                  </span>
-                  <span className="radio">{e.variantId === variant && <IconCheck size={14} strokeWidth={3} />}</span>
-                </button>
-              ))}
-            </div>
-          </section>
-        )}
 
         {me && !last && (
           <EmptyState card icon="📝" tone="indigo" title={T("Birinchi imtihoningiz")}
-            text={T("{min} daqiqa, 45 topshiriq. Pastdagi \"Imtihonni boshlash\" tugmasini bosing — yakunlagach ball, daraja, mavzular tahlili va o'sish grafigi shu yerda chiqadi.", { min: cur?.durationMin ?? 90 })} />
+            text={T("{min} daqiqa, 45 topshiriq. Yuqoridagi \"Imtihonni boshlash\" tugmasini bosing — yakunlagach ball, daraja, mavzular tahlili va o'sish grafigi shu yerda chiqadi.", { min: cur?.durationMin ?? 90 })} />
         )}
 
         {last && (
@@ -281,13 +279,6 @@ export function Home({ busy, me, profile, daily, tasks, onTask, onDaily, onNoteb
         </div>
       </main>
 
-      <div className="dock">
-        <div>
-          <button className="btn filled block" onClick={start} disabled={busy}>
-            {busy ? <span className="spinner" style={{ width: 20, height: 20, borderTopColor: "#fff" }} /> : <><IconPencil size={20} /> {cur?.inProgress ? T("Davom ettirish") : T("Imtihonni boshlash")}</>}
-          </button>
-        </div>
-      </div>
 
       {rules && (
         <Sheet title={cur?.label ? T(cur.label) : T("Imtihon")} onClose={() => setRules(false)}>
