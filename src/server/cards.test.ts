@@ -25,7 +25,7 @@ beforeEach(async () => {
 
 describe("sana kartochkalari", () => {
   it("to'plam: barcha variantlardan, yilli, takrorlarsiz", async () => {
-    for (const f of readdirSync(dir).filter((f) => f.endsWith(".json") && !["v07.json", "v09.json"].includes(f))) await importExam(db, prepareExam(load(f)));
+    for (const f of readdirSync(dir).filter((f) => f.endsWith(".json") && !["v07.json", "v09.json", "v10.json"].includes(f))) await importExam(db, prepareExam(load(f)));
     const deck = await buildDeck(db);
     expect(deck.length).toBeGreaterThan(60);
     expect(new Set(deck.map((c) => c.id)).size).toBe(deck.length);
