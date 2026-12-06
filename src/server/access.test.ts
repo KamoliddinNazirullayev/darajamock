@@ -4,8 +4,8 @@ import { PGlite } from "@electric-sql/pglite";
 import { drizzle } from "drizzle-orm/pglite";
 import { migrate } from "drizzle-orm/pglite/migrator";
 import { eq } from "drizzle-orm";
-import { invites } from "@/db/schema";
-import type { Db } from "./attempts";
+import { invites, users } from "@/db/schema";
+import { upsertUser, type Db } from "./attempts";
 import {
   accessMode, adminIds, createInvite, disableInvite, generateCode, hasAccess, listInvites, normalizeCode, redeemInvite,
 } from "./access";
@@ -74,6 +74,14 @@ describe("taklif kodlari", () => {
     expect(await redeemInvite(db, { id: 1 }, "YOQ-KOD1")).toBe("invalid");
     expect(await redeemInvite(db, { id: 1 }, "!!")).toBe("invalid");
     expect(await disableInvite(db, "YOQ-KOD1")).toBe(false);
+  });
+
+  it("ochiq rejimda ilovadan oldin kirgan o'quvchi ham guruh havolasi bilan guruhga qo'shiladi", async () => {
+    const inv = await createInvite(db, { maxUses: 5, note: "9-B" });
+    await upsertUser(db, { id: 7 }); // Mini App'ni kodsiz ochgan (ochiq rejim)
+    expect(await redeemInvite(db, { id: 7 }, inv.code)).toBe("granted");
+    const [u] = await db.select().from(users).where(eq(users.telegramId, 7));
+    expect(u.inviteCode).toBe(inv.code);
   });
 
   it("open rejimi va adminlar kodsiz kiradi", async () => {

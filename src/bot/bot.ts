@@ -229,10 +229,11 @@ export function createBot({ token, webAppUrl, access, reports, parents, langOf, 
   }
 
   pm.on("message", async (ctx) => {
-    const { L, keyboard } = await say(ctx.from);
-    if (await has(ctx.from)) return ctx.reply(L(TEXTS.fallback), { reply_markup: keyboard() });
+    // Kod kirish bor bo'lsa ham ishlatiladi (ochiq rejimda guruhga qo'shilish uchun)
     const text = ctx.message.text ?? "";
     if (looksLikeCode(text)) return redeemAndReply(ctx, text.trim());
+    const { L, keyboard } = await say(ctx.from);
+    if (await has(ctx.from)) return ctx.reply(L(TEXTS.fallback), { reply_markup: keyboard() });
     return ctx.reply(L(TEXTS.closed));
   });
 
