@@ -10,6 +10,7 @@ import { importExam } from "./import";
 import { exams, questions } from "./schema";
 
 const json = JSON.parse(readFileSync(path.join(__dirname, "../../data/exams/v07.json"), "utf-8"));
+const ru = JSON.parse(readFileSync(path.join(__dirname, "../../data/exams/ru/v07.json"), "utf-8"));
 
 async function freshDb() {
   const db = drizzle(new PGlite());
@@ -51,5 +52,26 @@ describe("importExam (PGlite)", () => {
     expect((q4.answerKey as { years: number[] }).years).toEqual([1914, 1891, 1881, 1912, 1910, 1882]);
     const q32 = (await db.select().from(questions).where(eq(questions.label, "32")))[0];
     expect(JSON.stringify(q32.payload)).not.toMatch(/XIII-VIII/);
+  });
+
+  it("ruscha tarjima: panelda tahrirlangan savolga ham qo'shiladi, o'zbekcha tahrir saqlanadi", async () => {
+    const db = await freshDb();
+    await importExam(db, prepareExam(json));
+    const [q37] = await db.select().from(questions).where(eq(questions.label, "37"));
+    const p = q37.payload as any;
+    await db.update(questions).set({ payload: { ...p, stem: "Tahrirlangan matn" }, editedAt: new Date() }).where(eq(questions.id, q37.id));
+
+    const res = await importExam(db, prepareExam(json, ru));
+    expect(res.keptEdited).toBe(1);
+    const [after] = await db.select().from(questions).where(eq(questions.id, q37.id));
+    const ap = after.payload as any;
+    expect(ap.stem).toBe("Tahrirlangan matn");
+    expect(ap.ru.stem).toMatch(/Конституция/);
+    expect(JSON.stringify(ap)).not.toContain('"accepted"');
+    const acc = (after.answerKey as any).parts.find((x: any) => x.label === "a").accepted;
+    expect(acc).toEqual(expect.arrayContaining(["Perlar", "Палата пэров"]));
+
+    const [q1] = await db.select().from(questions).where(eq(questions.label, "1"));
+    expect((q1.payload as any).ru.stem).toMatch(/^Определите/);
   });
 });
