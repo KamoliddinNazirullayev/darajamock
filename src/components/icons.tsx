@@ -85,3 +85,6 @@ export const IconCards = (p: P) => (
 export const IconBolt = (p: P) => (
   <svg {...base(p)}><path d="M13 2.5 4.5 13.5H12l-1 8 8.5-11H12Z" /></svg>
 );
+export const IconUser = (p: P) => (
+  <svg {...base(p)}><circle cx="12" cy="8.5" r="4" /><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0" /></svg>
+);

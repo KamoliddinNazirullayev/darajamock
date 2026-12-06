@@ -5,7 +5,7 @@ import { haptic, prefs, setThemePref } from "@/lib/tg";
 import { Avatar } from "./Account";
 import { T } from "@/lib/i18n";
 import {
-  IconBolt, IconBookmark, IconCards, IconChart, IconDoc, IconFlag, IconHome, IconListCheck, IconMoon, IconSidebar, IconStar, IconSun, IconTarget, IconTrophy,
+  IconBolt, IconBookmark, IconCards, IconChart, IconDoc, IconFlag, IconHome, IconListCheck, IconMoon, IconSidebar, IconStar, IconSun, IconTarget, IconTrophy, IconUser,
 } from "./icons";
 
 /** Yon menyudan ochiladigan sahifalar (ExamApp phase nomlari bilan bir xil). */
@@ -20,6 +20,20 @@ const TITLES: Record<string, string> = {
 };
 /** Qaysi menyu bandi faol: ichki sahifalar ota bandini yoritadi. */
 const ACTIVE: Record<string, NavId> = { result: "results", editProfile: "profile" };
+
+/** Telefon/planshet pastki tab paneli (<1024px). Profil menyusidagi sahifalar "Profil" tabini yoritadi. */
+const TABS: Array<{ id: NavId; label: string; icon: ReactNode }> = [
+  { id: "home", label: "Asosiy", icon: <IconHome /> },
+  { id: "practice", label: "Mashq", icon: <IconTarget /> },
+  // "Kunlik test" tab emas: ochilishi bilan 15 daqiqalik taymer boshlanadi (bosh sahifadagi "Bugun" blokidan)
+  { id: "notebook", label: "Xatolar", icon: <IconBookmark /> },
+  { id: "results", label: "Natijalar", icon: <IconListCheck /> },
+  { id: "profile", label: "Profil", icon: null },
+];
+const TAB_OF: Record<string, NavId> = {
+  result: "results", cards: "home", daily: "home",
+  stats: "profile", badges: "profile", saved: "profile", reports: "profile", teacher: "profile", admin: "profile", editProfile: "profile",
+};
 
 /**
  * Kompyuter (≥1024px) uchun ilova qobig'i: chapda guruhlangan yon menyu, tepada sahifa nomi va tezkor tugmalar.
@@ -36,6 +50,9 @@ export function Shell({ phase, profile, streak, notebook, isTeacher, isEditor, o
     setDark(document.documentElement.dataset.theme === "dark");
   }, []);
   const active = ACTIVE[phase] ?? (phase as NavId);
+  const tab = TAB_OF[phase] ?? (phase as NavId);
+  /** tab ildiz sahifasi: yuqoridagi "Orqaga" ortiqcha (telefonda ham) */
+  const isRoot = TABS.some((t) => t.id === phase);
 
   const groups: Array<{ title?: string; items: Item[] }> = [
     { items: [
@@ -64,7 +81,7 @@ export function Shell({ phase, profile, streak, notebook, isTeacher, isEditor, o
   const toggleTheme = () => { const next = dark ? "light" : "dark"; setThemePref(next); setDark(!dark); };
 
   return (
-    <div className={`shell${collapsed ? " collapsed" : ""}`}>
+    <div className={`shell${collapsed ? " collapsed" : ""}${isRoot ? " tab-root" : ""}`}>
       <aside className="side" aria-label={T("Menyu")}>
         <button className="side-brand" onClick={() => go("home")} title="DARAJA">
           <span className="brand-mark">D</span>
@@ -103,6 +120,19 @@ export function Shell({ phase, profile, streak, notebook, isTeacher, isEditor, o
         </header>
         {children}
       </div>
+
+      <nav className="tabbar" aria-label={T("Menyu")}>
+        {TABS.map((t) => (
+          <button key={t.id} className={`tab${tab === t.id ? " on" : ""}`} aria-current={tab === t.id ? "page" : undefined}
+            onClick={() => { if (phase === t.id) window.scrollTo({ top: 0, behavior: "smooth" }); else go(t.id); }}>
+            <span className="tab-icon">
+              {t.id === "profile" ? (profile ? <Avatar p={profile} size={26} /> : <IconUser />) : t.icon}
+              {t.id === "notebook" && notebook > 0 && <span className="tab-badge">{notebook > 99 ? "99+" : notebook}</span>}
+            </span>
+            <span className="tab-label">{T(t.label)}</span>
+          </button>
+        ))}
+      </nav>
     </div>
   );
 }

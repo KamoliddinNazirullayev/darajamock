@@ -669,4 +669,8 @@ export const RU: Record<string, string> = {
   "DARAJA hozir yopiq pilot rejimida. Kirish uchun botga taklif havolasi orqali kiring yoki taklif kodini yuboring.": "DARAJA сейчас в закрытом пилотном режиме. Для входа откройте бота по ссылке-приглашению или отправьте код приглашения.",
   // Rating
   "Ishtirokchi": "Участник",
+  // Tab bar
+  "Asosiy": "Главная",
+  // Tab bar 2
+  "Xatolar": "Ошибки",
 };
