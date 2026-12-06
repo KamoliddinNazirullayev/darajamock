@@ -53,7 +53,7 @@ export async function reportErrorSafe(getDb: () => Db, route: string, e: unknown
   try { await reportError(getDb(), route, e); } catch (x) { console.error("MONITOR XATOSI:", x); }
 }
 
-export type EventName = "app_open" | "profile_done" | "blits_done" | "exam_started" | "exam_finished";
+export type EventName = "app_open" | "profile_done" | "blits_done" | "exam_started" | "exam_finished" | "guide_sent";
 
 /** Hodisani yozadi (foydalanuvchi + hodisa + kun bo'yicha bir marta). */
 export async function track(db: Db, userId: number, name: EventName, now = new Date()) {

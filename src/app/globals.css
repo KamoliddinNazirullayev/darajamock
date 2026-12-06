@@ -1018,3 +1018,7 @@ button.row:active { background: color-mix(in srgb, var(--tint) 10%, transparent)
 .bc svg { display: block; overflow: visible; touch-action: pan-y; }
 .aud-h { margin: 14px 0 6px 4px; font-weight: 600; letter-spacing: .4px; text-transform: uppercase; }
 .founder .mini-stats + .mini-stats { margin-top: 10px; }
+
+/* --- Qo'llanmalar --- */
+.prep-card.wide { grid-column: 1 / -1; }
+.pill-btn { flex: none; padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; color: var(--tint); background: color-mix(in srgb, var(--tint) 14%, transparent); }

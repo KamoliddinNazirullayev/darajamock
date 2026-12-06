@@ -70,6 +70,7 @@ export type AdminGroup = {
   teacher: { telegramId: number; name: string } | null; link: string | null; teacherLink: string | null;
 };
 export type FounderDto = import("@/server/founder").FounderStats;
+export type GuideSection = { id: string; title: string; items: Array<{ id: string; title: string; description: string | null; available: boolean; sizeKb: number | null }> };
 export type ParentsDto = { parents: Array<{ id: number; name: string; since: string }>; code: { code: string; expiresAt: string } | null; max: number; link: string | null; startCommand: string | null };
 export type Badge = { id: string; emoji: string; title: string; desc: string; earned: boolean; earnedAt: string | null; progress: number; goal: number };
 export type GoalPlanItem = { id: "daily" | "exam" | "practice"; title: string; done: number; target: number; unit: string; topic?: string | null };
@@ -163,6 +164,17 @@ export const api = {
   cards: () => call<CardsOverview>("/api/cards"),
   badges: () => call<BadgesDto>("/api/badges"),
   badgesSeen: () => call<{ ok: true }>("/api/badges/seen", { method: "POST" }),
+  guides: () => call<{ sections: GuideSection[] }>("/api/guides"),
+  sendGuide: (id: string) => call<{ ok: true }>(`/api/guides/${encodeURIComponent(id)}`, { method: "POST" }),
+  /** brauzerda yuklab olish (Authorization sarlavhasi bilan, shuning uchun oddiy havola emas) */
+  downloadGuide: async (id: string, fileName: string) => {
+    const res = await fetch(`/api/guides/${encodeURIComponent(id)}`, { headers: headers() });
+    if (!res.ok) throw new Error(T(((await res.json().catch(() => ({}))) as { error?: string }).error ?? "Xatolik"));
+    const url = URL.createObjectURL(await res.blob());
+    const a = document.createElement("a");
+    a.href = url; a.download = fileName; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10_000);
+  },
   parents: () => call<ParentsDto>("/api/parents"),
   parentCode: () => call<ParentsDto>("/api/parents", { method: "POST" }),
   removeParent: (id: number) => call<ParentsDto>("/api/parents", { method: "DELETE", body: JSON.stringify({ id }) }),

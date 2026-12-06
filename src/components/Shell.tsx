@@ -9,12 +9,12 @@ import {
 } from "./icons";
 
 /** Yon menyudan ochiladigan sahifalar (ExamApp phase nomlari bilan bir xil). */
-export type NavId = "home" | "practice" | "daily" | "cards" | "results" | "stats" | "notebook" | "saved" | "reports" | "badges" | "teacher" | "groups" | "founder" | "admin" | "profile";
+export type NavId = "home" | "practice" | "daily" | "cards" | "results" | "stats" | "notebook" | "saved" | "reports" | "badges" | "teacher" | "groups" | "founder" | "guides" | "admin" | "profile";
 
 type Item = { id: NavId; label: string; icon: ReactNode; count?: number };
 
 const TITLES: Record<string, string> = {
-  home: "Bosh sahifa", practice: "Mashq", daily: "Kunlik test", blits: "Diagnostika", cards: "Sana kartochkalari", results: "Natijalarim", result: "Natija",
+  home: "Bosh sahifa", practice: "Mashq", daily: "Kunlik test", blits: "Diagnostika", cards: "Sana kartochkalari", guides: "Qo'llanmalar", results: "Natijalarim", result: "Natija",
   stats: "Statistika", notebook: "Xatolar daftari", saved: "Saqlanganlar", reports: "Mening xabarlarim", badges: "Yutuqlar",
   teacher: "O'qituvchi paneli", groups: "Guruhlar", founder: "Asoschi paneli", admin: "Kontent paneli", profile: "Profil", editProfile: "Profilni tahrirlash",
 };
@@ -31,7 +31,7 @@ const TABS: Array<{ id: NavId; label: string; icon: ReactNode }> = [
   { id: "profile", label: "Profil", icon: null },
 ];
 const TAB_OF: Record<string, NavId> = {
-  result: "results", cards: "home", daily: "home", blits: "home",
+  result: "results", cards: "home", guides: "home", daily: "home", blits: "home",
   stats: "profile", badges: "profile", saved: "profile", reports: "profile", teacher: "profile", groups: "profile", founder: "profile", admin: "profile", editProfile: "profile",
 };
 
@@ -60,6 +60,7 @@ export function Shell({ phase, profile, streak, notebook, isTeacher, isEditor, i
       { id: "practice", label: "Mashq", icon: <IconTarget /> },
       { id: "daily", label: "Kunlik test", icon: <IconBolt /> },
       { id: "cards", label: "Sana kartochkalari", icon: <IconCards /> },
+      { id: "guides", label: "Qo'llanmalar", icon: <IconDoc /> },
     ] },
     { title: "Mening o'qishim", items: [
       { id: "results", label: "Natijalarim", icon: <IconListCheck /> },
