@@ -134,6 +134,13 @@
       "when": 1796566359505,
       "tag": "0018_session_kind",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1796567345707,
+      "tag": "0019_teacher_token",
+      "breakpoints": true
     }
   ]
 }

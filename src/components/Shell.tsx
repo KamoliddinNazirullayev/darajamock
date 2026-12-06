@@ -9,14 +9,14 @@ import {
 } from "./icons";
 
 /** Yon menyudan ochiladigan sahifalar (ExamApp phase nomlari bilan bir xil). */
-export type NavId = "home" | "practice" | "daily" | "cards" | "results" | "stats" | "notebook" | "saved" | "reports" | "badges" | "teacher" | "admin" | "profile";
+export type NavId = "home" | "practice" | "daily" | "cards" | "results" | "stats" | "notebook" | "saved" | "reports" | "badges" | "teacher" | "groups" | "admin" | "profile";
 
 type Item = { id: NavId; label: string; icon: ReactNode; count?: number };
 
 const TITLES: Record<string, string> = {
   home: "Bosh sahifa", practice: "Mashq", daily: "Kunlik test", blits: "Diagnostika", cards: "Sana kartochkalari", results: "Natijalarim", result: "Natija",
   stats: "Statistika", notebook: "Xatolar daftari", saved: "Saqlanganlar", reports: "Mening xabarlarim", badges: "Yutuqlar",
-  teacher: "O'qituvchi paneli", admin: "Kontent paneli", profile: "Profil", editProfile: "Profilni tahrirlash",
+  teacher: "O'qituvchi paneli", groups: "Guruhlar", admin: "Kontent paneli", profile: "Profil", editProfile: "Profilni tahrirlash",
 };
 /** Qaysi menyu bandi faol: ichki sahifalar ota bandini yoritadi. */
 const ACTIVE: Record<string, NavId> = { result: "results", editProfile: "profile", blits: "home" };
@@ -32,15 +32,15 @@ const TABS: Array<{ id: NavId; label: string; icon: ReactNode }> = [
 ];
 const TAB_OF: Record<string, NavId> = {
   result: "results", cards: "home", daily: "home", blits: "home",
-  stats: "profile", badges: "profile", saved: "profile", reports: "profile", teacher: "profile", admin: "profile", editProfile: "profile",
+  stats: "profile", badges: "profile", saved: "profile", reports: "profile", teacher: "profile", groups: "profile", admin: "profile", editProfile: "profile",
 };
 
 /**
  * Kompyuter (≥1024px) uchun ilova qobig'i: chapda guruhlangan yon menyu, tepada sahifa nomi va tezkor tugmalar.
  * Telefon va planshetda CSS orqali yashirin — sahifalar avvalgidek ishlaydi. Imtihon yechish ekrani qobiqsiz.
  */
-export function Shell({ phase, profile, streak, notebook, isTeacher, isEditor, onNav, children }: {
-  phase: string; profile: ProfileDto | null; streak: number; notebook: number; isTeacher: boolean; isEditor: boolean;
+export function Shell({ phase, profile, streak, notebook, isTeacher, isEditor, isAdmin = false, onNav, children }: {
+  phase: string; profile: ProfileDto | null; streak: number; notebook: number; isTeacher: boolean; isEditor: boolean; isAdmin?: boolean;
   onNav: (id: NavId) => void; children: ReactNode;
 }) {
   const [collapsed, setCollapsed] = useState(false);
@@ -72,6 +72,7 @@ export function Shell({ phase, profile, streak, notebook, isTeacher, isEditor, o
   ];
   const admin: Item[] = [
     ...(isTeacher ? [{ id: "teacher" as const, label: "O'qituvchi paneli", icon: <IconDoc /> }] : []),
+    ...(isAdmin ? [{ id: "groups" as const, label: "Guruhlar", icon: <IconUser /> }] : []),
     ...(isEditor ? [{ id: "admin" as const, label: "Kontent paneli", icon: <IconFlag /> }] : []),
   ];
   if (admin.length) groups.push({ title: "Boshqaruv", items: admin });

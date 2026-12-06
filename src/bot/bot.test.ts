@@ -119,6 +119,11 @@ describe("bot: yopiq pilot (taklif kodlari)", () => {
         { code: "DRJ-OFF222", maxUses: 5, usedCount: 5, disabled: true, note: null },
       ],
       disableInvite: async (code) => code.toUpperCase() === "DRJ-AAAA22",
+      claimTeacher: async (u, payload) => {
+        if (payload !== "t_GOODTOKEN1") return { status: "invalid" };
+        granted.add(u.id);
+        return { status: "ok", note: "11-A" };
+      },
     };
     const bot = createBot({ token: "123:TEST", webAppUrl: URL, access, botInfo: BOT_INFO as never });
     const calls: Call[] = [];
@@ -151,6 +156,16 @@ describe("bot: yopiq pilot (taklif kodlari)", () => {
     expect(webAppUrlOf(t.calls[0])).toBe(URL);
     await t.send("/start");
     expect(t.calls[1].payload.text).toBe(TEXTS.start);
+  });
+
+  it("/start t_TOKEN o'qituvchini guruhga biriktiradi; eskirgan havola rad etiladi", async () => {
+    const t = setupWithAccess();
+    await t.send("/start t_GOODTOKEN1", 50);
+    expect(t.calls[0].payload.text).toContain("«11-A»");
+    expect(webAppUrlOf(t.calls[0])).toBe(URL);
+    await t.send("/start t_OLDTOKEN22", 51);
+    expect(t.calls[1].payload.text).toBe(TEXTS.teacherInvalid);
+    expect(hasButton(t.calls[1])).toBe(false);
   });
 
   it("kodni oddiy xabar sifatida yuborish ham ishlaydi (kichik harf bilan)", async () => {
