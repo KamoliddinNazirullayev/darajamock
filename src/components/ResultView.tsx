@@ -64,7 +64,7 @@ export function ResultView({ r, onHome, onReport, targetLevel, allowPdf = true, 
             <svg viewBox="0 0 196 196">
               <defs>
                 <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stopColor="#5AC8FA" /><stop offset="55%" stopColor="#007AFF" /><stop offset="100%" stopColor="#AF52DE" />
+                  <stop offset="0%" stopColor="#7DD3FC" /><stop offset="55%" stopColor="#4C8DFF" /><stop offset="100%" stopColor="#2448D8" />
                 </linearGradient>
               </defs>
               <circle className="track" cx="98" cy="98" r={R} fill="none" strokeWidth="16" />

@@ -68,7 +68,7 @@ export function PracticeView({ onExit, onReport, topic }: { onExit: () => void; 
             {topics?.map((t) => (
               <button className="row" key={t.id} onClick={() => pick(t.id, t.label)} disabled={busy}>
                 <span className="grow">{T(t.label)}</span>
-                <span className="value">{t.count}</span>
+                <span className="value num">{t.count}</span>
                 <IconChevronRight className="chev" size={18} />
               </button>
             ))}

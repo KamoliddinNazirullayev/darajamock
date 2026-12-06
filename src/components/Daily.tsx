@@ -219,7 +219,7 @@ export function NotebookView({ onExit, onDaily }: { onExit: () => void; onDaily?
             <div className="group">
               {nb.topics.map((t) => (
                 <button className="row" key={t.id} onClick={() => startReview(t.id === "other" ? undefined : t.id)}>
-                  <span className="grow">{T(t.label)}</span><span className="value">{t.count}</span><IconChevronRight className="chev" size={18} />
+                  <span className="grow">{T(t.label)}</span><span className="value num">{t.count}</span><IconChevronRight className="chev" size={18} />
                 </button>
               ))}
             </div>

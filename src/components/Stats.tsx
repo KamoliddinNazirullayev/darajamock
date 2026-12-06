@@ -148,12 +148,13 @@ export function ResultsListView({ history, onBack, onOpen, onExam }: { history: 
         <section className="section">
           <div className="group">
             {list.map((h) => (
-              <button className="row" key={h.attemptId} onClick={() => { haptic.tap(); onOpen(h.attemptId); }}>
+              <button className="row result-row" key={h.attemptId} onClick={() => { haptic.tap(); onOpen(h.attemptId); }}>
+                <span className={`score-orb ${h.scaledScore >= 45 ? "hi" : h.scaledScore >= 26 ? "mid" : "lo"}`}>{h.scaledScore}</span>
                 <span className="grow">
-                  <span style={{ display: "block" }}>{T("{n} ball", { n: h.scaledScore })} · {h.level ?? "—"}</span>
-                  <span className="t-foot muted">{vname(h.variantId)}{h.status === "expired" ? ` · ${T("vaqt tugagan")}` : ""}</span>
+                  <span className="rr-title">{vname(h.variantId)}</span>
+                  <span className="t-foot muted">{fmtDate(h.submittedAt)}{h.status === "expired" ? ` · ${T("vaqt tugagan")}` : ""}</span>
                 </span>
-                <span className="t-foot muted">{fmtDate(h.submittedAt)}</span>
+                {h.level && <span className="lvl-chip">{h.level}</span>}
                 <IconChevronRight className="chev" size={16} />
               </button>
             ))}
