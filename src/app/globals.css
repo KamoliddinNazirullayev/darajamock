@@ -688,3 +688,41 @@ dl { margin: 0; } dl > div { display: flex; gap: 10px; margin: 6px 0; } dt { fon
 
 /* ---- Til tanlash (tanishtiruv) ---- */
 .lang-switch { max-width: 260px; margin: 0 auto 18px; }
+
+/* ---------- Telefon/planshet: pastki tab paneli (<1024px). Kompyuterda yon menyu ---------- */
+.tabbar { display: none; }
+@media (max-width: 1023px) {
+  .shell { --tabbar: 54px; }
+  .shell .tabbar {
+    display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 22;
+    padding: 0 max(6px, env(safe-area-inset-left)) var(--bottom);
+    background: var(--material); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px);
+    border-top: .5px solid var(--sep);
+  }
+  .tab {
+    flex: 1; min-width: 0; height: var(--tabbar); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    border: 0; background: none; color: var(--label-2); font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  }
+  .tab.on { color: var(--tint); }
+  .tab:active .tab-icon { transform: scale(.9); }
+  .tab-icon { position: relative; display: grid; place-items: center; width: 28px; height: 28px; transition: transform .15s var(--ease); }
+  .tab-icon svg { width: 25px; height: 25px; }
+  .tab.on .tab-icon svg { stroke-width: 2.3; }
+  .tab-icon .avatar { border-radius: 50%; }
+  .tab.on .tab-icon .avatar { box-shadow: 0 0 0 2px var(--bg), 0 0 0 3.5px var(--tint); }
+  .tab-badge { position: absolute; top: -3px; left: 17px; min-width: 17px; padding: 0 5px; border-radius: 99px; background: var(--red); color: #fff; font-size: 11px; font-weight: 600; line-height: 17px; text-align: center; font-variant-numeric: tabular-nums; white-space: nowrap; box-shadow: 0 0 0 1.5px var(--bg); }
+  .tab-label { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 10.5px; font-weight: 500; letter-spacing: .1px; }
+
+  /* kontent va pastki tugmalar tab paneli ustida */
+  .shell .screen { padding-bottom: calc(var(--bottom) + var(--tabbar) + 120px); }
+  .shell .exam-body { padding-bottom: calc(var(--bottom) + var(--tabbar) + 110px); }
+  .shell .dock { bottom: calc(var(--bottom) + var(--tabbar)); padding-bottom: 12px; }
+  .shell .toast { bottom: calc(var(--bottom) + var(--tabbar) + 96px); }
+  .shell .state { min-height: calc(100dvh - var(--tabbar)); }
+  .shell.tab-root .back-btn { display: none; }
+  .shell.tab-root .screen { padding-top: calc(var(--top) + 20px); }
+
+  /* diqqat ekranlari (o'z navbar'i bor: mashq savollari, kunlik test, kartochkalar) — tab paneli yashirin */
+  .shell:has(.navbar) { --tabbar: 0px; }
+  .shell:has(.navbar) .tabbar { display: none; }
+}
