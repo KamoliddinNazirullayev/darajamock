@@ -69,6 +69,7 @@ export type AdminGroup = {
   code: string; note: string | null; maxUses: number; usedCount: number; disabled: boolean; createdAt: string;
   teacher: { telegramId: number; name: string } | null; link: string | null; teacherLink: string | null;
 };
+export type FounderDto = import("@/server/founder").FounderStats;
 export type ParentsDto = { parents: Array<{ id: number; name: string; since: string }>; code: { code: string; expiresAt: string } | null; max: number; link: string | null; startCommand: string | null };
 export type Badge = { id: string; emoji: string; title: string; desc: string; earned: boolean; earnedAt: string | null; progress: number; goal: number };
 export type GoalPlanItem = { id: "daily" | "exam" | "practice"; title: string; done: number; target: number; unit: string; topic?: string | null };
@@ -170,6 +171,7 @@ export const api = {
   notebookQuestions: (topic?: string) => call<Array<QuestionDto & { streak: number }>>(`/api/notebook/questions${topic ? `?topic=${encodeURIComponent(topic)}` : ""}`),
   notebookCheck: (variantId: string, label: string, answers: Record<string, string>) => call<NotebookCheck>("/api/notebook/check", { method: "POST", body: JSON.stringify({ variantId, label, answers }) }),
   admin: () => call<{ role: "admin" | "teacher"; exams: AdminExam[] }>("/api/admin"),
+  founder: (days: number) => call<FounderDto>(`/api/admin/founder?days=${days}`),
   groups: () => call<{ groups: AdminGroup[] }>("/api/admin/groups"),
   createGroup: (note: string, maxUses: number) => call<{ code: string; groups: AdminGroup[] }>("/api/admin/groups", { method: "POST", body: JSON.stringify({ note, maxUses }) }),
   updateGroup: (code: string, body: { note?: string; maxUses?: number; disabled?: boolean }) => call<{ groups: AdminGroup[] }>(`/api/admin/groups/${encodeURIComponent(code)}`, { method: "PATCH", body: JSON.stringify(body) }),
