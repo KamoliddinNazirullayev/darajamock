@@ -67,7 +67,7 @@ describe("voronka, kunlik hisobot, /health", () => {
     const next = new Date(T0.getTime() + 86400_000);
     const r = await dailyReport(db, next);
     expect(r.day).toBe("2026-12-01");
-    expect(r.funnel).toEqual({ app_open: 1, profile_done: 1, exam_started: 1, exam_finished: 1 });
+    expect(r.funnel).toEqual({ app_open: 1, profile_done: 1, blits_done: 0, exam_started: 1, exam_finished: 1 });
     expect(r.attempts).toMatchObject({ started: 1, finished: 1 });
     expect(r.errors).toBe(1);
     expect(r.text).toContain("100%");

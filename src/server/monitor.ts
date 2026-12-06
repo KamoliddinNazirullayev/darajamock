@@ -53,7 +53,7 @@ export async function reportErrorSafe(getDb: () => Db, route: string, e: unknown
   try { await reportError(getDb(), route, e); } catch (x) { console.error("MONITOR XATOSI:", x); }
 }
 
-export type EventName = "app_open" | "profile_done" | "exam_started" | "exam_finished";
+export type EventName = "app_open" | "profile_done" | "blits_done" | "exam_started" | "exam_finished";
 
 /** Hodisani yozadi (foydalanuvchi + hodisa + kun bo'yicha bir marta). */
 export async function track(db: Db, userId: number, name: EventName, now = new Date()) {
@@ -98,7 +98,7 @@ export async function dailyReport(db: Db, now = new Date()) {
   const funnelRows = await db.select({ name: events.name, n: sql<number>`count(distinct ${events.userId})::int` }).from(events).where(eq(events.day, day)).groupBy(events.name);
   const f = Object.fromEntries(funnelRows.map((r) => [r.name, r.n])) as Record<string, number>;
   const pct = (x: number, y: number) => (y ? `${Math.round((x / y) * 100)}%` : "—");
-  const funnel = { app_open: f.app_open ?? 0, profile_done: f.profile_done ?? 0, exam_started: f.exam_started ?? 0, exam_finished: f.exam_finished ?? 0 };
+  const funnel = { app_open: f.app_open ?? 0, profile_done: f.profile_done ?? 0, blits_done: f.blits_done ?? 0, exam_started: f.exam_started ?? 0, exam_finished: f.exam_finished ?? 0 };
   const text = [
     `📈 Kunlik hisobot — ${day.split("-").reverse().join(".")}`,
     "",
@@ -109,7 +109,7 @@ export async function dailyReport(db: Db, now = new Date()) {
     `Server xatolari: ${errors}`,
     "",
     "Voronka (noyob foydalanuvchilar):",
-    `ochgan ${funnel.app_open} → profil ${funnel.profile_done} (${pct(funnel.profile_done, funnel.app_open)}) → boshlagan ${funnel.exam_started} (${pct(funnel.exam_started, funnel.app_open)}) → yakunlagan ${funnel.exam_finished} (${pct(funnel.exam_finished, funnel.exam_started)})`,
+    `ochgan ${funnel.app_open} → profil ${funnel.profile_done} (${pct(funnel.profile_done, funnel.app_open)}) → blits ${funnel.blits_done} (${pct(funnel.blits_done, funnel.app_open)}) → boshlagan ${funnel.exam_started} (${pct(funnel.exam_started, funnel.app_open)}) → yakunlagan ${funnel.exam_finished} (${pct(funnel.exam_finished, funnel.exam_started)})`,
     "",
     "Natijalar taxminiy (rasmiy Rasch emas).",
   ].join("\n");
