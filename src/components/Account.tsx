@@ -174,7 +174,7 @@ function MenuRow({ tile, icon, label, sub, value, onClick }: { tile: string; ico
 const THEMES: Array<[ThemePref, string]> = [["auto", "Avtomatik"], ["light", "Yorug'"], ["dark", "Qorong'i"]];
 
 /** Profil: guruhlangan menyu — o'qishim, odatlar, ota-ona, sozlamalar. */
-export function ProfileView({ p, history, onEdit, onBack, onOpenAdmin, onOpenTeacher, onOpenGroups, daily, onToggleReminder, nav }: { p: ProfileDto; history: HistoryItem[]; onEdit: () => void; onBack: () => void; onOpenAdmin?: () => void; onOpenTeacher?: () => void; onOpenGroups?: () => void; daily?: DailyOverview | null; onToggleReminder?: (v: boolean) => void; nav: Nav }) {
+export function ProfileView({ p, history, onEdit, onBack, onOpenAdmin, onOpenTeacher, onOpenGroups, onOpenFounder, daily, onToggleReminder, nav }: { p: ProfileDto; history: HistoryItem[]; onEdit: () => void; onBack: () => void; onOpenAdmin?: () => void; onOpenTeacher?: () => void; onOpenGroups?: () => void; onOpenFounder?: () => void; daily?: DailyOverview | null; onToggleReminder?: (v: boolean) => void; nav: Nav }) {
   const [badges, setBadges] = useState<{ earned: number; total: number } | null>(null);
   const [reports, setReports] = useState<{ total: number; fresh: number } | null>(null);
   const [theme, setTheme] = useState<ThemePref>("auto");
@@ -288,11 +288,12 @@ export function ProfileView({ p, history, onEdit, onBack, onOpenAdmin, onOpenTea
         </div>
       </section>
 
-      {(onOpenTeacher || onOpenAdmin || onOpenGroups) && (
+      {(onOpenTeacher || onOpenAdmin || onOpenGroups || onOpenFounder) && (
         <section className="section">
           <h2 className="section-h">{T("Boshqaruv")}</h2>
           <div className="group">
             {onOpenTeacher && <MenuRow tile="bg-indigo" icon={<IconDoc />} label="O'qituvchi paneli" onClick={onOpenTeacher} />}
+            {onOpenFounder && <MenuRow tile="bg-purple" icon={<IconChart />} label="Asoschi paneli" onClick={onOpenFounder} />}
             {onOpenGroups && <MenuRow tile="bg-teal" icon={<IconUser />} label="Guruhlar" onClick={onOpenGroups} />}
             {onOpenAdmin && <MenuRow tile="bg-orange" icon={<IconFlag />} label="Kontent paneli" onClick={onOpenAdmin} />}
           </div>

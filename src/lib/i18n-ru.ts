@@ -739,4 +739,5 @@ export const RU: Record<string, string> = {
   "Guruh nomi va joylar sonini yozing": "Укажите название группы и число мест",
   "O'quvchilar havolasini yuboring": "Отправьте ссылку ученикам",
   "O'qituvchiga alohida havola yuboring": "Отправьте учителю отдельную ссылку",
+  "Asoschi paneli": "Панель основателя",
 };

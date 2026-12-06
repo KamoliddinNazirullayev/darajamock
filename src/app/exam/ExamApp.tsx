@@ -14,6 +14,7 @@ import { BlitsView } from "@/components/Blits";
 import { Toast } from "@/components/Sheet";
 import { LoginView, ProfileFormView, ProfileView } from "@/components/Account";
 import { GroupsView } from "@/components/Groups";
+import { FounderView } from "@/components/Founder";
 import { AdminPanel } from "@/components/AdminPanel";
 import { DailyView, NotebookView } from "@/components/Daily";
 import { CardsView } from "@/components/Cards";
@@ -25,7 +26,7 @@ import { TeacherPanel } from "@/components/TeacherPanel";
 import { Shell, type NavId } from "@/components/Shell";
 import { IconBookmark, IconChevronLeft, IconChevronRight, IconGrid, IconLock, IconTimer, IconInfo } from "@/components/icons";
 
-type Phase = "loading" | "welcome" | "login" | "register" | "home" | "profile" | "editProfile" | "admin" | "daily" | "blits" | "notebook" | "cards" | "saved" | "reports" | "stats" | "results" | "badges" | "teacher" | "groups" | "exam" | "result" | "practice" | "error" | "closed";
+type Phase = "loading" | "welcome" | "login" | "register" | "home" | "profile" | "editProfile" | "admin" | "daily" | "blits" | "notebook" | "cards" | "saved" | "reports" | "stats" | "results" | "badges" | "teacher" | "groups" | "founder" | "exam" | "result" | "practice" | "error" | "closed";
 type SaveStatus = "idle" | "saving" | "saved" | "failed";
 
 function fmt(sec: number) {
@@ -334,6 +335,8 @@ export default function ExamApp() {
   if (phase === "badges")
     return wrap(<BadgesView onBack={() => nav("profile")} />);
 
+  if (phase === "founder")
+    return wrap(<FounderView onBack={() => nav("profile")} />);
   if (phase === "groups")
     return wrap(<GroupsView onBack={() => nav("profile")} onResults={(code) => { setGroupResults(code); nav("teacher"); }} />);
 
@@ -351,6 +354,7 @@ export default function ExamApp() {
           onOpenAdmin={isEditor ? () => { setPhase("admin"); window.scrollTo(0, 0); } : undefined}
           onOpenTeacher={isTeacher ? () => { setPhase("teacher"); window.scrollTo(0, 0); } : undefined}
           onOpenGroups={isAdmin ? () => { setPhase("groups"); window.scrollTo(0, 0); } : undefined}
+          onOpenFounder={isAdmin ? () => { setPhase("founder"); window.scrollTo(0, 0); } : undefined}
           daily={daily}
           nav={{
             onSaved: () => nav("saved"),
