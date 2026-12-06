@@ -20,15 +20,15 @@ const heat = (p: number | undefined) => (p === undefined ? "var(--fill)" : p >= 
 type View = { kind: "groups" } | { kind: "group"; code: string } | { kind: "student"; code: string; id: number } | { kind: "result"; code: string; id: number; r: ResultDto };
 
 /** O'qituvchi paneli: guruhlar → a'zolar / xarita / vazifalar → o'quvchi tarixi → natija. */
-export function TeacherPanel({ onExit, exams }: { onExit: () => void; exams: ExamInfo[] | null }) {
-  const [view, setView] = useState<View>({ kind: "groups" });
+export function TeacherPanel({ onExit, exams, initialGroup }: { onExit: () => void; exams: ExamInfo[] | null; /** to'g'ridan-to'g'ri shu guruh (admin "Guruhlar" sahifasidan) */ initialGroup?: string }) {
+  const [view, setView] = useState<View>(initialGroup ? { kind: "group", code: initialGroup } : { kind: "groups" });
   const [toast, setToast] = useState("");
   const show = (t: string) => { setToast(t); setTimeout(() => setToast(""), 2600); };
   const go = (v: View) => { setView(v); window.scrollTo(0, 0); };
   return (
     <>
       {view.kind === "groups" && <Groups onExit={onExit} onOpen={(code) => go({ kind: "group", code })} />}
-      {view.kind === "group" && <Group code={view.code} exams={exams} onBack={() => go({ kind: "groups" })} onStudent={(id) => go({ kind: "student", code: view.code, id })} onToast={show} />}
+      {view.kind === "group" && <Group code={view.code} exams={exams} onBack={() => (initialGroup ? onExit() : go({ kind: "groups" }))} onStudent={(id) => go({ kind: "student", code: view.code, id })} onToast={show} />}
       {view.kind === "student" && <Student id={view.id} onBack={() => go({ kind: "group", code: view.code })} onResult={(r) => go({ kind: "result", code: view.code, id: view.id, r })} />}
       {view.kind === "result" && <ResultView r={view.r} allowPdf={false} onReport={() => {}} onHome={() => go({ kind: "student", code: view.code, id: view.id })} />}
       {toast && <Toast text={toast} />}

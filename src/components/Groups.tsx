@@ -10,7 +10,7 @@ import { EmptyState } from "./Empty";
  * Admin: guruhlar (taklif kodlari) — yaratish, havolani ulashish, o'qituvchi biriktirish (bir martalik havola),
  * nom/joylarni o'zgartirish, o'chirish. Bot buyruqlari (/invite, /teacher, /disable) shart emas. Faqat o'zbekcha.
  */
-export function GroupsView({ onBack }: { onBack: () => void }) {
+export function GroupsView({ onBack, onResults }: { onBack: () => void; /** guruh natijalari (o'qituvchi paneli ko'rinishi) */ onResults: (code: string) => void }) {
   const [groups, setGroups] = useState<AdminGroup[] | null>(null);
   const [error, setError] = useState("");
   const [open, setOpen] = useState<string | null>(null);
@@ -71,7 +71,7 @@ export function GroupsView({ onBack }: { onBack: () => void }) {
       )}
 
       {creating && <CreateSheet onClose={() => setCreating(false)} onCreated={(code, list) => { setGroups(list); setCreating(false); setOpen(code); flash("Guruh yaratildi"); }} />}
-      {cur && <GroupSheet g={cur} onClose={() => setOpen(null)} onChange={setGroups} flash={flash} />}
+      {cur && <GroupSheet g={cur} onClose={() => setOpen(null)} onChange={setGroups} flash={flash} onResults={() => onResults(cur.code)} />}
       {toast && <Toast text={toast} />}
     </main>
   );
@@ -126,7 +126,7 @@ function LinkBox({ link, shareText, flash }: { link: string; shareText: string; 
   );
 }
 
-function GroupSheet({ g, onClose, onChange, flash }: { g: AdminGroup; onClose: () => void; onChange: (l: AdminGroup[]) => void; flash: (t: string) => void }) {
+function GroupSheet({ g, onClose, onChange, flash, onResults }: { g: AdminGroup; onClose: () => void; onChange: (l: AdminGroup[]) => void; flash: (t: string) => void; onResults: () => void }) {
   const [note, setNote] = useState(g.note ?? "");
   const [max, setMax] = useState(String(g.maxUses));
   const [busy, setBusy] = useState(false);
@@ -144,6 +144,11 @@ function GroupSheet({ g, onClose, onChange, flash }: { g: AdminGroup; onClose: (
   return (
     <Sheet title={g.note || g.code} onClose={onClose}>
       <p className="t-foot muted" style={{ marginTop: 0 }}>Kod: <b>{g.code}</b> · {g.usedCount}/{g.maxUses} a'zo{g.disabled ? " · o'chirilgan" : ""}</p>
+      {g.usedCount > 0 && (
+        <div className="btn-row grp" style={{ marginTop: 12 }}>
+          <button className="btn filled" onClick={() => { haptic.tap(); onResults(); }}>Natijalarni ko'rish</button>
+        </div>
+      )}
 
       {!g.disabled && (
         <section style={{ marginTop: 16 }}>

@@ -57,9 +57,17 @@ describe("o'qituvchi paneli: ruxsat va ma'lumot", () => {
     await expect(teacherOverview(db, ali.u.id)).rejects.toMatchObject({ status: 403 });
     expect((await teacherResult(db, teacher.id, ali.attemptId)).units.find((u) => u.key === "1")!.correct).toBe(true);
     expect((await teacherStudent(db, teacher.id, ali.u.id)).history).toHaveLength(1);
-    // admin hammasini ko'radi
+    // admin (codeB o'qituvchisi): panel ro'yxatida faqat o'zinikilar, lekin istalgan guruh natijasini ochadi
     process.env.ADMIN_TELEGRAM_IDS = "501";
-    expect((await teacherOverview(db, other.id)).groups.length).toBe(2);
+    expect((await teacherOverview(db, other.id)).groups.map((g) => g.code)).toEqual([codeB]);
+    expect((await teacherGroup(db, other.id, codeA)).code).toBe(codeA);
+    // o'qituvchi bo'lmagan admin: bo'sh ro'yxat (menyuda panel yo'q)
+    const boss = await upsertUser(db, { id: 777 });
+    process.env.ADMIN_TELEGRAM_IDS = "501,777";
+    expect(await teacherOverview(db, boss.id)).toEqual({ admin: true, groups: [] });
+    // o'chirilgan guruh o'qituvchi ro'yxatida ko'rinmaydi
+    await db.update(invites).set({ disabled: true }).where(eq(invites.code, codeA));
+    await expect(teacherOverview(db, teacher.id)).rejects.toMatchObject({ status: 403 });
   });
 
   it("issiqlik xaritasi: mavzular bo'yicha %, eng yaxshi natija bo'yicha tartib", async () => {
