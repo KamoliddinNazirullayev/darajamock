@@ -3,7 +3,9 @@ import { useEffect, useState } from "react";
 import { api, type DailyOverview, type HistoryItem, type ProfileDto, type ProfileForm } from "@/lib/api-client";
 import { GRADES, REGIONS, TARGET_LEVELS } from "@/lib/profile";
 import { haptic, setThemePref, themePref, type ThemePref } from "@/lib/tg";
-import { LANG_LABEL, LANGS, T } from "@/lib/i18n";
+import { getLang, LANG_LABEL, LANGS, T } from "@/lib/i18n";
+import { districtName, districtsOf } from "@/lib/districts";
+import { TillaCoin } from "./Rating";
 import { chooseLang, useLang } from "@/lib/lang";
 import { ParentsSection } from "./Parents";
 import { IconBookmark, IconChart, IconCheck, IconChevronLeft, IconChevronRight, IconClock, IconDoc, IconFlag, IconListCheck, IconLock, IconStar, IconTrophy, IconUser } from "./icons";
@@ -62,11 +64,26 @@ const TgLogo = () => (
 
 const todayIso = () => new Date(Date.now() + 5 * 3600_000).toISOString().slice(0, 10);
 
+/** Tuman tanlash (viloyatga qarab ro'yxat). */
+export function DistrictSelect({ region, value, onChange, invalid }: { region: string; value: string | null; onChange: (v: string | null) => void; invalid?: boolean }) {
+  const ru = getLang() === "ru";
+  return (
+    <div className={`select-wrap${invalid ? " invalid" : ""}`}>
+      <select className="field solid" value={value ?? ""} onChange={(e) => { haptic.select(); onChange(e.target.value || null); }}>
+        <option value="">{T("Tanlanmagan")}</option>
+        {districtsOf(region).map((d) => <option key={d.id} value={d.id}>{ru ? d.ru : d.uz}</option>)}
+      </select>
+      <IconChevronRight className="select-chev" size={16} />
+    </div>
+  );
+}
+
 /** Anketa: birinchi kirishda va profilni tahrirlashda. */
 export function ProfileFormView({ p, mode, onSaved, onBack }: { p: ProfileDto; mode: "register" | "edit"; onSaved: (p: ProfileDto) => void; onBack?: () => void }) {
   const [f, setF] = useState<ProfileForm>({
     fullName: p.fullName ?? [p.firstName, p.lastName].filter(Boolean).join(" "),
     region: p.region ?? "",
+    district: p.district ?? null,
     school: p.school ?? "",
     grade: p.grade ?? "",
     targetLevel: p.targetLevel,
@@ -107,7 +124,7 @@ export function ProfileFormView({ p, mode, onSaved, onBack }: { p: ProfileDto; m
         <section className="section">
           <h2 className="section-h">{T("Viloyat")}</h2>
           <div className={`select-wrap${errors.region ? " invalid" : ""}`}>
-            <select className="field solid" value={f.region} onChange={(e) => { haptic.select(); set("region", e.target.value); }}>
+            <select className="field solid" value={f.region} onChange={(e) => { haptic.select(); set("region", e.target.value); set("district", null); }}>
               <option value="" disabled>{T("Tanlang")}</option>
               {Object.entries(REGIONS).map(([id, name]) => <option key={id} value={id}>{T(name)}</option>)}
             </select>
@@ -115,6 +132,14 @@ export function ProfileFormView({ p, mode, onSaved, onBack }: { p: ProfileDto; m
           </div>
           {errors.region && <p className="section-f err">{errors.region}</p>}
         </section>
+
+        {districtsOf(f.region).length > 0 && (
+          <section className="section">
+            <h2 className="section-h">{T("Tuman yoki shahar (ixtiyoriy)")}</h2>
+            <DistrictSelect region={f.region} value={f.district} invalid={!!errors.district} onChange={(v) => set("district", v)} />
+            {errors.district ? <p className="section-f err">{errors.district}</p> : <p className="section-f">{T("Tuman reytingida qatnashish uchun")}</p>}
+          </section>
+        )}
 
         <section className="section">
           <h2 className="section-h">{T("Siz kimsiz?")}</h2>
@@ -162,11 +187,12 @@ export function ProfileFormView({ p, mode, onSaved, onBack }: { p: ProfileDto; m
 const fmtDate = (iso: string | null) =>
   iso ? new Date(iso).toLocaleDateString("en-GB", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "Asia/Tashkent" }).replace(/\//g, ".") : "—";
 
-type Nav = { onReports: () => void; onSaved: () => void; onStats: () => void; onResults: () => void; onBadges: () => void; onNotebook: () => void; onCards: () => void; onGuides: () => void };
+type Nav = { onReports: () => void; onSaved: () => void; onStats: () => void; onResults: () => void; onBadges: () => void; onNotebook: () => void; onCards: () => void; onGuides: () => void; onRating?: () => void };
 
 /** Profil to'ldirilganligi: ism, viloyat, kim, maktab, maqsad. */
 export function completion(p: ProfileDto) {
   const fields: Array<[string, unknown]> = [["Ism", p.fullName], ["Viloyat", p.region], ["Kim", p.grade], ["Maktab", p.school], ["Maqsad", p.targetLevel]];
+  if (districtsOf(p.region).length) fields.splice(2, 0, ["Tuman", p.district]);
   const missing = fields.filter(([, v]) => !v).map(([k]) => T(k));
   return { percent: Math.round(((fields.length - missing.length) / fields.length) * 100), missing };
 }
@@ -200,7 +226,7 @@ export function ProfileView({ p, history, onEdit, onBack, onOpenAdmin, onOpenTea
   }, []);
   const done = history.filter((h) => h.status !== "in_progress");
   const best = done.length ? Math.max(...done.map((h) => h.scaledScore)) : null;
-  const region = p.region ? T(REGIONS[p.region as keyof typeof REGIONS] ?? p.region) : null;
+  const region = p.district ? districtName(p.region, p.district, getLang()) : p.region ? T(REGIONS[p.region as keyof typeof REGIONS] ?? p.region) : null;
   const grade = p.grade ? T(GRADES[p.grade as keyof typeof GRADES] ?? p.grade) : null;
   const c = completion(p);
   return (
@@ -245,6 +271,7 @@ export function ProfileView({ p, history, onEdit, onBack, onOpenAdmin, onOpenTea
           <MenuRow tile="bg-blue" icon={<IconListCheck />} label="Natijalarim" value={done.length || undefined} onClick={nav.onResults} />
           <MenuRow tile="bg-orange" icon={<IconStar filled />} label="Saqlanganlar" onClick={nav.onSaved} />
           <MenuRow tile="bg-indigo" icon={<IconChart />} label="Statistika" sub="Bo'limlar, mavzular, o'sish" onClick={nav.onStats} />
+          {nav.onRating && <MenuRow tile="bg-yellow" icon={<TillaCoin size={18} />} label="Reyting" sub="Tilla: viloyat, tuman, sinf" onClick={nav.onRating} />}
           <MenuRow tile="bg-purple" icon={<IconTrophy />} label="Yutuqlar" value={badges ? `${badges.earned} / ${badges.total}` : undefined} onClick={nav.onBadges} />
           <MenuRow tile="bg-red" icon={<IconBookmark />} label="Xatolar daftari" value={daily?.notebook || undefined} onClick={nav.onNotebook} />
           <MenuRow tile="bg-teal" icon={<IconClock />} label="Sana kartochkalari" value={daily?.cards ? `${daily.cards.learned} / ${daily.cards.total}` : undefined} onClick={nav.onCards} />

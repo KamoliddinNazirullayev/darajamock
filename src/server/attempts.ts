@@ -8,6 +8,7 @@ import type { Unit } from "@/lib/exam-schema";
 import { topicLabel, TOPIC_IDS } from "@/lib/topics";
 import { addAttemptMistakes } from "./daily";
 import { track } from "./monitor";
+import { TILLA, award } from "./tilla";
 import { variantNames } from "./variants";
 
 export type Db = PgDatabase<PgQueryResultHKT>;
@@ -202,7 +203,11 @@ async function finalize(db: Db, attemptId: number, status: "submitted" | "expire
   if (finalizedNow) {
     await addAttemptMistakes(db, attemptId, at);
     const [a] = await db.select({ u: attempts.userId }).from(attempts).where(eq(attempts.id, attemptId));
-    if (a) await track(db, a.u, "exam_finished", at);
+    if (a) {
+      await track(db, a.u, "exam_finished", at);
+      const correct = grade.units.filter((r) => r.correct).length;
+      await award(db, a.u, "exam", String(attemptId), TILLA.exam + correct * TILLA.examUnit, at);
+    }
   }
 }
 

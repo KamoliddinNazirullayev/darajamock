@@ -5,6 +5,7 @@ import { Avatar } from "./Account";
 import { haptic } from "@/lib/tg";
 import { NewBadgesBanner } from "./Badges";
 import { Countdown, GoalCard } from "./Goal";
+import { TillaCard } from "./Rating";
 import { EmptyState } from "./Empty";
 import { useEffect, useState } from "react";
 import { Sheet } from "./Sheet";
@@ -48,7 +49,7 @@ type Props = {
   onPractice: (topic?: string | null) => void;
   onBlits: (resultId?: number) => void;
   onGoalChanged?: (level: string | null) => void;
-  onToggleRating: (v: boolean) => void;
+  onRating: () => void;
 };
 
 const fmtDate = (iso: string | null) =>
@@ -77,7 +78,7 @@ export function Chart({ items }: { items: HistoryItem[] }) {
   );
 }
 
-export function Home({ busy, me, profile, daily, tasks, onTask, onDaily, onNotebook, onCards, onGuides, onOpenProfile, onStats, onBadges, exams, variant, onSelectVariant, onStart, onOpenResult, onPractice, onBlits, onGoalChanged, onToggleRating }: Props) {
+export function Home({ busy, me, profile, daily, tasks, onTask, onDaily, onNotebook, onCards, onGuides, onOpenProfile, onStats, onBadges, exams, variant, onSelectVariant, onStart, onOpenResult, onPractice, onBlits, onGoalChanged, onRating }: Props) {
   const [rules, setRules] = useState(false);
   const [blits, setBlits] = useState<BlitsOverview | null>(null);
   useEffect(() => { api.blits().then(setBlits).catch(() => {}); }, []);
@@ -88,7 +89,6 @@ export function Home({ busy, me, profile, daily, tasks, onTask, onDaily, onNoteb
   const last = hist.at(-1);
   const prev = hist.at(-2);
   const delta = last && prev ? Math.round((last.scaledScore - prev.scaledScore) * 10) / 10 : null;
-  const rating = me?.rating;
 
   // Bugun: kunlik test, sana kartochkalari, bajarilmagan uyga vazifalar
   const dailyDone = daily?.today?.status === "submitted" || daily?.today?.status === "expired";
@@ -183,6 +183,8 @@ export function Home({ busy, me, profile, daily, tasks, onTask, onDaily, onNoteb
           </div>
         </section>
 
+        <TillaCard onOpen={onRating} />
+
         {tasks.length > 0 && (
           <section className="section">
             <h2 className="section-h">{T("Uyga vazifalar")}{openTasks.length ? ` · ${openTasks.length}` : ""}</h2>
@@ -260,33 +262,6 @@ export function Home({ busy, me, profile, daily, tasks, onTask, onDaily, onNoteb
           </section>
         )}
 
-        {rating?.group && (
-          <section className="section">
-            <h2 className="section-h">{T("Reyting")} · {rating.group}</h2>
-            <div className="group">
-              {rating.rows.length ? rating.rows.map((r) => (
-                <div className={`row${r.isMe ? " me" : ""}`} key={r.place}>
-                  <span className={`place${r.place <= 3 ? ` p${r.place}` : ""}`}>{r.place}</span>
-                  <span className="grow" style={{ fontWeight: r.isMe ? 600 : 400 }}>{r.name === "Siz" || r.name === "Ishtirokchi" ? T(r.name) : r.name}</span>
-                  <span className="value">{T("{n} ball", { n: r.best })}</span>
-                </div>
-              )) : (
-                <div className="row with-icon">
-                  <span className="tile bg-orange"><IconTrophy /></span>
-                  <span className="grow t-sub muted">{T("Guruhda hali hech kim imtihonni yakunlamagan. Birinchi bo'ling!")}</span>
-                </div>
-              )}
-              {rating.me && rating.me.place > rating.rows.length && (
-                <div className="row me"><span className="place">{rating.me.place}</span><span className="grow" style={{ fontWeight: 600 }}>{T("Siz")}</span><span className="value">{T("{n} ball", { n: rating.me.best })}</span></div>
-              )}
-              <div className="row">
-                <span className="grow">{T("Ismimni reytingda ko'rsatish")}</span>
-                <button type="button" role="switch" className="switch" aria-checked={me?.showInRating ?? false} aria-label={T("Ismimni reytingda ko'rsatish")} onClick={() => { haptic.select(); onToggleRating(!me?.showInRating); }} />
-              </div>
-            </div>
-            <p className="section-f">{T("Eng yaxshi natija bo'yicha, faqat guruhingiz ichida.")}</p>
-          </section>
-        )}
         </div>
         </div>
       </main>

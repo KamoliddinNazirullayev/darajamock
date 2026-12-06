@@ -22,12 +22,13 @@ import { CardsView } from "@/components/Cards";
 import { SavedView } from "@/components/Saved";
 import { ReportsView } from "@/components/Reports";
 import { BadgesView, ResultsListView, StatsView } from "@/components/Stats";
+import { RatingView } from "@/components/Rating";
 import { setVariantNames } from "@/lib/variants";
 import { TeacherPanel } from "@/components/TeacherPanel";
 import { Shell, type NavId } from "@/components/Shell";
 import { IconBookmark, IconChevronLeft, IconChevronRight, IconGrid, IconLock, IconTimer, IconInfo } from "@/components/icons";
 
-type Phase = "loading" | "welcome" | "login" | "register" | "home" | "profile" | "editProfile" | "admin" | "daily" | "blits" | "notebook" | "cards" | "saved" | "reports" | "stats" | "results" | "badges" | "teacher" | "groups" | "founder" | "guides" | "exam" | "result" | "practice" | "error" | "closed";
+type Phase = "loading" | "welcome" | "login" | "register" | "home" | "profile" | "editProfile" | "admin" | "daily" | "blits" | "notebook" | "cards" | "saved" | "reports" | "stats" | "results" | "badges" | "rating" | "teacher" | "groups" | "founder" | "guides" | "exam" | "result" | "practice" | "error" | "closed";
 type SaveStatus = "idle" | "saving" | "saved" | "failed";
 
 function fmt(sec: number) {
@@ -340,6 +341,9 @@ export default function ExamApp() {
     return wrap(<ResultsListView history={me?.history ?? []} onBack={() => nav("profile")} onExam={() => nav("home")} onOpen={(id) => { setBackTo("results"); openResult(id); }} />);
   if (phase === "badges")
     return wrap(<BadgesView onBack={() => nav("profile")} />);
+  if (phase === "rating")
+    return wrap(<RatingView profile={profile} onBack={() => nav(backTo === "profile" ? "profile" : "home")} onDaily={() => nav("daily")}
+      onProfile={() => nav("editProfile")} onProfileChanged={(x) => setProfile((p) => (p ? { ...p, ...x } : p))} />);
 
   if (phase === "guides")
     return wrap(<GuidesView onBack={() => nav(backTo)} />);
@@ -370,6 +374,7 @@ export default function ExamApp() {
             onStats: () => nav("stats"),
             onResults: () => nav("results"),
             onBadges: () => nav("badges"),
+            onRating: () => { setBackTo("profile"); nav("rating"); },
             onNotebook: () => { setBackTo("profile"); nav("notebook"); },
             onCards: () => { setBackTo("profile"); nav("cards"); },
             onGuides: () => { setBackTo("profile"); nav("guides"); },
@@ -432,10 +437,7 @@ export default function ExamApp() {
         onPractice={(t) => { setPracticeTopic(t ?? null); setPhase("practice"); window.scrollTo(0, 0); }}
         onBlits={(id) => { setBlitsResultId(id ?? null); nav("blits"); }}
         onGoalChanged={(level) => setProfile((p) => (p ? { ...p, targetLevel: level } : p))}
-        onToggleRating={async (v) => {
-          setMe((m) => (m ? { ...m, showInRating: v } : m));
-          try { await api.setShowInRating(v); await loadMe(); } catch { showToast(T("Saqlab bo'lmadi")); loadMe(); }
-        }}
+        onRating={() => { setBackTo("home"); nav("rating"); }}
       />
       {toast && <Toast text={toast} />}
       </>

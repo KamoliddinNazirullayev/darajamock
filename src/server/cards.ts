@@ -5,6 +5,7 @@ import { topicLabel } from "@/lib/topics";
 import { ApiError, type Db } from "./attempts";
 import { tashkentDay } from "./daily";
 import { activeVariants } from "./guard";
+import { TILLA, awardCapped } from "./tilla";
 export { activeVariants };
 
 /**
@@ -119,5 +120,7 @@ export async function cardsCheck(db: Db, userId: number, id: unknown, answer: un
       target: [cardProgress.userId, cardProgress.cardId],
       set: { box, dueDay, seen: (prev?.seen ?? 0) + 1, correct: (prev?.correct ?? 0) + (correct ? 1 : 0), lastAt: now },
     });
+  // Tilla: kartochka kuniga bir marta hisoblanadi
+  if (correct && (!prev || tashkentDay(prev.lastAt) !== today)) await awardCapped(db, userId, "cards", TILLA.card, TILLA.cardCap, now);
   return { id, correct, given, year: card.year, box, dueDay, diff: given === null ? null : given - card.year };
 }

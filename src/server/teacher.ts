@@ -8,6 +8,9 @@ import { ApiError, getResult, loadExamRows, unitIndex, type Db } from "./attempt
 import { variantNames } from "./variants";
 import { history } from "./me";
 import { tashkentDay } from "./daily";
+import { TILLA, awardCapped } from "./tilla";
+
+const dayOf = (col: unknown) => sql`to_char((${col} at time zone 'UTC') + interval '5 hours', 'YYYY-MM-DD')`;
 import { unitsFromRows } from "./units";
 import { asLang, tr, type Lang } from "@/lib/i18n";
 
@@ -259,5 +262,10 @@ export async function dueReminders(db: Db, now = new Date()) {
 
 /** Mashq javobini jurnalga yozish. */
 export async function logPractice(db: Db, userId: number, variantId: string, label: string, topic: string | null, correct: boolean, now = new Date()) {
+  // Tilla: bir savol uchun kuniga bir marta (bir savolni qayta-qayta yechib to'plab bo'lmaydi)
+  const already = correct && (await db.select({ id: practiceLog.id }).from(practiceLog)
+    .where(and(eq(practiceLog.userId, userId), eq(practiceLog.variantId, variantId), eq(practiceLog.label, label), eq(practiceLog.correct, true),
+      sql`${dayOf(practiceLog.at)} = ${tashkentDay(now)}`)).limit(1)).length > 0;
   await db.insert(practiceLog).values({ userId, variantId, label, topic, correct, at: now });
+  if (correct && !already) await awardCapped(db, userId, "practice", TILLA.practice, TILLA.practiceCap, now);
 }

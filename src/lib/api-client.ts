@@ -38,10 +38,20 @@ export type HistoryItem = { attemptId: number; variantId: string; status: string
 export type RatingDto = { group: string | null; rows: Array<{ place: number; name: string; best: number; isMe: boolean }>; me: { place: number; best: number } | null; size: number };
 export type ProfileDto = {
   telegramId: number; username: string | null; firstName: string | null; lastName: string | null; photoUrl: string | null;
-  fullName: string | null; displayName: string; region: string | null; school: string | null; grade: string | null; targetLevel: string | null; examDate?: string | null;
+  fullName: string | null; displayName: string; region: string | null; district?: string | null; school: string | null; grade: string | null; targetLevel: string | null; examDate?: string | null;
   registered: boolean; registeredAt: string | null; memberSince: string; group: string | null; showInRating: boolean; language?: string;
 };
-export type ProfileForm = { fullName: string; region: string; school: string; grade: string; targetLevel: string | null; examDate: string | null };
+export type ProfileForm = { fullName: string; region: string; district: string | null; school: string; grade: string; targetLevel: string | null; examDate: string | null };
+export type TillaScope = "uz" | "region" | "district" | "grade" | "group";
+export type TillaPeriod = "week" | "all";
+export type TillaBalance = { today: number; week: number; all: number };
+export type TillaRow = { place: number; total: number; isMe: boolean; name: string | null; photo: string | null; region: string | null };
+export type TillaBoard = {
+  scope: TillaScope; period: TillaPeriod; week: { start: string; end: string }; balance: TillaBalance; showInRating: boolean;
+  district: string | null; region: string | null; eligible: boolean;
+  needs: "profile" | "district" | "group" | null; title: string | null; rows: TillaRow[]; me: TillaRow | null; size: number;
+};
+export type TillaHistory = { balance: TillaBalance; items: Array<{ amount: number; reason: string; day: string; at: string }>; medals: Array<{ week: string; scope: string; place: number }> };
 export type MeDto = { showInRating: boolean; profile: ProfileDto; history: HistoryItem[]; rating: RatingDto };
 export type PracticeDto = { variantId: string; hidden?: number; topics: Array<{ id: string; label: string; count: number }>; questions: QuestionDto[] };
 export type CheckDto = { label: string; explanation?: string | null; units: Array<{ key: string; given: string | null; correct: boolean; expected: string }> };
@@ -142,6 +152,9 @@ export const api = {
   saveProfile: (f: ProfileForm) => call<ProfileDto>("/api/profile", { method: "PUT", body: JSON.stringify(f) }),
   setLanguage: (language: string) => call<{ language: string }>("/api/me", { method: "PUT", body: JSON.stringify({ language }) }),
   setShowInRating: (v: boolean) => call<{ showInRating: boolean }>("/api/me", { method: "PUT", body: JSON.stringify({ showInRating: v }) }),
+  setDistrict: (district: string | null) => call<{ district: string | null }>("/api/me", { method: "PUT", body: JSON.stringify({ district }) }),
+  tilla: (scope: TillaScope, period: TillaPeriod) => call<TillaBoard>(`/api/tilla?scope=${scope}&period=${period}`),
+  tillaHistory: () => call<TillaHistory>("/api/tilla/history"),
   exams: () => call<ExamInfo[]>("/api/exams"),
   teacher: () => call<{ admin: boolean; groups: Array<{ code: string; note: string | null; size: number; active: number; avgBest: number | null }> }>("/api/teacher"),
   teacherGroup: (code: string) => call<TeacherGroup>(`/api/teacher/group?code=${encodeURIComponent(code)}`),

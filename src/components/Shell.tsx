@@ -3,19 +3,20 @@ import { useEffect, useState, type ReactNode } from "react";
 import type { ProfileDto } from "@/lib/api-client";
 import { haptic, prefs, setThemePref } from "@/lib/tg";
 import { Avatar } from "./Account";
+import { TillaCoin } from "./Rating";
 import { T } from "@/lib/i18n";
 import {
   IconBolt, IconBookmark, IconCards, IconChart, IconDoc, IconFlag, IconHome, IconListCheck, IconMoon, IconSidebar, IconStar, IconSun, IconTarget, IconTrophy, IconUser,
 } from "./icons";
 
 /** Yon menyudan ochiladigan sahifalar (ExamApp phase nomlari bilan bir xil). */
-export type NavId = "home" | "practice" | "daily" | "cards" | "results" | "stats" | "notebook" | "saved" | "reports" | "badges" | "teacher" | "groups" | "founder" | "guides" | "admin" | "profile";
+export type NavId = "home" | "practice" | "daily" | "cards" | "results" | "stats" | "notebook" | "saved" | "reports" | "badges" | "rating" | "teacher" | "groups" | "founder" | "guides" | "admin" | "profile";
 
 type Item = { id: NavId; label: string; icon: ReactNode; count?: number };
 
 const TITLES: Record<string, string> = {
   home: "Bosh sahifa", practice: "Mashq", daily: "Kunlik test", blits: "Diagnostika", cards: "Sana kartochkalari", guides: "Qo'llanmalar", results: "Natijalarim", result: "Natija",
-  stats: "Statistika", notebook: "Xatolar daftari", saved: "Saqlanganlar", reports: "Mening xabarlarim", badges: "Yutuqlar",
+  stats: "Statistika", notebook: "Xatolar daftari", saved: "Saqlanganlar", reports: "Mening xabarlarim", badges: "Yutuqlar", rating: "Reyting",
   teacher: "O'qituvchi paneli", groups: "Guruhlar", founder: "Asoschi paneli", admin: "Kontent paneli", profile: "Profil", editProfile: "Profilni tahrirlash",
 };
 /** Qaysi menyu bandi faol: ichki sahifalar ota bandini yoritadi. */
@@ -31,7 +32,7 @@ const TABS: Array<{ id: NavId; label: string; icon: ReactNode }> = [
   { id: "profile", label: "Profil", icon: null },
 ];
 const TAB_OF: Record<string, NavId> = {
-  result: "results", cards: "home", guides: "home", daily: "home", blits: "home",
+  result: "results", cards: "home", guides: "home", rating: "home", daily: "home", blits: "home",
   stats: "profile", badges: "profile", saved: "profile", reports: "profile", teacher: "profile", groups: "profile", founder: "profile", admin: "profile", editProfile: "profile",
 };
 
@@ -60,6 +61,7 @@ export function Shell({ phase, profile, streak, notebook, isTeacher, isEditor, i
       { id: "practice", label: "Mashq", icon: <IconTarget /> },
       { id: "daily", label: "Kunlik test", icon: <IconBolt /> },
       { id: "cards", label: "Sana kartochkalari", icon: <IconCards /> },
+      { id: "rating", label: "Reyting", icon: <TillaCoin size={19} /> },
       { id: "guides", label: "Qo'llanmalar", icon: <IconDoc /> },
     ] },
     { title: "Mening o'qishim", items: [
