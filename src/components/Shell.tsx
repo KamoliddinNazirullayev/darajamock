@@ -14,12 +14,12 @@ export type NavId = "home" | "practice" | "daily" | "cards" | "results" | "stats
 type Item = { id: NavId; label: string; icon: ReactNode; count?: number };
 
 const TITLES: Record<string, string> = {
-  home: "Bosh sahifa", practice: "Mashq", daily: "Kunlik test", cards: "Sana kartochkalari", results: "Natijalarim", result: "Natija",
+  home: "Bosh sahifa", practice: "Mashq", daily: "Kunlik test", blits: "Diagnostika", cards: "Sana kartochkalari", results: "Natijalarim", result: "Natija",
   stats: "Statistika", notebook: "Xatolar daftari", saved: "Saqlanganlar", reports: "Mening xabarlarim", badges: "Yutuqlar",
   teacher: "O'qituvchi paneli", admin: "Kontent paneli", profile: "Profil", editProfile: "Profilni tahrirlash",
 };
 /** Qaysi menyu bandi faol: ichki sahifalar ota bandini yoritadi. */
-const ACTIVE: Record<string, NavId> = { result: "results", editProfile: "profile" };
+const ACTIVE: Record<string, NavId> = { result: "results", editProfile: "profile", blits: "home" };
 
 /** Telefon/planshet pastki tab paneli (<1024px). Profil menyusidagi sahifalar "Profil" tabini yoritadi. */
 const TABS: Array<{ id: NavId; label: string; icon: ReactNode }> = [
@@ -31,7 +31,7 @@ const TABS: Array<{ id: NavId; label: string; icon: ReactNode }> = [
   { id: "profile", label: "Profil", icon: null },
 ];
 const TAB_OF: Record<string, NavId> = {
-  result: "results", cards: "home", daily: "home",
+  result: "results", cards: "home", daily: "home", blits: "home",
   stats: "profile", badges: "profile", saved: "profile", reports: "profile", teacher: "profile", admin: "profile", editProfile: "profile",
 };
 

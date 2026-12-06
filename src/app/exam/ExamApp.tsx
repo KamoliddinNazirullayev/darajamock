@@ -10,6 +10,7 @@ import { Home } from "@/components/Home";
 import { ResultView } from "@/components/ResultView";
 import { ReportSheet } from "@/components/ReportSheet";
 import { PracticeView } from "@/components/PracticeView";
+import { BlitsView } from "@/components/Blits";
 import { Toast } from "@/components/Sheet";
 import { LoginView, ProfileFormView, ProfileView } from "@/components/Account";
 import { AdminPanel } from "@/components/AdminPanel";
@@ -23,7 +24,7 @@ import { TeacherPanel } from "@/components/TeacherPanel";
 import { Shell, type NavId } from "@/components/Shell";
 import { IconBookmark, IconChevronLeft, IconChevronRight, IconGrid, IconLock, IconTimer, IconInfo } from "@/components/icons";
 
-type Phase = "loading" | "welcome" | "login" | "register" | "home" | "profile" | "editProfile" | "admin" | "daily" | "notebook" | "cards" | "saved" | "reports" | "stats" | "results" | "badges" | "teacher" | "exam" | "result" | "practice" | "error" | "closed";
+type Phase = "loading" | "welcome" | "login" | "register" | "home" | "profile" | "editProfile" | "admin" | "daily" | "blits" | "notebook" | "cards" | "saved" | "reports" | "stats" | "results" | "badges" | "teacher" | "exam" | "result" | "practice" | "error" | "closed";
 type SaveStatus = "idle" | "saving" | "saved" | "failed";
 
 function fmt(sec: number) {
@@ -53,6 +54,7 @@ export default function ExamApp() {
   const [me, setMe] = useState<MeDto | null>(null);
   const [profile, setProfile] = useState<ProfileDto | null>(null);
   const [practiceTopic, setPracticeTopic] = useState<string | null>(null);
+  const [blitsResultId, setBlitsResultId] = useState<number | null>(null);
   const [isEditor, setIsEditor] = useState(false);
   const [daily, setDaily] = useState<DailyOverview | null>(null);
   const [isTeacher, setIsTeacher] = useState(false);
@@ -308,6 +310,9 @@ export default function ExamApp() {
   const nav = (p: Phase) => { setPhase(p); window.scrollTo(0, 0); };
   if (phase === "daily")
     return wrap(<DailyView onExit={() => nav("home")} />);
+  if (phase === "blits")
+    return wrap(<BlitsView key={blitsResultId ?? "new"} resultId={blitsResultId} onExit={() => nav("home")} onExam={() => nav("home")}
+      onPractice={(t) => { setPracticeTopic(t); nav("practice"); }} />);
   if (phase === "cards")
     return wrap(<CardsView onExit={() => nav(backTo)} />);
   if (phase === "notebook")
@@ -401,6 +406,7 @@ export default function ExamApp() {
         onStart={() => begin(variant)}
         onOpenResult={(id) => { setBackTo("home"); openResult(id); }}
         onPractice={(t) => { setPracticeTopic(t ?? null); setPhase("practice"); window.scrollTo(0, 0); }}
+        onBlits={(id) => { setBlitsResultId(id ?? null); nav("blits"); }}
         onGoalChanged={(level) => setProfile((p) => (p ? { ...p, targetLevel: level } : p))}
         onToggleRating={async (v) => {
           setMe((m) => (m ? { ...m, showInRating: v } : m));

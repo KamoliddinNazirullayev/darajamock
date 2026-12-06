@@ -23,7 +23,7 @@ export function tashkentDay(d: Date) {
 const dayBefore = (day: string, n = 1) => new Date(Date.parse(day + "T00:00:00Z") - n * 86400_000).toISOString().slice(0, 10);
 
 type Row = typeof questions.$inferSelect;
-const CLOSED = new Set(["single", "chronology", "matching", "table_fill", "table_select", "image", "venn"]);
+export const CLOSED = new Set(["single", "chronology", "matching", "table_fill", "table_select", "image", "venn"]);
 
 export async function questionRow(db: Db, variantId: string, label: string) {
   const [r] = await db
@@ -233,7 +233,7 @@ export async function saveDailyAnswer(db: Db, userId: number, index: unknown, va
 }
 
 /** Kunlik test tahlili: hozir yechilayotgan variant savollarida to'g'ri javob va izoh imtihon tugaguncha yashiriladi. */
-async function maskActive<T extends { items: Array<{ variantId: string; expected: string | null; explanation: string | null }> }>(db: Db, userId: number, res: T, now: Date): Promise<T> {
+export async function maskActive<T extends { items: Array<{ variantId: string; expected: string | null; explanation: string | null }> }>(db: Db, userId: number, res: T, now: Date): Promise<T> {
   const active = await activeVariants(db, userId, now);
   if (!active.size) return res;
   return { ...res, items: res.items.map((it) => (active.has(it.variantId) ? { ...it, expected: null, explanation: null } : it)) };

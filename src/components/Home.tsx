@@ -1,15 +1,16 @@
 "use client";
+import { api, type BlitsOverview } from "@/lib/api-client";
 import type { DailyOverview, ExamInfo, HistoryItem, MeDto, MyAssignment, ProfileDto } from "@/lib/api-client";
 import { Avatar } from "./Account";
 import { haptic } from "@/lib/tg";
 import { NewBadgesBanner } from "./Badges";
 import { GoalCard } from "./Goal";
 import { EmptyState } from "./Empty";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Sheet } from "./Sheet";
 import { vname } from "@/lib/variants";
 import { T } from "@/lib/i18n";
-import { IconBookmark, IconCards, IconChart, IconCheck, IconChevronRight, IconCloudCheck, IconInfo, IconListCheck, IconPencil, IconTarget, IconTimer, IconTrophy } from "./icons";
+import { IconBolt, IconBookmark, IconCards, IconChart, IconCheck, IconChevronRight, IconCloudCheck, IconInfo, IconListCheck, IconPencil, IconTarget, IconTimer, IconTrophy } from "./icons";
 
 const STRUCTURE = [
   { range: "1–32", title: "Test topshiriqlari", text: "To'rt variantdan bittasini tanlang" },
@@ -44,6 +45,7 @@ type Props = {
   onStart: () => void;
   onOpenResult: (attemptId: number) => void;
   onPractice: (topic?: string | null) => void;
+  onBlits: (resultId?: number) => void;
   onGoalChanged?: (level: string | null) => void;
   onToggleRating: (v: boolean) => void;
 };
@@ -74,8 +76,10 @@ export function Chart({ items }: { items: HistoryItem[] }) {
   );
 }
 
-export function Home({ busy, me, profile, daily, tasks, onTask, onDaily, onNotebook, onCards, onOpenProfile, onStats, onBadges, exams, variant, onSelectVariant, onStart, onOpenResult, onPractice, onGoalChanged, onToggleRating }: Props) {
+export function Home({ busy, me, profile, daily, tasks, onTask, onDaily, onNotebook, onCards, onOpenProfile, onStats, onBadges, exams, variant, onSelectVariant, onStart, onOpenResult, onPractice, onBlits, onGoalChanged, onToggleRating }: Props) {
   const [rules, setRules] = useState(false);
+  const [blits, setBlits] = useState<BlitsOverview | null>(null);
+  useEffect(() => { api.blits().then(setBlits).catch(() => {}); }, []);
   const cur = exams?.find((e) => e.variantId === variant);
   const hist = me?.history ?? [];
   const last = hist.at(-1);
@@ -146,6 +150,8 @@ export function Home({ busy, me, profile, daily, tasks, onTask, onDaily, onNoteb
             {busy ? <span className="spinner" style={{ width: 20, height: 20 }} /> : <><IconPencil size={20} /> {cur?.inProgress ? T("Davom ettirish") : T("Imtihonni boshlash")}</>}
           </button>
         </section>
+
+        {blits && <BlitsCard o={blits} onOpen={onBlits} />}
 
         <GoalCard onDaily={onDaily} onPractice={(t) => onPractice(t)} onStart={start} onChanged={onGoalChanged} />
 
@@ -308,5 +314,31 @@ export function Home({ busy, me, profile, daily, tasks, onTask, onDaily, onNoteb
         </Sheet>
       )}
     </>
+  );
+}
+
+/** Bosh sahifa: Blits diagnostikasi kartasi. Hali topshirmagan — katta taklif; topshirgan — oxirgi natija. */
+function BlitsCard({ o, onOpen }: { o: BlitsOverview; onOpen: (resultId?: number) => void }) {
+  if (o.last && !o.inProgress)
+    return (
+      <button className="blits-card done" onClick={() => { haptic.tap(); onOpen(o.last!.id); }}>
+        <span className="bc-icon"><IconBolt /></span>
+        <span className="grow">
+          <span className="bc-title">{T("Diagnostika")} · {o.last.level === "—" ? T("C dan past") : o.last.level} · {o.last.correct}/{o.last.total}</span>
+          <span className="bc-sub">{o.last.weak.length ? `${T("Zaif")}: ${o.last.weak.map((w) => T(w.label)).join(", ")}` : T("Zaif mavzu topilmadi")}</span>
+        </span>
+        <IconChevronRight className="chev" size={16} />
+      </button>
+    );
+  return (
+    <button className="blits-card" onClick={() => { haptic.tap(); onOpen(); }}>
+      <span className="bc-icon"><IconBolt /></span>
+      <span className="grow">
+        <span className="bc-eyebrow">{o.inProgress ? T("Davom etmoqda") : T("5 daqiqalik diagnostika")}</span>
+        <span className="bc-title">{o.inProgress ? T("Diagnostikani davom ettiring") : T("Darajangizni bilib oling")}</span>
+        <span className="bc-sub">{T("10 savol · har mavzudan bittadan · zaif mavzular")}</span>
+      </span>
+      <span className="bc-go"><IconChevronRight size={18} /></span>
+    </button>
   );
 }

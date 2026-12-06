@@ -1,4 +1,4 @@
-import { bigint, boolean, integer, jsonb, numeric, pgTable, serial, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
+import { bigint, boolean, integer, jsonb, numeric, pgTable, serial, text, timestamp, uniqueIndex, index } from "drizzle-orm/pg-core";
 
 export const exams = pgTable("exams", {
   id: serial("id").primaryKey(),
@@ -195,6 +195,23 @@ export const errorLog = pgTable("error_log", {
 });
 
 /** Voronka hodisalari: foydalanuvchi + hodisa + kun bo'yicha bitta qator (app_open, profile_done, exam_started, exam_finished). */
+/** Blits: 10 savollik qisqa diagnostika (har mavzudan bittadan, ~5 daqiqa). Qayta topshirish mumkin. */
+export const blits = pgTable(
+  "blits",
+  {
+    id: serial("id").primaryKey(),
+    userId: integer("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    items: jsonb("items").notNull(), // [{ variantId, label, topic }]
+    answers: jsonb("answers").notNull().default({}), // { "0": "B", ... }
+    startedAt: timestamp("started_at", { withTimezone: true }).notNull().defaultNow(),
+    deadlineAt: timestamp("deadline_at", { withTimezone: true }).notNull(),
+    submittedAt: timestamp("submitted_at", { withTimezone: true }),
+    correct: integer("correct"),
+    total: integer("total").notNull(),
+  },
+  (t) => [index("blits_user").on(t.userId, t.startedAt)],
+);
+
 export const events = pgTable(
   "events",
   {
