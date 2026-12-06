@@ -92,8 +92,15 @@ async function groupData(db: Db, code: string) {
   return { members: rows, topics: topicIds.map((id) => ({ id, label: topicLabel(id) })) };
 }
 
+/**
+ * Panel ro'yxati: faqat o'ziga biriktirilgan faol guruhlar — admin uchun ham (admin barcha guruhlarni
+ * "Guruhlar" sahifasida boshqaradi va natijasini o'sha yerdan ochadi; teacherGroup admin uchun hammasiga ruxsat beradi).
+ * Admin o'qituvchi bo'lmasa — bo'sh ro'yxat (menyuda panel ko'rinmaydi).
+ */
 export async function teacherOverview(db: Db, userId: number) {
-  const { groups, admin } = await myGroups(db, userId);
+  const { tg, admin } = await me(db, userId);
+  const groups = await db.select().from(invites).where(and(eq(invites.teacherId, tg), eq(invites.disabled, false))).orderBy(desc(invites.createdAt));
+  if (!admin && !groups.length) throw new ApiError(403, "Sizga hali guruh biriktirilmagan");
   const out = [];
   for (const g of groups) {
     const d = await groupData(db, g.code);

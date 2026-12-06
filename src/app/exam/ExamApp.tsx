@@ -58,6 +58,8 @@ export default function ExamApp() {
   const [blitsResultId, setBlitsResultId] = useState<number | null>(null);
   const [isEditor, setIsEditor] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
+  /** "Guruhlar" sahifasidan ochilgan guruh natijasi (admin) */
+  const [groupResults, setGroupResults] = useState<string | null>(null);
   const [daily, setDaily] = useState<DailyOverview | null>(null);
   const [isTeacher, setIsTeacher] = useState(false);
   const [tasks, setTasks] = useState<MyAssignment[]>([]);
@@ -239,7 +241,7 @@ export default function ExamApp() {
     if (phase !== "profile" && (phase !== "home" || rolesLoaded.current)) return;
     rolesLoaded.current = true;
     api.admin().then((r) => { setIsEditor(true); setIsAdmin(r.role === "admin"); }).catch(() => { setIsEditor(false); setIsAdmin(false); });
-    api.teacher().then(() => setIsTeacher(true)).catch(() => setIsTeacher(false));
+    api.teacher().then((r) => setIsTeacher(r.groups.length > 0)).catch(() => setIsTeacher(false));
   }, [phase]);
 
   const showToast = (t: string) => { setToast(t); setTimeout(() => setToast(""), 2200); };
@@ -289,7 +291,7 @@ export default function ExamApp() {
   // kompyuterda (≥1024px) yon menyu va tepa qator; telefonda CSS bilan yashirin
   const wrap = (node: React.ReactNode) => (
     <Shell
-      phase={phase}
+      phase={phase === "teacher" && groupResults ? "groups" : phase}
       profile={profile}
       streak={daily?.streak.current ?? 0}
       notebook={daily?.notebook ?? 0}
@@ -308,7 +310,8 @@ export default function ExamApp() {
   );
 
   if (phase === "teacher")
-    return wrap(<TeacherPanel exams={exams} onExit={() => { setPhase("profile"); window.scrollTo(0, 0); }} />);
+    return wrap(<TeacherPanel key={groupResults ?? "panel"} exams={exams} initialGroup={groupResults ?? undefined}
+      onExit={() => { setPhase(groupResults ? "groups" : "profile"); setGroupResults(null); window.scrollTo(0, 0); }} />);
 
   const nav = (p: Phase) => { setPhase(p); window.scrollTo(0, 0); };
   if (phase === "daily")
@@ -332,7 +335,7 @@ export default function ExamApp() {
     return wrap(<BadgesView onBack={() => nav("profile")} />);
 
   if (phase === "groups")
-    return wrap(<GroupsView onBack={() => nav("profile")} />);
+    return wrap(<GroupsView onBack={() => nav("profile")} onResults={(code) => { setGroupResults(code); nav("teacher"); }} />);
 
   if (phase === "admin")
     return wrap(<AdminPanel onExit={() => { setPhase("profile"); window.scrollTo(0, 0); }} />);
