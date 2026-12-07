@@ -7,17 +7,17 @@ import { Logo, LogoMark } from "./Brand";
 import { T } from "@/lib/i18n";
 import {
   IconMoon, IconSidebar, IconSun, IconUser, NavBadges, NavCards, NavContent, NavDaily, NavFounder, NavGroups, NavGuides, NavHome, NavNotebook,
-  NavPractice, NavRating, NavReports, NavResults, NavSaved, NavStats, NavTeacher,
+  NavPractice, NavRating, NavReports, NavResults, NavSaved, NavStats, NavTeacher, NavTilla,
 } from "./icons";
 
 /** Yon menyudan ochiladigan sahifalar (ExamApp phase nomlari bilan bir xil). */
-export type NavId = "home" | "practice" | "daily" | "cards" | "results" | "stats" | "notebook" | "saved" | "reports" | "badges" | "rating" | "teacher" | "groups" | "founder" | "guides" | "admin" | "profile";
+export type NavId = "home" | "practice" | "daily" | "cards" | "results" | "stats" | "notebook" | "saved" | "reports" | "badges" | "rating" | "tilla" | "teacher" | "groups" | "founder" | "guides" | "admin" | "profile";
 
 type Item = { id: NavId; label: string; icon: ReactNode; count?: number };
 
 const TITLES: Record<string, string> = {
   home: "Bosh sahifa", practice: "Mashq", daily: "Kunlik test", blits: "Diagnostika", cards: "Sana kartochkalari", guides: "Qo'llanmalar", results: "Natijalarim", result: "Natija",
-  stats: "Statistika", notebook: "Xatolar daftari", saved: "Saqlanganlar", reports: "Mening xabarlarim", badges: "Yutuqlar", rating: "Reyting",
+  stats: "Statistika", notebook: "Xatolar daftari", saved: "Saqlanganlar", reports: "Mening xabarlarim", badges: "Yutuqlar", rating: "Reyting", tilla: "Tillalarim",
   teacher: "O'qituvchi paneli", groups: "Guruhlar", founder: "Asoschi paneli", admin: "Kontent paneli", profile: "Profil", editProfile: "Profilni tahrirlash",
 };
 /** Qaysi menyu bandi faol: ichki sahifalar ota bandini yoritadi. */
@@ -34,7 +34,7 @@ const TABS: Array<{ id: NavId; label: string; icon: ReactNode }> = [
 ];
 const TAB_OF: Record<string, NavId> = {
   result: "results", cards: "home", guides: "home", rating: "home", daily: "home", blits: "home",
-  stats: "profile", badges: "profile", saved: "profile", reports: "profile", teacher: "profile", groups: "profile", founder: "profile", admin: "profile", editProfile: "profile",
+  stats: "profile", badges: "profile", tilla: "profile", saved: "profile", reports: "profile", teacher: "profile", groups: "profile", founder: "profile", admin: "profile", editProfile: "profile",
 };
 
 /**
@@ -72,6 +72,7 @@ export function Shell({ phase, profile, streak, notebook, isTeacher, isEditor, i
       { id: "saved", label: "Saqlanganlar", icon: <NavSaved /> },
       { id: "reports", label: "Mening xabarlarim", icon: <NavReports /> },
       { id: "badges", label: "Yutuqlar", icon: <NavBadges /> },
+      { id: "tilla", label: "Tillalarim", icon: <NavTilla /> },
     ] },
   ];
   const admin: Item[] = [
