@@ -54,7 +54,7 @@ export const users = pgTable("users", {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   accessGrantedAt: timestamp("access_granted_at", { withTimezone: true }), // null = kirish yo'q (invite rejimida)
   inviteCode: text("invite_code").references(() => invites.code), // = guruh
-  showInRating: boolean("show_in_rating").notNull().default(false), // reytingda ism ko'rinsinmi
+  showInRating: boolean("show_in_rating").notNull().default(true), // reytingda ism va rasm ko'rinsinmi (o'quvchi o'chira oladi)
   // Profil (Mini App ichidagi "Telegram orqali kirish" + anketa)
   lastName: text("last_name"),
   photoUrl: text("photo_url"), // Telegram initData'dan (foydalanuvchi ruxsat bergan bo'lsa)

@@ -4,7 +4,7 @@ import path from "node:path";
 import { PGlite } from "@electric-sql/pglite";
 import { drizzle } from "drizzle-orm/pglite";
 import { migrate } from "drizzle-orm/pglite/migrator";
-import { eq } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
 import { prepareExam } from "@/lib/exam-import";
 import { importExam } from "@/db/import";
 import { ratingMedals, tillaLog, users } from "@/db/schema";
@@ -135,7 +135,9 @@ describe("reyting", () => {
     const b = await student(2, { district: "urgut_tumani" });
     const c = await student(3, { region: "buxoro", grade: "10" });
     const t = await student(4, { grade: "oqituvchi" });
-    await db.update(users).set({ showInRating: true, fullName: "Bek Bekov" }).where(eq(users.id, b.id));
+    await db.update(users).set({ photoUrl: "https://t.me/i/p.jpg" });
+    await db.update(users).set({ fullName: "Bek Bekov" }).where(eq(users.id, b.id)); // standart — ism ko'rinadi
+    await db.update(users).set({ showInRating: false }).where(inArray(users.id, [a.id, c.id])); // a va c o'chirgan
     await award(db, a.id, "blits", "1", 20, NOW);
     await award(db, b.id, "blits", "1", 30, NOW);
     await award(db, c.id, "blits", "1", 50, NOW);
@@ -145,6 +147,7 @@ describe("reyting", () => {
     const uz = await leaderboard(db, a.id, "uz", "week", NOW);
     expect(uz.rows.map((r) => r.total)).toEqual([50, 30, 20]);
     expect(uz.rows.map((r) => r.name)).toEqual([null, "Bek Bekov", null]); // c yashirin, a — o'zi
+    expect(uz.rows.map((r) => r.photo === null)).toEqual([true, false, false]); // yashiringanning rasmi ham yo'q; o'z rasmi doim
     expect(uz.me).toMatchObject({ place: 3, total: 20, isMe: true });
     expect(uz.size).toBe(3);
     expect(uz.balance).toEqual({ today: 20, week: 20, all: 120 });

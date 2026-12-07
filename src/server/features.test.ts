@@ -136,6 +136,7 @@ describe("tarix va reyting", () => {
     expect(h[0].scaledScore).toBeGreaterThan(h[1].scaledScore);
 
     const vali = (await db.select().from(users).where(eq(users.telegramId, 2)))[0];
+    await setShowInRating(db, ali.user.id, false); // standart — ko'rinadi; o'chirsa yashiriladi
     let r = await rating(db, vali.id);
     expect(r.group).toBe("11-A");
     expect(r.size).toBe(2);

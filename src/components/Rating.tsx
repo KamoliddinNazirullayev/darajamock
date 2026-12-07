@@ -1,10 +1,10 @@
 "use client";
 import { useEffect, useId, useState } from "react";
-import { api, type ProfileDto, type TillaBoard, type TillaHistory, type TillaPeriod, type TillaScope } from "@/lib/api-client";
+import { api, type ProfileDto, type TillaBoard, type TillaHistory, type TillaPeriod, type TillaRow, type TillaScope } from "@/lib/api-client";
 import { districtsOf } from "@/lib/districts";
 import { haptic, prefs } from "@/lib/tg";
 import { T } from "@/lib/i18n";
-import { DistrictSelect } from "./Account";
+import { Avatar, DistrictSelect } from "./Account";
 import { EmptyState } from "./Empty";
 import { Sheet } from "./Sheet";
 import { IconBolt, IconChevronLeft, IconChevronRight, IconInfo, IconTrophy } from "./icons";
@@ -168,6 +168,7 @@ export function RatingView({ profile, onBack, onDaily, onProfile, onProfileChang
             {(board?.scope === scope ? board.rows : []).map((r) => (
               <div className={`row rating-row${r.isMe ? " me" : ""}`} key={r.place}>
                 <span className={`place${r.place <= 3 ? ` p${r.place}` : ""}`}>{r.place}</span>
+                <RowAvatar r={r} />
                 <span className="grow rr-name">{r.isMe ? T("Siz") : r.name ?? T("Ishtirokchi")}</span>
                 <span className="tilla-val">{r.total}<TillaCoin size={15} /></span>
               </div>
@@ -177,6 +178,7 @@ export function RatingView({ profile, onBack, onDaily, onProfile, onProfileChang
                 <div className="row gap-row" aria-hidden="true">⋯</div>
                 <div className="row rating-row me">
                   <span className="place">{board.me.place}</span>
+                  <RowAvatar r={board.me} />
                   <span className="grow rr-name">{T("Siz")}</span>
                   <span className="tilla-val">{board.me.total}<TillaCoin size={15} /></span>
                 </div>
@@ -279,4 +281,10 @@ export function TillaCard({ onOpen }: { onOpen: () => void }) {
       </button>
     </section>
   );
+}
+
+/** Reyting qatoridagi rasm: Telegram rasmi yoki bosh harflar (ism yashirin bo'lsa — "Ishtirokchi"). */
+function RowAvatar({ r }: { r: TillaRow }) {
+  const name = r.isMe ? T("Siz") : r.name ?? T("Ishtirokchi");
+  return <Avatar p={{ photoUrl: r.photo, displayName: name, telegramId: r.place + r.total }} size={32} />;
 }

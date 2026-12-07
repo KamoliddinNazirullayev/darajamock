@@ -148,6 +148,13 @@
       "when": 1796581951158,
       "tag": "0020_tilla",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1796627699151,
+      "tag": "0021_rating_names_default",
+      "breakpoints": true
     }
   ]
 }
