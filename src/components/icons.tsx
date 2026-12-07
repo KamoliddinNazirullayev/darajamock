@@ -159,3 +159,11 @@ export const NavGroups = (p: P) => (
 export const NavContent = (p: P) => (
   <svg {...nav(p)}><path d="M13 20.5H7A2.5 2.5 0 0 1 4.5 18V6A2.5 2.5 0 0 1 7 3.5h7l4.5 4.5v3" /><path d="M8 9h5M8 12.5h3" /><path {...accent} d="M14 20.5v-2.6l5.2-5.2a1.8 1.8 0 0 1 2.6 2.6l-5.2 5.2Z" /><path d="M14 20.5v-2.6l5.2-5.2a1.8 1.8 0 0 1 2.6 2.6l-5.2 5.2Z" /></svg>
 );
+/** Telegram kanal: karnay */
+export const NavChannel = (p: P) => (
+  <svg {...nav(p)}><path {...accent} d="M4 10v4a1 1 0 0 0 1 1h3l7 4V5L8 9H5a1 1 0 0 0-1 1Z" /><path d="M4 10v4a1 1 0 0 0 1 1h3l7 4V5L8 9H5a1 1 0 0 0-1 1Z" /><path d="M8 15v3.5a1.5 1.5 0 0 0 3 0V16.7" /><path d="M18.5 9.5a3.5 3.5 0 0 1 0 5" /></svg>
+);
+/** Yordam: savol belgili xabar */
+export const NavSupport = (p: P) => (
+  <svg {...nav(p)}><path {...accent} d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 3.5V17A1.5 1.5 0 0 1 4 15.5Z" /><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 3.5V17A1.5 1.5 0 0 1 4 15.5Z" /><path d="M10 8.6a2 2 0 1 1 2.7 1.9c-.4.2-.7.6-.7 1v.3" /><path d="M12 14h.01" /></svg>
+);

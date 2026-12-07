@@ -145,7 +145,11 @@ export const RU: Record<string, string> = {
   "Ball va daraja taxminiy (rasmiy Rasch hisobi emas). Ism va rasm Telegram'dan yangilanadi.": "Балл и уровень примерные (не официальный расчёт по Рашу). Имя и фото обновляются из Telegram.",
   "Foydalanuvchi": "Пользователь",
   // Shell
-  "Tarix · mock imtihon": "История · пробный экзамен",
+  "Biz bilan aloqa": "Связь с нами",
+  "Telegram kanal": "Telegram-канал",
+  "Yangiliklar va foydali materiallar": "Новости и полезные материалы",
+  "Yordam": "Помощь",
+  "Savol yoki muammo bo'lsa, yozing": "Напишите, если есть вопрос или проблема",
   "Mening o'qishim": "Моя учёба",
   "Mashq": "Практика",
   "Kunlik test": "Ежедневный тест",
@@ -583,8 +587,8 @@ export const RU: Record<string, string> = {
   "ko'rib chiqildi, o'zgartirish kerak emas": "рассмотрено, исправление не требуется",
   "Rahmat! Savollarni yaxshilashga yordam beryapsiz. Profil → Mening xabarlarim": "Спасибо! Вы помогаете улучшать вопросы. Профиль → Мои сообщения",
   // Bot
-  "Assalomu alaykum! DARAJA — tarix fanidan milliy sertifikat mock imtihoni.\n\n• 45 ta topshiriq, 90 daqiqa\n• Javoblar avtomatik saqlanadi, chiqib ketsangiz davom ettirasiz\n• Natija taxminiy (rasmiy Rasch hisobi emas)\n\nBoshlash uchun pastdagi tugmani bosing.": "Здравствуйте! DARAJA — пробный экзамен национального сертификата по истории.\n\n• 45 заданий, 90 минут\n• Ответы сохраняются автоматически, можно выйти и продолжить\n• Результат примерный (не официальный расчёт по Рашу)\n\nЧтобы начать, нажмите кнопку ниже.",
-  "Imtihonni ochish uchun pastdagi «Imtihonni ochish» tugmasini yoki chat pastidagi menyu tugmasini bosing.\nVaqt serverda hisoblanadi: ilovani yopsangiz ham taymer to'xtamaydi.": "Чтобы открыть экзамен, нажмите кнопку «Открыть экзамен» ниже или кнопку меню внизу чата.\nВремя считается на сервере: если закрыть приложение, таймер не остановится.",
+  "Assalomu alaykum! DARAJA — tarix fanidan milliy sertifikat mock imtihoni.\n\n• 45 ta topshiriq, 90 daqiqa\n• Javoblar avtomatik saqlanadi, chiqib ketsangiz davom ettirasiz\n• Natija taxminiy (rasmiy Rasch hisobi emas)\n\nBoshlash uchun pastdagi tugmani bosing.\n\n📢 Yangiliklar: @darajamock": "Здравствуйте! DARAJA — пробный экзамен национального сертификата по истории.\n\n• 45 заданий, 90 минут\n• Ответы сохраняются автоматически, можно выйти и продолжить\n• Результат примерный (не официальный расчёт по Рашу)\n\nЧтобы начать, нажмите кнопку ниже.\n\n📢 Новости: @darajamock",
+  "Imtihonni ochish uchun pastdagi «Imtihonni ochish» tugmasini yoki chat pastidagi menyu tugmasini bosing.\nVaqt serverda hisoblanadi: ilovani yopsangiz ham taymer to'xtamaydi.\n\n📢 Yangiliklar: @darajamock\n💬 Yordam va savollar: @darajamock_support": "Чтобы открыть экзамен, нажмите кнопку «Открыть экзамен» ниже или кнопку меню внизу чата.\nВремя считается на сервере: если закрыть приложение, таймер не остановится.\n\n📢 Новости: @darajamock\n💬 Помощь и вопросы: @darajamock_support",
   "Imtihonni ochish uchun pastdagi tugmani bosing.": "Чтобы открыть экзамен, нажмите кнопку ниже.",
   "Imtihonni ochish": "Открыть экзамен",
   "DARAJA hozir yopiq pilot rejimida.\n\nKirish uchun sizga berilgan taklif havolasini oching yoki taklif kodini shu yerga yuboring (masalan: DRJ-7K3Q9X).": "DARAJA сейчас работает в закрытом пилотном режиме.\n\nДля входа откройте полученную ссылку-приглашение или отправьте код приглашения сюда (например: DRJ-7K3Q9X).",
