@@ -167,3 +167,7 @@ export const NavChannel = (p: P) => (
 export const NavSupport = (p: P) => (
   <svg {...nav(p)}><path {...accent} d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 3.5V17A1.5 1.5 0 0 1 4 15.5Z" /><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 3.5V17A1.5 1.5 0 0 1 4 15.5Z" /><path d="M10 8.6a2 2 0 1 1 2.7 1.9c-.4.2-.7.6-.7 1v.3" /><path d="M12 14h.01" /></svg>
 );
+/** Tillalarim: tangalar ustuni */
+export const NavTilla = (p: P) => (
+  <svg {...nav(p)}><ellipse {...accent} cx="12" cy="6.5" rx="7" ry="2.8" /><ellipse cx="12" cy="6.5" rx="7" ry="2.8" /><path d="M5 6.5v5c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-5" /><path d="M5 11.5v5c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-5" /></svg>
+);

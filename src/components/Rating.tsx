@@ -2,6 +2,7 @@
 import { useEffect, useId, useState } from "react";
 import { api, type ProfileDto, type TillaBoard, type TillaHistory, type TillaPeriod, type TillaRow, type TillaScope } from "@/lib/api-client";
 import { districtsOf } from "@/lib/districts";
+import { REGIONS } from "@/lib/profile";
 import { haptic, prefs } from "@/lib/tg";
 import { T } from "@/lib/i18n";
 import { Avatar, DistrictSelect } from "./Account";
@@ -52,14 +53,19 @@ function Back({ onBack }: { onBack: () => void }) {
   return <button className="btn plain back-btn" style={{ marginLeft: -8 }} onClick={() => { haptic.select(); onBack(); }}><IconChevronLeft size={20} />{T("Orqaga")}</button>;
 }
 
-/** Reyting sahifasi: Tilla balansi, davr (hafta/umumiy), kesimlar, top-50 va o'z o'rni. */
-export function RatingView({ profile, onBack, onDaily, onProfile, onProfileChanged }: {
-  profile: ProfileDto | null; onBack: () => void; onDaily: () => void; onProfile: () => void; onProfileChanged?: (p: Partial<ProfileDto>) => void;
+const nameOf = (r: TillaRow) => (r.isMe ? T("Siz") : r.name ?? T("Ishtirokchi"));
+
+/**
+ * Reyting: faqat o'rinlar. Kesim (O'zbekiston…guruh) va davr (hafta/umumiy), top-3 shohsupa, ro'yxat,
+ * pastda "Siz" paneli (o'rin, Tilla, keyingi o'ringacha). Balans va tarix — `TillaView` ("Tillalarim").
+ */
+export function RatingView({ profile, onBack, onDaily, onProfile, onTilla, onProfileChanged }: {
+  profile: ProfileDto | null; onBack: () => void; onDaily: () => void; onProfile: () => void; onTilla: () => void; onProfileChanged?: (p: Partial<ProfileDto>) => void;
 }) {
-  const [scope, setScope] = useState<TillaScope>(() => (prefs.get("rscope") as TillaScope) || "uz");
+  // kalit yangilandi: eski tanlov (ko'pincha bo'sh "Tuman") o'rniga hamma O'zbekistondan boshlaydi
+  const [scope, setScope] = useState<TillaScope>(() => (prefs.get("rscope2") as TillaScope) || "uz");
   const [period, setPeriod] = useState<TillaPeriod>("week");
   const [board, setBoard] = useState<TillaBoard | null>(null);
-  const [hist, setHist] = useState<TillaHistory | null>(null);
   const [err, setErr] = useState("");
   const [info, setInfo] = useState(false);
   const [district, setDistrict] = useState<string | null>(null);
@@ -69,12 +75,12 @@ export function RatingView({ profile, onBack, onDaily, onProfile, onProfileChang
     setErr("");
     api.tilla(s, p).then(setBoard).catch((e) => setErr(e?.message ?? T("Xatolik")));
   };
-  useEffect(() => { load(); api.tillaHistory().then(setHist).catch(() => {}); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { load(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const pick = (s: TillaScope) => { haptic.select(); setScope(s); prefs.set("rscope", s); setBoard((b) => (b ? { ...b, rows: [], me: null, needs: null, title: null } : b)); load(s, period); };
-  const pickPeriod = (p: TillaPeriod) => { haptic.select(); setPeriod(p); load(scope, p); };
+  const pick = (s: TillaScope) => { haptic.select(); setScope(s); prefs.set("rscope2", s); setBoard(null); load(s, period); };
+  const pickPeriod = (p: TillaPeriod) => { haptic.select(); setPeriod(p); setBoard(null); load(scope, p); };
   const scopes = SCOPES.filter((s) => s.id !== "group" || profile?.group);
-  const bal = board?.balance ?? hist?.balance;
+  const canPickDistrict = !!profile?.region && districtsOf(profile.region).length > 0;
 
   async function saveDistrict() {
     if (!district) return;
@@ -83,28 +89,174 @@ export function RatingView({ profile, onBack, onDaily, onProfile, onProfileChang
       await api.setDistrict(district);
       haptic.success();
       onProfileChanged?.({ district });
-      setScope("district"); prefs.set("rscope", "district");
       load("district", period);
     } catch (e: any) {
       haptic.warn(); setErr(e?.message ?? T("Saqlab bo'lmadi"));
     } finally { setSaving(false); }
   }
 
-  async function toggleName(v: boolean) {
-    haptic.select();
-    setBoard((b) => (b ? { ...b, showInRating: v } : b));
-    try { await api.setShowInRating(v); onProfileChanged?.({ showInRating: v }); load(); } catch { setBoard((b) => (b ? { ...b, showInRating: !v } : b)); }
-  }
-
-  const needDistrictPrompt = !!profile?.region && districtsOf(profile.region).length > 0 && !profile.district && board && !board.district;
+  const ready = board && board.scope === scope && board.period === period;
+  const rows = ready ? board.rows : [];
+  const podium = rows.slice(0, 3);
+  const rest = rows.slice(3);
+  const me = ready ? board.me : null;
+  const above = me && me.place > 1 ? rows.find((r) => r.place === me.place - 1) : null;
+  const gap = me && above ? above.total - me.total + 1 : null;
 
   return (
+    <>
     <main className="screen enter rating">
       <Back onBack={onBack} />
       <div className="t-large-row">
         <h1 className="t-large">{T("Reyting")}</h1>
         <button className="btn plain info-btn" aria-label={T("Tilla qanday olinadi?")} onClick={() => { haptic.tap(); setInfo(true); }}><IconInfo size={22} /></button>
       </div>
+
+      <div className="segmented" role="radiogroup" aria-label={T("Davr")} style={{ marginTop: 12 }}>
+        {(["week", "all"] as const).map((p) => (
+          <button key={p} role="radio" aria-checked={period === p} onClick={() => pickPeriod(p)}>{T(p === "week" ? "Bu hafta" : "Umumiy")}</button>
+        ))}
+      </div>
+      <div className="scope-pills" role="radiogroup" aria-label={T("Kesim")}>
+        {scopes.map((s) => (
+          <button key={s.id} type="button" role="radio" aria-checked={scope === s.id} className="chip-btn" onClick={() => pick(s.id)}>{T(s.label)}</button>
+        ))}
+      </div>
+
+      {err && <p className="section-f err">{err}</p>}
+
+      {!ready ? (
+        !err && <div className="spinner" style={{ margin: "48px auto" }} />
+      ) : board.needs === "district" ? (
+        canPickDistrict ? (
+          <section className="section">
+            <div className="group district-prompt">
+              <div className="row with-icon">
+                <span className="tile bg-yellow"><TillaCoin size={18} /></span>
+                <span className="grow">
+                  <b>{T("Tumaningizni tanlang — tuman reytingiga kiring")}</b>
+                  <span className="t-foot muted" style={{ display: "block" }}>{T("Tumandoshlaringiz orasida nechanchi ekaningizni ko'ring.")}</span>
+                </span>
+              </div>
+              <div className="row" style={{ display: "grid", gap: 10 }}>
+                <DistrictSelect region={profile!.region!} value={district} onChange={setDistrict} />
+                <button className="btn filled" disabled={!district || saving} onClick={saveDistrict}>{T("Saqlash")}</button>
+              </div>
+            </div>
+          </section>
+        ) : (
+          <EmptyState card icon={<IconTrophy />} tone="orange" title="Tuman tanlanmagan"
+            text="Tuman reytingida qatnashish uchun profilingizda tumanni tanlang."
+            actions={[{ label: "Profilni tahrirlash", onClick: onProfile, primary: true }]} />
+        )
+      ) : board.needs === "profile" ? (
+        <EmptyState card icon={<IconTrophy />} tone="orange" title="Ma'lumot yetarli emas"
+          text="Bu kesim uchun profilingizda viloyat va sinfni ko'rsating."
+          actions={[{ label: "Profilni tahrirlash", onClick: onProfile, primary: true }]} />
+      ) : board.needs === "group" ? (
+        <EmptyState card icon={<IconTrophy />} tone="orange" title="Guruh yo'q" text="Siz hech qaysi guruhga a'zo emassiz." />
+      ) : rows.length === 0 ? (
+        <EmptyState card icon={<TillaCoin size={34} />} tone="orange" title={period === "week" ? "Bu hafta hali hech kim Tilla olmagan" : "Hali hech kim Tilla olmagan"}
+          text="Kunlik testni yeching va birinchi bo'lib reytingga chiqing!"
+          actions={[{ label: "Kunlik testni boshlash", icon: <IconBolt size={18} />, onClick: onDaily, primary: true }]} />
+      ) : (
+        <>
+          <p className="rating-cap">{board.title}{board.size ? ` · ${T("{n} ishtirokchi", { n: board.size })}` : ""}</p>
+          <div className={`podium n${podium.length}`}>
+            {[podium[1], podium[0], podium[2]].map((r, i) => r && (
+              <div key={r.place} className={`pd pd${r.place}${r.isMe ? " me" : ""}`} style={{ order: i }}>
+                <div className="pd-ava">
+                  <RowAvatar r={r} size={r.place === 1 ? 72 : 56} />
+                  <span className={`place p${r.place}`}>{r.place}</span>
+                </div>
+                <div className="pd-name">{nameOf(r)}</div>
+                <div className="tilla-val">{r.total}<TillaCoin size={14} /></div>
+              </div>
+            ))}
+          </div>
+          {rest.length > 0 && (
+            <div className="group rating-list">
+              {rest.map((r) => (
+                <div className={`row rating-row${r.isMe ? " me" : ""}`} key={r.place}>
+                  <span className="rr-place">{r.place}</span>
+                  <RowAvatar r={r} />
+                  <span className="grow rr-name">
+                    {nameOf(r)}
+                    {r.region && <span className="rr-sub">{T(REGIONS[r.region as keyof typeof REGIONS] ?? r.region)}</span>}
+                  </span>
+                  <span className="tilla-val">{r.total}<TillaCoin size={15} /></span>
+                </div>
+              ))}
+            </div>
+          )}
+          {period === "week" && <p className="section-f">{T("Hafta: {a} – {b}. Har dushanba yangilanadi, o'rinlar haqida bot xabar beradi.", { a: fmtDay(board.week.start), b: fmtDay(board.week.end) })}</p>}
+        </>
+      )}
+
+      {info && <EarnSheet onClose={() => setInfo(false)} />}
+    </main>
+    {/* main'dan tashqarida: .enter animatsiyasidagi transform fixed panelni sahifa ichiga qamab qo'yadi */}
+      {ready && board.eligible && !board.needs && (
+        <div className="dock rating-dock">
+          <button className="me-bar" onClick={() => { haptic.tap(); onTilla(); }}>
+            {me ? (
+              <>
+                <span className="mb-place"><b>{me.place}</b><span>{T("o'rin")}</span></span>
+                <span className="grow">
+                  <span className="mb-title">{T("Siz")} · {me.total} {T("Tilla")}</span>
+                  <span className="mb-sub">{me.place === 1 ? T("Siz birinchisiz — o'rningizni saqlang!") : gap ? T("Keyingi o'ringa {n} Tilla qoldi", { n: gap }) : T("{n} ishtirokchi", { n: board.size })}</span>
+                </span>
+              </>
+            ) : (
+              <span className="grow">
+                <span className="mb-title">{T("Siz hali reytingda yo'qsiz")}</span>
+                <span className="mb-sub">{T("Kunlik testni yeching — Tilla oling va reytingga chiqing")}</span>
+              </span>
+            )}
+            <IconChevronRight className="chev" size={18} />
+          </button>
+        </div>
+      )}
+    </>
+  );
+}
+
+function EarnSheet({ onClose }: { onClose: () => void }) {
+  return (
+    <Sheet title={T("Tilla qanday olinadi?")} onClose={onClose}>
+      <p className="t-sub muted" style={{ margin: "0 4px 12px" }}>{T("Tilla — Buxoro va Qo'qon xonliklarining oltin tangasi. Bu yerda u har kungi mehnatingiz uchun beriladi.")}</p>
+      <EarnList />
+      <p className="section-f">{T("Haftalik reytingda 1–3-o'rinlar medal oladi. Reyting faqat o'quvchilar orasida; o'qituvchilar qatnashmaydi.")}</p>
+    </Sheet>
+  );
+}
+
+const EarnList = () => (
+  <div className="group">
+    {EARN.map((e) => (
+      <div className="row" key={e.label}>
+        <span className="grow">{T(e.label)}</span>
+        <span className="value t-foot" style={{ textAlign: "right", maxWidth: "55%" }}>{T(e.value)}</span>
+      </div>
+    ))}
+  </div>
+);
+
+/** "Tillalarim": balans, reytingdagi o'rin, medallar, tarix, qanday olinadi. */
+export function TillaView({ onBack, onRating }: { onBack: () => void; onRating: () => void }) {
+  const [hist, setHist] = useState<TillaHistory | null>(null);
+  const [board, setBoard] = useState<TillaBoard | null>(null);
+  const [err, setErr] = useState("");
+  useEffect(() => {
+    api.tillaHistory().then(setHist).catch((e) => setErr(e?.message ?? T("Xatolik")));
+    api.tilla("uz", "week").then(setBoard).catch(() => {});
+  }, []);
+  const bal = hist?.balance;
+
+  return (
+    <main className="screen enter rating">
+      <Back onBack={onBack} />
+      <h1 className="t-large">{T("Tillalarim")}</h1>
 
       <section className="tilla-hero">
         <div className="th-coin"><TillaCoin size={46} /></div>
@@ -113,94 +265,24 @@ export function RatingView({ profile, onBack, onDaily, onProfile, onProfileChang
           <div className="th-num">{bal?.week ?? "—"} <span>{T("Tilla")}</span></div>
           <div className="th-sub">{T("Bugun +{n}", { n: bal?.today ?? 0 })} · {T("Jami {n}", { n: bal?.all ?? 0 })}</div>
         </div>
-        {board?.me && <div className="th-place"><b>{board.me.place}</b><span>{T("o'rin")}</span></div>}
       </section>
 
-      {needDistrictPrompt && (
+      {board?.eligible && (
         <section className="section">
-          <div className="group district-prompt">
-            <div className="row with-icon">
-              <span className="tile bg-yellow"><TillaCoin size={18} /></span>
+          <div className="group">
+            <button className="row with-icon" onClick={() => { haptic.tap(); onRating(); }}>
+              <span className="tile bg-yellow"><IconTrophy size={18} /></span>
               <span className="grow">
-                <b>{T("Tumaningizni tanlang — tuman reytingiga kiring")}</b>
-                <span className="t-foot muted" style={{ display: "block" }}>{T("Tumandoshlaringiz orasida nechanchi ekaningizni ko'ring.")}</span>
+                <span style={{ display: "block" }}>{T("Reytingdagi o'rnim")}</span>
+                <span className="t-foot muted">{board.me ? T("O'zbekiston bo'yicha {p}-o'rin · {n} ishtirokchi", { p: board.me.place, n: board.size }) : T("Kunlik testni yeching — reytingga chiqing")}</span>
               </span>
-            </div>
-            <div className="row" style={{ display: "grid", gap: 10 }}>
-              <DistrictSelect region={profile!.region!} value={district} onChange={setDistrict} />
-              <button className="btn filled" disabled={!district || saving} onClick={saveDistrict}>{T("Saqlash")}</button>
-            </div>
+              <IconChevronRight className="chev" size={18} />
+            </button>
           </div>
         </section>
       )}
-
-      <div className="segmented" role="radiogroup" style={{ marginTop: 16 }}>
-        {(["week", "all"] as const).map((p) => (
-          <button key={p} role="radio" aria-checked={period === p} onClick={() => pickPeriod(p)}>{T(p === "week" ? "Haftalik" : "Umumiy")}</button>
-        ))}
-      </div>
-      <div className="scope-pills" role="radiogroup">
-        {scopes.map((s) => (
-          <button key={s.id} type="button" role="radio" aria-checked={scope === s.id} className="chip-btn" onClick={() => pick(s.id)}>{T(s.label)}</button>
-        ))}
-      </div>
 
       {err && <p className="section-f err">{err}</p>}
-
-      {board?.needs === "district" ? (
-        <EmptyState card icon={<IconTrophy />} tone="orange" title="Tuman tanlanmagan"
-          text="Tuman reytingida qatnashish uchun profilingizda tumanni tanlang."
-          actions={profile?.region && districtsOf(profile.region).length ? [] : [{ label: "Profilni tahrirlash", onClick: onProfile, primary: true }]} />
-      ) : board?.needs === "profile" ? (
-        <EmptyState card icon={<IconTrophy />} tone="orange" title="Ma'lumot yetarli emas"
-          text="Bu kesim uchun profilingizda viloyat va sinfni ko'rsating."
-          actions={[{ label: "Profilni tahrirlash", onClick: onProfile, primary: true }]} />
-      ) : board?.needs === "group" ? (
-        <EmptyState card icon={<IconTrophy />} tone="orange" title="Guruh yo'q" text="Siz hech qaysi guruhga a'zo emassiz." />
-      ) : board && board.rows.length === 0 && board.scope === scope ? (
-        <EmptyState card icon={<TillaCoin size={34} />} tone="orange" title="Bu hafta hali hech kim Tilla olmagan"
-          text="Kunlik testni yeching va birinchi bo'lib reytingga chiqing!"
-          actions={[{ label: "Kunlik testni boshlash", icon: <IconBolt size={18} />, onClick: onDaily, primary: true }]} />
-      ) : (
-        <section className="section">
-          <h2 className="section-h">{board?.title ?? "…"}{board?.size ? ` · ${T("{n} ishtirokchi", { n: board.size })}` : ""}</h2>
-          <div className="group">
-            {(board?.scope === scope ? board.rows : []).map((r) => (
-              <div className={`row rating-row${r.isMe ? " me" : ""}`} key={r.place}>
-                <span className={`place${r.place <= 3 ? ` p${r.place}` : ""}`}>{r.place}</span>
-                <RowAvatar r={r} />
-                <span className="grow rr-name">{r.isMe ? T("Siz") : r.name ?? T("Ishtirokchi")}</span>
-                <span className="tilla-val">{r.total}<TillaCoin size={15} /></span>
-              </div>
-            ))}
-            {board?.me && board.scope === scope && board.me.place > board.rows.length && (
-              <>
-                <div className="row gap-row" aria-hidden="true">⋯</div>
-                <div className="row rating-row me">
-                  <span className="place">{board.me.place}</span>
-                  <RowAvatar r={board.me} />
-                  <span className="grow rr-name">{T("Siz")}</span>
-                  <span className="tilla-val">{board.me.total}<TillaCoin size={15} /></span>
-                </div>
-              </>
-            )}
-            {board && !board.me && board.eligible && board.scope === scope && (
-              <div className="row"><span className="grow t-foot muted">{T("Siz hali Tilla olmagansiz — kunlik testdan boshlang.")}</span></div>
-            )}
-          </div>
-          {period === "week" && board && <p className="section-f">{T("Hafta: {a} – {b}. Har dushanba yangilanadi, o'rinlar haqida bot xabar beradi.", { a: fmtDay(board.week.start), b: fmtDay(board.week.end) })}</p>}
-        </section>
-      )}
-
-      <section className="section">
-        <div className="group">
-          <div className="row">
-            <span className="grow">{T("Ismimni reytingda ko'rsatish")}</span>
-            <button type="button" role="switch" className="switch" aria-checked={board?.showInRating ?? false} aria-label={T("Ismimni reytingda ko'rsatish")} onClick={() => toggleName(!(board?.showInRating ?? false))} />
-          </div>
-        </div>
-        <p className="section-f">{T("O'chiq bo'lsa, boshqalar sizni \"Ishtirokchi\" deb ko'radi.")}</p>
-      </section>
 
       {hist && hist.medals.length > 0 && (
         <section className="section">
@@ -217,11 +299,13 @@ export function RatingView({ profile, onBack, onDaily, onProfile, onProfileChang
         </section>
       )}
 
-      {hist && hist.items.length > 0 && (
-        <section className="section">
-          <h2 className="section-h">{T("Oxirgi Tillalar")}</h2>
+      <section className="section">
+        <h2 className="section-h">{T("Oxirgi Tillalar")}</h2>
+        {hist && hist.items.length === 0 ? (
+          <p className="section-f" style={{ marginTop: 0 }}>{T("Siz hali Tilla olmagansiz — kunlik testdan boshlang.")}</p>
+        ) : (
           <div className="group">
-            {hist.items.slice(0, 10).map((h, i) => (
+            {(hist?.items ?? []).slice(0, 20).map((h, i) => (
               <div className="row" key={i}>
                 <span className="grow">{T(REASON[h.reason] ?? h.reason)}</span>
                 <span className="t-foot muted">{fmtDay(h.day)}</span>
@@ -229,27 +313,13 @@ export function RatingView({ profile, onBack, onDaily, onProfile, onProfileChang
               </div>
             ))}
           </div>
-        </section>
-      )}
+        )}
+      </section>
 
-      <button className="row link-row" onClick={() => { haptic.tap(); setInfo(true); }}>
-        <span className="grow">{T("Tilla qanday olinadi?")}</span><IconChevronRight className="chev" size={16} />
-      </button>
-
-      {info && (
-        <Sheet title={T("Tilla qanday olinadi?")} onClose={() => setInfo(false)}>
-          <p className="t-sub muted" style={{ margin: "0 4px 12px" }}>{T("Tilla — Buxoro va Qo'qon xonliklarining oltin tangasi. Bu yerda u har kungi mehnatingiz uchun beriladi.")}</p>
-          <div className="group">
-            {EARN.map((e) => (
-              <div className="row" key={e.label}>
-                <span className="grow">{T(e.label)}</span>
-                <span className="value t-foot" style={{ textAlign: "right", maxWidth: "55%" }}>{T(e.value)}</span>
-              </div>
-            ))}
-          </div>
-          <p className="section-f">{T("Haftalik reytingda 1–3-o'rinlar medal oladi. Reyting faqat o'quvchilar orasida; o'qituvchilar qatnashmaydi.")}</p>
-        </Sheet>
-      )}
+      <section className="section">
+        <h2 className="section-h">{T("Tilla qanday olinadi?")}</h2>
+        <EarnList />
+      </section>
     </main>
   );
 }
@@ -284,7 +354,6 @@ export function TillaCard({ onOpen }: { onOpen: () => void }) {
 }
 
 /** Reyting qatoridagi rasm: Telegram rasmi yoki bosh harflar (ism yashirin bo'lsa — "Ishtirokchi"). */
-function RowAvatar({ r }: { r: TillaRow }) {
-  const name = r.isMe ? T("Siz") : r.name ?? T("Ishtirokchi");
-  return <Avatar p={{ photoUrl: r.photo, displayName: name, telegramId: r.place + r.total }} size={32} />;
+function RowAvatar({ r, size = 36 }: { r: TillaRow; size?: number }) {
+  return <Avatar p={{ photoUrl: r.photo, displayName: nameOf(r), telegramId: r.place + r.total }} size={size} />;
 }

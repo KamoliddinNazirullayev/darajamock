@@ -8,7 +8,7 @@ import { districtName, districtsOf } from "@/lib/districts";
 import { chooseLang, useLang } from "@/lib/lang";
 import { ParentsSection } from "./Parents";
 import { IconCheck, IconChevronLeft, IconChevronRight, IconDoc, IconLock } from "./icons";
-import { NavBadges, NavCards, NavContent, NavFounder, NavGroups, NavGuides, NavNotebook, NavRating, NavReports, NavResults, NavSaved, NavStats, NavTeacher, NavChannel, NavSupport } from "./icons";
+import { NavBadges, NavCards, NavContent, NavFounder, NavGroups, NavGuides, NavNotebook, NavRating, NavReports, NavResults, NavSaved, NavStats, NavTeacher, NavChannel, NavSupport, NavTilla } from "./icons";
 import { LINKS, openTg } from "./Brand";
 
 /** Telegram rasmi yoki bosh harflar (rang telegram id'dan). */
@@ -188,7 +188,7 @@ export function ProfileFormView({ p, mode, onSaved, onBack }: { p: ProfileDto; m
 const fmtDate = (iso: string | null) =>
   iso ? new Date(iso).toLocaleDateString("en-GB", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "Asia/Tashkent" }).replace(/\//g, ".") : "—";
 
-type Nav = { onReports: () => void; onSaved: () => void; onStats: () => void; onResults: () => void; onBadges: () => void; onNotebook: () => void; onCards: () => void; onGuides: () => void; onRating?: () => void };
+type Nav = { onReports: () => void; onSaved: () => void; onStats: () => void; onResults: () => void; onBadges: () => void; onNotebook: () => void; onCards: () => void; onGuides: () => void; onRating?: () => void; onTilla?: () => void };
 
 /** Profil to'ldirilganligi: ism, viloyat, kim, maktab, maqsad. */
 export function completion(p: ProfileDto) {
@@ -219,6 +219,11 @@ export function ProfileView({ p, history, onEdit, onBack, onOpenAdmin, onOpenTea
   const [badges, setBadges] = useState<{ earned: number; total: number } | null>(null);
   const [reports, setReports] = useState<{ total: number; fresh: number } | null>(null);
   const [theme, setTheme] = useState<ThemePref>("auto");
+  const [showName, setShowName] = useState(p.showInRating);
+  const toggleName = async (v: boolean) => {
+    haptic.select(); setShowName(v);
+    try { await api.setShowInRating(v); } catch { setShowName(!v); }
+  };
   const lang = useLang();
   useEffect(() => {
     setTheme(themePref());
@@ -272,7 +277,8 @@ export function ProfileView({ p, history, onEdit, onBack, onOpenAdmin, onOpenTea
           <MenuRow tile="bg-blue" icon={<NavResults />} label="Natijalarim" value={done.length || undefined} onClick={nav.onResults} />
           <MenuRow tile="bg-orange" icon={<NavSaved />} label="Saqlanganlar" onClick={nav.onSaved} />
           <MenuRow tile="bg-indigo" icon={<NavStats />} label="Statistika" sub="Bo'limlar, mavzular, o'sish" onClick={nav.onStats} />
-          {nav.onRating && <MenuRow tile="bg-yellow" icon={<NavRating />} label="Reyting" sub="Tilla: viloyat, tuman, sinf" onClick={nav.onRating} />}
+          {nav.onRating && <MenuRow tile="bg-yellow" icon={<NavRating />} label="Reyting" sub="O'zbekiston, viloyat, tuman, sinf" onClick={nav.onRating} />}
+          {nav.onTilla && <MenuRow tile="bg-orange" icon={<NavTilla />} label="Tillalarim" sub="Balans, tarix, qanday olinadi" onClick={nav.onTilla} />}
           <MenuRow tile="bg-purple" icon={<NavBadges />} label="Yutuqlar" value={badges ? `${badges.earned} / ${badges.total}` : undefined} onClick={nav.onBadges} />
           <MenuRow tile="bg-red" icon={<NavNotebook />} label="Xatolar daftari" value={daily?.notebook || undefined} onClick={nav.onNotebook} />
           <MenuRow tile="bg-teal" icon={<NavCards />} label="Sana kartochkalari" value={daily?.cards ? `${daily.cards.learned} / ${daily.cards.total}` : undefined} onClick={nav.onCards} />
@@ -325,6 +331,13 @@ export function ProfileView({ p, history, onEdit, onBack, onOpenAdmin, onOpenTea
                 <button key={v} type="button" role="radio" aria-checked={theme === v} onClick={() => { haptic.select(); setTheme(v); setThemePref(v); }}>{T(l)}</button>
               ))}
             </div>
+          </div>
+          <div className="row">
+            <span className="grow">
+              <span style={{ display: "block" }}>{T("Reytingda ismim va rasmim")}</span>
+              <span className="t-foot muted">{T("O'chiq bo'lsa, boshqalar sizni \"Ishtirokchi\" deb ko'radi.")}</span>
+            </span>
+            <button type="button" role="switch" className="switch" aria-checked={showName} aria-label={T("Reytingda ismim va rasmim")} onClick={() => toggleName(!showName)} />
           </div>
           {p.group && <div className="row"><span className="grow">{T("Guruh kodi")}</span><span className="value">{p.group}</span></div>}
           <div className="row"><span className="grow">{T("A'zo bo'lgan")}</span><span className="value">{fmtDate(p.registeredAt ?? p.memberSince)}</span></div>

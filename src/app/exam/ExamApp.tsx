@@ -22,13 +22,13 @@ import { CardsView } from "@/components/Cards";
 import { SavedView } from "@/components/Saved";
 import { ReportsView } from "@/components/Reports";
 import { BadgesView, ResultsListView, StatsView } from "@/components/Stats";
-import { RatingView } from "@/components/Rating";
+import { RatingView, TillaView } from "@/components/Rating";
 import { setVariantNames } from "@/lib/variants";
 import { TeacherPanel } from "@/components/TeacherPanel";
 import { Shell, type NavId } from "@/components/Shell";
 import { IconBookmark, IconChevronLeft, IconChevronRight, IconGrid, IconLock, IconTimer, IconInfo } from "@/components/icons";
 
-type Phase = "loading" | "welcome" | "login" | "register" | "home" | "profile" | "editProfile" | "admin" | "daily" | "blits" | "notebook" | "cards" | "saved" | "reports" | "stats" | "results" | "badges" | "rating" | "teacher" | "groups" | "founder" | "guides" | "exam" | "result" | "practice" | "error" | "closed";
+type Phase = "loading" | "welcome" | "login" | "register" | "home" | "profile" | "editProfile" | "admin" | "daily" | "blits" | "notebook" | "cards" | "saved" | "reports" | "stats" | "results" | "badges" | "rating" | "tilla" | "teacher" | "groups" | "founder" | "guides" | "exam" | "result" | "practice" | "error" | "closed";
 type SaveStatus = "idle" | "saving" | "saved" | "failed";
 
 function fmt(sec: number) {
@@ -343,7 +343,9 @@ export default function ExamApp() {
     return wrap(<BadgesView onBack={() => nav("profile")} />);
   if (phase === "rating")
     return wrap(<RatingView profile={profile} onBack={() => nav(backTo === "profile" ? "profile" : "home")} onDaily={() => nav("daily")}
-      onProfile={() => nav("editProfile")} onProfileChanged={(x) => setProfile((p) => (p ? { ...p, ...x } : p))} />);
+      onProfile={() => nav("editProfile")} onTilla={() => nav("tilla")} onProfileChanged={(x) => setProfile((p) => (p ? { ...p, ...x } : p))} />);
+  if (phase === "tilla")
+    return wrap(<TillaView onBack={() => nav("profile")} onRating={() => { setBackTo("profile"); nav("rating"); }} />);
 
   if (phase === "guides")
     return wrap(<GuidesView onBack={() => nav(backTo)} />);
@@ -375,6 +377,7 @@ export default function ExamApp() {
             onResults: () => nav("results"),
             onBadges: () => nav("badges"),
             onRating: () => { setBackTo("profile"); nav("rating"); },
+            onTilla: () => nav("tilla"),
             onNotebook: () => { setBackTo("profile"); nav("notebook"); },
             onCards: () => { setBackTo("profile"); nav("cards"); },
             onGuides: () => { setBackTo("profile"); nav("guides"); },
