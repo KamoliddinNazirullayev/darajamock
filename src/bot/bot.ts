@@ -1,3 +1,4 @@
+import { parseSource } from "@/lib/source";
 import { Bot, InlineKeyboard, type Context } from "grammy";
 import type { BotFullInfo } from "grammy/types";
 import { langFromCode, tr, type Lang } from "@/lib/i18n";
@@ -52,6 +53,8 @@ export type BotConfig = {
   parents?: ParentsPort;
   /** Foydalanuvchi tili (ilovada tanlangan). Berilmasa — Telegram language_code. */
   langOf?: (user: TgUser) => Promise<Lang | null>;
+  /** Trafik manbai: /start src_NOM (birinchi manba yoziladi) */
+  sources?: { set: (user: TgUser, source: string) => Promise<void> };
   /** Testlar uchun: berilsa, getMe so'rovi yuborilmaydi */
   botInfo?: BotFullInfo;
 };
@@ -89,7 +92,7 @@ export const TEXTS = {
 /** Oddiy xabar taklif kodiga o'xshaydimi (oddiy so'zlarni kod deb hisoblamaslik uchun raqam yoki "-" shart). */
 const looksLikeCode = (s: string) => /^(?=.*[0-9-])[A-Za-z0-9-]{4,32}$/.test(s.trim());
 
-export function createBot({ token, webAppUrl, access, reports, parents, langOf, botInfo }: BotConfig) {
+export function createBot({ token, webAppUrl, access, reports, parents, langOf, sources, botInfo }: BotConfig) {
   if (!/^https:\/\//.test(webAppUrl)) throw new Error("Mini App manzili https:// bilan boshlanishi kerak");
 
   const bot = new Bot(token, botInfo ? { botInfo } : undefined);
@@ -119,7 +122,13 @@ export function createBot({ token, webAppUrl, access, reports, parents, langOf, 
   const pm = bot.errorBoundary((err) => console.error("Bot xatosi:", err.error)).chatType("private");
 
   pm.command("start", async (ctx) => {
-    const payload = ctx.match.trim(); // t.me/<bot>?start=KOD
+    let payload = ctx.match.trim(); // t.me/<bot>?start=KOD
+    // reklama/tarqatish havolasi: manbani yozib, oddiy /start kabi javob
+    const src = parseSource(payload);
+    if (src) {
+      await sources?.set(ctx.from, src).catch((e) => console.error("MANBA:", e));
+      payload = "";
+    }
     if (parents && /^p_/i.test(payload)) {
       // ota-ona odatda ilovada ro'yxatdan o'tmagan: tili Telegram'dan
       const L = (s: string, v?: Record<string, string | number>) => tr(langFromCode(ctx.from.language_code), s, v);

@@ -3,6 +3,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { api, type FounderDto } from "@/lib/api-client";
 import { haptic } from "@/lib/tg";
 import { T } from "@/lib/i18n";
+import { cleanSourceName, SOURCE_PREFIX } from "@/lib/source";
 import { IconChevronLeft } from "./icons";
 
 /**
@@ -122,6 +123,8 @@ export function FounderView({ onBack }: { onBack: () => void }) {
           )}
 
           {tab === "growth" && (
+            <>
+            <Sources d={d} />
             <div className="cols">
               <div className="col">
                 <Section title={T("Faol foydalanuvchilar, kunlik")}>
@@ -134,6 +137,7 @@ export function FounderView({ onBack }: { onBack: () => void }) {
                 </Section>
               </div>
             </div>
+            </>
           )}
 
           {tab === "product" && (
@@ -297,6 +301,59 @@ function BarChart({ data, unit }: { data: Array<{ x: string; y: number }>; unit:
           <text key={i} x={i * step + step / 2} y={H - 4} textAnchor={i === 0 ? "start" : i === data.length - 1 ? "end" : "middle"} fontSize="11" fill="var(--label-3)">{fmtDay(data[i].x)}</text>
         ))}
       </svg>
+    </div>
+  );
+}
+
+const srcLabel = (k: string) => (k === "" ? T("Noma'lum (to'g'ridan-to'g'ri)") : k === "guruh" ? T("Guruh havolasi") : k);
+
+/** Manbalar: davrda kelganlar birinchi manbasi bo'yicha + havola yaratish. */
+function Sources({ d }: { d: FounderDto }) {
+  const [name, setName] = useState("");
+  const [copied, setCopied] = useState(false);
+  const clean = cleanSourceName(name);
+  const link = clean && d.bot ? `https://t.me/${d.bot}?start=${SOURCE_PREFIX}${clean}` : null;
+  const total = d.sources.reduce((t, x) => t + x.came, 0);
+  const copy = async () => {
+    if (!link) return;
+    try { await navigator.clipboard.writeText(link); haptic.success(); setCopied(true); setTimeout(() => setCopied(false), 1500); } catch { haptic.warn(); }
+  };
+  return (
+    <div className="cols">
+      <div className="col">
+        <Section title={T("Manbalar · oxirgi {n} kunda kelganlar", { n: d.period })} hint={T("Har bir foydalanuvchining birinchi kelgan joyi. Qaysi manbadan kelganlar imtihongacha yetib boryapti — pulni o'sha yerga sarflang.")}>
+          {d.sources.length === 0 ? <p className="t-foot muted">{T("Ma'lumot yo'q")}</p> : (
+            <div className="group">
+              {d.sources.map((x) => (
+                <div className="row fn-row" key={x.key}>
+                  <div className="fn-top">
+                    <span className="grow"><b>{srcLabel(x.key)}</b></span>
+                    <b className="num">{x.came}</b>
+                    <span className="t-foot muted fn-p">{pct(x.came, total)}%</span>
+                  </div>
+                  <div className="bar"><i className="fill" style={{ width: `${pct(x.came, total)}%` }} /></div>
+                  <span className="t-foot muted">{T("anketa {a}% · imtihon {b}% · qaytdi {c}%", { a: pct(x.profile, x.came), b: pct(x.finished, x.came), c: pct(x.returned, x.came) })}</span>
+                </div>
+              ))}
+            </div>
+          )}
+        </Section>
+      </div>
+      <div className="col">
+        <Section title={T("Havola yaratish")} hint={T("Har bir joy uchun alohida nom bering: kanal, instagram, maktab12, reklama1. Havola botni ochadi, manba avtomatik yoziladi.")}>
+          <div className="group">
+            <div className="row" style={{ display: "grid", gap: 10 }}>
+              <input className="field solid" value={name} onChange={(e) => setName(e.target.value)} placeholder={T("Manba nomi, masalan: kanal")} maxLength={40} autoCapitalize="off" autoCorrect="off" spellCheck={false} />
+              {!d.bot ? <span className="t-foot muted">{T("Bot nomi aniqlanmadi")}</span> : link ? (
+                <>
+                  <code className="src-link">{link}</code>
+                  <button className="btn filled" onClick={copy}>{copied ? T("Nusxalandi ✓") : T("Nusxa olish")}</button>
+                </>
+              ) : <span className="t-foot muted">{T("Lotin harflari, raqam, _ yoki -")}</span>}
+            </div>
+          </div>
+        </Section>
+      </div>
     </div>
   );
 }

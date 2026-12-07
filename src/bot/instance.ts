@@ -13,6 +13,8 @@ import { normalizeCode } from "@/server/access";
 import { health } from "@/server/monitor";
 import { feedbackSummary } from "@/server/feedback";
 import { botToken } from "./secret";
+import { setSource } from "@/server/sources";
+import { upsertUser } from "@/server/attempts";
 
 let cached: ReturnType<typeof createBot> | null = null;
 
@@ -22,7 +24,12 @@ function dbAccess(): AccessPort {
   return {
     has: async (u) => accessMode() === "open" || admins.has(u.id) || hasAccess(getDb(), u),
     // Ochiq rejimda ham kod ishlatiladi: kirish uchun shart emas, lekin o'quvchini guruhga (users.invite_code) biriktiradi
-    redeem: (u, code) => redeemInvite(getDb(), u, code),
+    redeem: async (u, code) => {
+      const r = await redeemInvite(getDb(), u, code);
+      // manbasi yo'q o'quvchi guruh havolasi bilan kelgan
+      if (r !== "invalid") await upsertUser(getDb(), u).then((x) => setSource(getDb(), x.id, "guruh")).catch(() => {});
+      return r;
+    },
     isAdmin: (id) => admins.has(id),
     createInvite: (adminId, maxUses, note) => createInvite(getDb(), { maxUses, note, createdBy: adminId }),
     listInvites: () => listInvites(getDb()),
@@ -101,6 +108,7 @@ export function getBot() {
   const appUrl = appUrlFromEnv();
   if (!token) throw new Error("TELEGRAM_BOT_TOKEN o'rnatilmagan");
   if (!appUrl) throw new Error("APP_URL o'rnatilmagan");
-  cached = createBot({ token, webAppUrl: `${appUrl}/exam`, access: dbAccess(), reports: dbReports(), parents: dbParents(), langOf: (u) => userLangOrNull(u.id) });
+  cached = createBot({ token, webAppUrl: `${appUrl}/exam`, access: dbAccess(), reports: dbReports(), parents: dbParents(), langOf: (u) => userLangOrNull(u.id),
+    sources: { set: async (u, src) => { const x = await upsertUser(getDb(), u); await setSource(getDb(), x.id, src); } } });
   return cached;
 }

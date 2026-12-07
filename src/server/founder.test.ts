@@ -12,6 +12,7 @@ import { startAttempt, submitAttempt, upsertUser, type Db } from "./attempts";
 import { createInvite, redeemInvite } from "./access";
 import { track } from "./monitor";
 import { founderStats } from "./founder";
+import { setSource } from "./sources";
 
 const json = JSON.parse(readFileSync(path.join(__dirname, "../../data/exams/v07.json"), "utf-8"));
 const NOW = new Date("2026-12-20T09:00:00Z"); // Toshkent: 2026-12-20 14:00
@@ -79,5 +80,25 @@ describe("asoschi paneli", () => {
 
     // noma'lum davr → 30
     expect((await founderStats(db, 12, NOW)).period).toBe(30);
+  });
+
+  it("manbalar: birinchi manba saqlanadi, guruh va noma'lumlar alohida", async () => {
+    const a = await person(1, 1);
+    const b = await person(2, 1);
+    const c = await person(3, 1, { registered: false });
+    await person(4, 1);
+    await setSource(db, a.id, "kanal");
+    await setSource(db, a.id, "instagram"); // o'zgarmaydi — birinchisi qoladi
+    await setSource(db, b.id, "kanal");
+    await setSource(db, c.id, "guruh");
+    const s1 = await startAttempt(db, a.id, "v07", daysAgo(1));
+    await submitAttempt(db, a.id, s1.attemptId, new Date(daysAgo(1).getTime() + 60_000));
+
+    const s = await founderStats(db, 7, NOW);
+    expect(s.sources).toEqual([
+      { key: "kanal", came: 2, profile: 2, finished: 1, returned: 0 },
+      { key: "", came: 1, profile: 1, finished: 0, returned: 0 },
+      { key: "guruh", came: 1, profile: 0, finished: 0, returned: 0 },
+    ]);
   });
 });

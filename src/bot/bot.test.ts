@@ -29,6 +29,17 @@ describe("bot", () => {
   let ctx: ReturnType<typeof setup>;
   beforeEach(() => { ctx = setup(); });
 
+  it("/start src_NOM manbani yozadi va oddiy /start kabi javob beradi (kod deb hisoblamaydi)", async () => {
+    const seen: Array<[number, string]> = [];
+    const bot = createBot({ token: "123:TEST", webAppUrl: URL, botInfo: BOT_INFO as never, sources: { set: async (u, s) => { seen.push([u.id, s]); } } });
+    const calls: Call[] = [];
+    bot.api.config.use(async (_prev, method, payload) => { calls.push({ method, payload }); return { ok: true, result: { message_id: 1, date: 0, chat: { id: 1, type: "private" } } } as never; });
+    await bot.handleUpdate(messageUpdate("/start src_Kanal"));
+    expect(seen).toEqual([[expect.any(Number), "kanal"]]);
+    expect(calls[0].payload.text).toBe(TEXTS.start);
+    expect(webAppUrlOf(calls[0])).toBe(URL);
+  });
+
   it("/start salomlashadi va Mini App tugmasini beradi", async () => {
     await ctx.bot.handleUpdate(messageUpdate("/start"));
     expect(ctx.calls).toHaveLength(1);
