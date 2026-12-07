@@ -2,18 +2,42 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { api, type FounderDto } from "@/lib/api-client";
 import { haptic } from "@/lib/tg";
+import { T } from "@/lib/i18n";
 import { IconChevronLeft } from "./icons";
 
 /**
  * Asoschi paneli (faqat admin): marketing, sotuv va mahsulot uchun asosiy metrikalar.
- * Admin akkauntlari hisobga kirmaydi. Faqat o'zbekcha (admin bo'limi).
+ * Admin akkauntlari hisobga kirmaydi. Tuzilishi: davr → 4 ta asosiy raqam → "Diqqat" (nima qilish kerak) →
+ * bo'limlar (Umumiy: voronka va qaytish; O'sish: grafiklar; Mahsulot: funksiyalar, natija, fikrlar, sifat; Auditoriya: kimlar, guruhlar).
  */
 const PERIODS = [7, 30, 90] as const;
+const TABS = [
+  { id: "overview", label: "Umumiy|overview" }, { id: "growth", label: "O'sish" }, { id: "product", label: "Mahsulot" }, { id: "audience", label: "Auditoriya" },
+] as const;
+type Tab = (typeof TABS)[number]["id"];
 const pct = (a: number, b: number) => (b ? Math.round((a / b) * 100) : 0);
 const fmtDay = (d: string) => `${d.slice(8, 10)}.${d.slice(5, 7)}`;
 
+/** Avtomatik xulosalar: eng katta tushish, tekshirilmagan savollar, xato xabarlari, past baho. */
+function insights(d: FounderDto): Array<{ tone: "red" | "orange" | "green"; text: string }> {
+  const out: Array<{ tone: "red" | "orange" | "green"; text: string }> = [];
+  const f = Object.fromEntries(d.funnel.map((s) => [s.key, s]));
+  const steps = [["opened", "profile"], ["profile", "started"], ["started", "finished"]] as const;
+  const conv = steps.filter(([a]) => f[a]?.count).map(([a, b]) => ({ a: f[a], b: f[b], p: pct(f[b]?.count ?? 0, f[a].count) }));
+  const worst = conv.sort((x, y) => x.p - y.p)[0];
+  if (worst && worst.p < 80)
+    out.push({ tone: worst.p < 50 ? "red" : "orange", text: T("Eng katta tushish: «{a}» → «{b}» — faqat {p}% o'tadi", { a: T(worst.a.label), b: T(worst.b.label), p: worst.p }) });
+  if (d.quality.flagged) out.push({ tone: "orange", text: T("{n} ta shubhali savol hali tekshirilmagan", { n: d.quality.flagged }) });
+  if (d.quality.openReports) out.push({ tone: "orange", text: T("{n} ta ochiq xato xabari — Kontent panelida ko'ring", { n: d.quality.openReports }) });
+  if (d.quality.errors7d) out.push({ tone: "red", text: T("{n} ta server xatosi (7 kun)", { n: d.quality.errors7d }) });
+  if (d.feedback.avg != null && d.feedback.avg <= 3) out.push({ tone: "red", text: T("Imtihondan keyingi o'rtacha baho past: {n}", { n: d.feedback.avg }) });
+  if (!out.length) out.push({ tone: "green", text: T("Hammasi joyida — jiddiy muammo yo'q") });
+  return out;
+}
+
 export function FounderView({ onBack }: { onBack: () => void }) {
   const [days, setDays] = useState<number>(30);
+  const [tab, setTab] = useState<Tab>("overview");
   const [d, setD] = useState<FounderDto | null>(null);
   const [error, setError] = useState("");
   useEffect(() => {
@@ -21,155 +45,169 @@ export function FounderView({ onBack }: { onBack: () => void }) {
     api.founder(days).then(setD).catch((e) => setError(e.message));
   }, [days]);
 
-  const prevLabel = `oldingi ${days} kunga nisbatan`;
   return (
     <main className="screen wide enter founder">
-      <button className="btn plain back-btn" style={{ marginLeft: -8 }} onClick={onBack}><IconChevronLeft size={20} />Profil</button>
-      <h1 className="t-large">Asoschi paneli</h1>
-      <p className="t-sub muted" style={{ margin: "4px 0 0" }}>Marketing, sotuv va mahsulot ko'rsatkichlari. Admin akkauntlari hisobga kirmaydi, kunlar Toshkent vaqti bilan.</p>
-
-      <div className="segmented" style={{ marginTop: 16, maxWidth: 360 }} role="tablist" aria-label="Davr">
-        {PERIODS.map((p) => (
-          <button key={p} role="tab" aria-checked={days === p} onClick={() => { haptic.select(); setDays(p); }}>{p} kun</button>
-        ))}
+      <button className="btn plain back-btn" style={{ marginLeft: -8 }} onClick={onBack}><IconChevronLeft size={20} />{T("Profil")}</button>
+      <div className="fd-head">
+        <h1 className="t-large">{T("Asoschi paneli")}</h1>
+        <div className="segmented fd-period" role="radiogroup" aria-label={T("Davr")}>
+          {PERIODS.map((p) => (
+            <button key={p} role="radio" aria-checked={days === p} onClick={() => { haptic.select(); setDays(p); }}>{T("{n} kun", { n: p })}</button>
+          ))}
+        </div>
       </div>
 
-      {error && <p className="err t-foot" style={{ marginTop: 12 }}>{error}</p>}
+      {error && <p className="err t-foot" style={{ marginTop: 12 }}>{T(error)}</p>}
       {!d && !error && <div className="spinner" style={{ margin: "40px auto" }} />}
       {d && (
         <div style={{ opacity: d.period === days ? 1 : 0.5, transition: "opacity .2s" }}>
           <div className="kpi-grid">
-            <Kpi label="Yangi foydalanuvchilar" value={d.kpi.newUsers.cur} prev={d.kpi.newUsers.prev} hint={prevLabel} />
-            <Kpi label="Faol foydalanuvchilar" value={d.kpi.active.cur} prev={d.kpi.active.prev} hint={prevLabel} />
-            <Kpi label="Yakunlangan imtihonlar" value={d.kpi.examsFinished.cur} prev={d.kpi.examsFinished.prev} hint={prevLabel} />
+            <Kpi label="Yangi foydalanuvchilar" value={d.kpi.newUsers.cur} prev={d.kpi.newUsers.prev} />
+            <Kpi label="Faol foydalanuvchilar" value={d.kpi.active.cur} prev={d.kpi.active.prev} />
+            <Kpi label="Yakunlangan imtihonlar" value={d.kpi.examsFinished.cur} prev={d.kpi.examsFinished.prev} />
             <div className="kpi">
-              <span className="kpi-l">7 kundan keyin qaytgan</span>
+              <span className="kpi-l">{T("7 kundan keyin qaytgan")}</span>
               <b className="kpi-v">{d.kpi.retention7.cohort ? `${pct(d.kpi.retention7.back, d.kpi.retention7.cohort)}%` : "—"}</b>
-              <span className="kpi-h">{d.kpi.retention7.back} / {d.kpi.retention7.cohort} foydalanuvchi · barcha vaqt</span>
+              <span className="kpi-h">{d.kpi.retention7.cohort ? T("{a} / {b} foydalanuvchi", { a: d.kpi.retention7.back, b: d.kpi.retention7.cohort }) : T("Hali ma'lumot yo'q")}</span>
             </div>
           </div>
           <p className="section-f" style={{ marginTop: 10 }}>
-            Bugun faol: <b>{d.totals.dau}</b> · 7 kunda: <b>{d.totals.wau}</b> · 30 kunda: <b>{d.totals.mau}</b> · Jami: <b>{d.totals.users}</b> (anketa to'ldirgan: {d.totals.registered})
+            {T("Bugun faol: {a} · 7 kunda: {b} · Jami: {c} (anketa: {d})", { a: d.totals.dau, b: d.totals.wau, c: d.totals.users, d: d.totals.registered })}
           </p>
 
-          <div className="cols">
-            <div className="col">
-              <Section title="Faol foydalanuvchilar, kunlik" hint="Har kuni nechta odam ilovani ochgan yoki biror narsa yechgan.">
-                <div className="chart-card"><BarChart data={d.series.map((s) => ({ x: s.day, y: s.active }))} unit="faol" /></div>
-              </Section>
-              <Section title="Yangi foydalanuvchilar, kunlik" hint="Reklama yoki havola tarqatilgan kunlarni shu yerda ko'rasiz.">
-                <div className="chart-card"><BarChart data={d.series.map((s) => ({ x: s.day, y: s.new }))} unit="yangi" /></div>
-              </Section>
-
-              <Section title={`Voronka · oxirgi ${d.period} kunda kelganlar`} hint="Eng katta tushish qayerda bo'lsa — keyingi ish o'sha yerda.">
-                <div className="group fn">
-                  {d.funnel.map((s, i) => {
-                    const top = d.funnel[0].count;
-                    const prev = i ? d.funnel[i - 1].count : top;
-                    return (
-                      <div className="row fn-row" key={s.key}>
-                        <div className="fn-top">
-                          <span className="grow">{s.label}</span>
-                          <b className="num">{s.count}</b>
-                          <span className="t-foot muted fn-p">{pct(s.count, top)}%</span>
-                        </div>
-                        <div className="bar"><i className="fill" style={{ width: `${pct(s.count, top)}%` }} /></div>
-                        {(s.key === "profile" || s.key === "started" || s.key === "finished") && <span className="t-foot muted">oldingi qadamdan {pct(s.count, s.key === "started" ? d.funnel[1].count : prev)}%</span>}
-                      </div>
-                    );
-                  })}
-                </div>
-              </Section>
-
-              <Section title="Qaytib kelish" hint="Ro'yxatdan o'tgandan N kun o'tib yana kirganlar. Marketingga pul sarflashdan oldin shu raqam o'sishi kerak.">
-                <div className="group">
-                  {d.retention.map((r) => (
-                    <Line key={r.day} label={`${r.day} kundan keyin`} value={r.cohort ? `${pct(r.back, r.cohort)}%` : "—"} sub={`${r.back} / ${r.cohort}`} pctv={pct(r.back, r.cohort)} />
-                  ))}
-                </div>
-              </Section>
-
-              <Section title={`Nima ishlatiladi · ${d.period} kun`} hint="Nechta odam ishlatgan (foiz — faol foydalanuvchilardan). Ishlatilmayotgan funksiya — soddalashtirish yoki ko'rinarliroq qilish belgisi.">
-                <div className="group">
-                  {d.features.map((f) => (
-                    <Line key={f.key} label={f.label} value={`${f.users} odam`} sub={f.count != null ? `${f.count} marta` : ""} pctv={pct(f.users, d.kpi.active.cur)} />
-                  ))}
-                  <Line label="Odat: 7 kunda 3+ kunlik test" value={`${d.habit} odam`} sub="" pctv={pct(d.habit, d.totals.wau)} />
-                </div>
-              </Section>
-            </div>
-
-            <div className="col">
-              <Section title="Natija: o'quvchilar o'syaptimi?" hint="Sotuvdagi eng kuchli dalil — qayta topshirganlarning ball o'sishi. Ball taxminiy.">
-                <div className="mini-stats">
-                  <div className="mini"><b>{d.outcomes.avgScore ?? "—"}</b><span>o'rtacha ball · {d.period} kun</span></div>
-                  <div className="mini good"><b>{d.outcomes.avgDelta == null ? "—" : `${d.outcomes.avgDelta > 0 ? "+" : ""}${d.outcomes.avgDelta}`}</b><span>o'sish (1-chi → oxirgi)</span></div>
-                  <div className="mini"><b>{d.outcomes.improved}/{d.outcomes.repeatUsers}</b><span>ball oshganlar</span></div>
-                </div>
-                {d.outcomes.levels.length > 0 && <Dist items={d.outcomes.levels.map((l) => ({ label: l.level === "—" ? "C dan past" : l.level, count: l.count }))} sort={["A+", "A", "B+", "B", "C+", "C", "C dan past"]} />}
-              </Section>
-
-              <Section title={`Sotuv: guruhlar va o'qituvchilar`} hint="Hozir bepul. Kelajakda to'lov maktab/o'qituvchi (B2B) yoki ota-ona orqali — shu raqamlar o'sha yo'lning signali.">
-                <div className="mini-stats">
-                  <div className="mini"><b>{d.b2b.groups}</b><span>faol guruh</span></div>
-                  <div className="mini"><b>{d.b2b.withTeacher}</b><span>o'qituvchili</span></div>
-                  <div className="mini"><b>{d.b2b.members}</b><span>guruhdagi o'quvchi</span></div>
-                </div>
-                <div className="mini-stats">
-                  <div className="mini"><b>{d.b2b.parents}</b><span>ota-ona ulangan</span></div>
-                  <div className="mini"><b>+{d.b2b.parentsNew}</b><span>yangi · {d.period} kun</span></div>
-                  <div className="mini"><b>{d.b2b.assignments}</b><span>uyga vazifa · {d.period} kun</span></div>
-                </div>
-                {d.b2b.top.length > 0 && (
-                  <div className="group" style={{ marginTop: 12 }}>
-                    {d.b2b.top.map((g) => (
-                      <div className="row" key={g.code}>
-                        <span className="grow">{g.note || g.code}{g.teacher ? " · 👩‍🏫" : ""}</span>
-                        <span className="t-foot muted">{g.active} faol / {g.members} a'zo</span>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </Section>
-
-              <Section title={`Fikrlar · ${d.period} kun`} hint="Imtihondan keyingi baho (1–5) va izohlar.">
-                <div className="mini-stats">
-                  <div className="mini"><b>{d.feedback.avg ?? "—"}</b><span>o'rtacha baho</span></div>
-                  <div className="mini"><b>{d.feedback.count}</b><span>fikr</span></div>
-                  <div className="mini"><b>{d.quality.openReports}</b><span>ochiq xato xabari</span></div>
-                </div>
-                {d.feedback.comments.length > 0 && (
-                  <div className="group" style={{ marginTop: 12 }}>
-                    {d.feedback.comments.map((c, i) => (
-                      <div className="row" key={i} style={{ alignItems: "flex-start" }}>
-                        <span className="num" style={{ minWidth: 28 }}>{"★".repeat(c.rating)}</span>
-                        <span className="grow" style={{ whiteSpace: "pre-wrap" }}>{c.comment}<span className="t-foot muted" style={{ display: "block" }}>{fmtDay(c.at)}</span></span>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </Section>
-
-              <Section title="Kontent sifati" hint="Tekshirilmagan savollar — mualliflar/o'qituvchi tekshiruvi kerak.">
-                <div className="group">
-                  <Line label="Tekshirilgan savollar" value={`${d.quality.verified} / ${d.quality.questions}`} sub="" pctv={pct(d.quality.verified, d.quality.questions)} />
-                  <Line label="Shubhali (flags), tekshirilmagan" value={String(d.quality.flagged)} sub="" />
-                  <Line label="Server xatolari · 7 kun" value={String(d.quality.errors7d)} sub="" />
-                </div>
-              </Section>
-
-              <Section title="Auditoriya (anketa to'ldirganlar)" hint="Kimlar uchun reklama qilish va qaysi viloyatda kuchliroq ekanimiz.">
-                <h3 className="t-foot muted aud-h">Sinf</h3>
-                <Dist items={d.audience.grade} />
-                <h3 className="t-foot muted aud-h">Viloyat</h3>
-                <Dist items={d.audience.region} limit={8} />
-                <h3 className="t-foot muted aud-h">Maqsad daraja</h3>
-                <Dist items={d.audience.target.map((x) => ({ ...x, label: x.key === "—" ? "Tanlanmagan" : x.label }))} sort={["A+", "A", "B+", "B", "C+", "C", "Tanlanmagan"]} />
-                <h3 className="t-foot muted aud-h">Til</h3>
-                <Dist items={d.audience.language} />
-              </Section>
-            </div>
+          <div className="segmented fd-tabs" role="tablist" aria-label={T("Bo'lim")}>
+            {TABS.map((t) => (
+              <button key={t.id} role="tab" aria-selected={tab === t.id} aria-checked={tab === t.id} onClick={() => { haptic.select(); setTab(t.id); }}>{T(t.label)}</button>
+            ))}
           </div>
+
+          {tab === "overview" && (
+            <div className="cols">
+              <div className="col">
+                <Section title={T("Voronka · oxirgi {n} kunda kelganlar", { n: d.period })} hint={T("Eng katta tushish qayerda bo'lsa — keyingi ish o'sha yerda.")}>
+                  <div className="group fn">
+                    {d.funnel.map((s) => {
+                      const top = d.funnel[0].count;
+                      return (
+                        <div className="row fn-row" key={s.key}>
+                          <div className="fn-top">
+                            <span className="grow">{T(s.label)}</span>
+                            <b className="num">{s.count}</b>
+                            <span className="t-foot muted fn-p">{pct(s.count, top)}%</span>
+                          </div>
+                          <div className="bar"><i className="fill" style={{ width: `${pct(s.count, top)}%` }} /></div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </Section>
+              </div>
+              <div className="col">
+                <Section title={T("Diqqat")}>
+                  <div className="group">
+                    {insights(d).map((x, i) => (
+                      <div className="row fd-alert" key={i}><i className={`dot ${x.tone}`} /><span className="grow">{x.text}</span></div>
+                    ))}
+                  </div>
+                </Section>
+                <Section title={T("Qaytib kelish")} hint={T("Ro'yxatdan o'tgandan N kun o'tib yana kirganlar. Reklamaga pul sarflashdan oldin shu raqam o'sishi kerak.")}>
+                  <div className="mini-stats">
+                    {d.retention.map((r) => (
+                      <div className="mini" key={r.day}><b>{r.cohort ? `${pct(r.back, r.cohort)}%` : "—"}</b><span>{T("{n} kundan keyin", { n: r.day })} · {r.back}/{r.cohort}</span></div>
+                    ))}
+                  </div>
+                </Section>
+              </div>
+            </div>
+          )}
+
+          {tab === "growth" && (
+            <div className="cols">
+              <div className="col">
+                <Section title={T("Faol foydalanuvchilar, kunlik")}>
+                  <div className="chart-card"><BarChart data={d.series.map((s) => ({ x: s.day, y: s.active }))} unit={T("faol")} /></div>
+                </Section>
+              </div>
+              <div className="col">
+                <Section title={T("Yangi foydalanuvchilar, kunlik")} hint={T("Reklama yoki havola tarqatilgan kunlarni shu yerda ko'rasiz.")}>
+                  <div className="chart-card"><BarChart data={d.series.map((s) => ({ x: s.day, y: s.new }))} unit={T("yangi")} /></div>
+                </Section>
+              </div>
+            </div>
+          )}
+
+          {tab === "product" && (
+            <div className="cols">
+              <div className="col">
+                <Section title={T("Nima ishlatiladi · {n} kun", { n: d.period })} hint={T("Foiz — faol foydalanuvchilardan. Ishlatilmayotgan funksiyani soddalashtirish yoki ko'rinarliroq qilish kerak.")}>
+                  <div className="group">
+                    {[...d.features].sort((a, b) => b.users - a.users).map((f) => (
+                      <Line key={f.key} label={T(f.label)} value={T("{n} odam", { n: f.users })} sub={`${pct(f.users, d.kpi.active.cur)}%`} pctv={pct(f.users, d.kpi.active.cur)} />
+                    ))}
+                    <Line label={T("Odat: 7 kunda 3+ kunlik test")} value={T("{n} odam", { n: d.habit })} sub="" pctv={pct(d.habit, d.totals.wau)} />
+                  </div>
+                </Section>
+              </div>
+              <div className="col">
+                <Section title={T("Natija: o'quvchilar o'syaptimi?")} hint={T("Sotuvdagi eng kuchli dalil — qayta topshirganlarning ball o'sishi. Ball taxminiy.")}>
+                  <div className="mini-stats">
+                    <div className="mini"><b>{d.outcomes.avgScore ?? "—"}</b><span>{T("o'rtacha ball")}</span></div>
+                    <div className="mini good"><b>{d.outcomes.avgDelta == null ? "—" : `${d.outcomes.avgDelta > 0 ? "+" : ""}${d.outcomes.avgDelta}`}</b><span>{T("o'sish (1-chi → oxirgi)")}</span></div>
+                    <div className="mini"><b>{d.outcomes.improved}/{d.outcomes.repeatUsers}</b><span>{T("ball oshganlar")}</span></div>
+                  </div>
+                </Section>
+                <Section title={T("Fikrlar va sifat")}>
+                  <div className="mini-stats">
+                    <div className="mini"><b>{d.feedback.avg ?? "—"}</b><span>{T("o'rtacha baho")} · {T("{n} fikr", { n: d.feedback.count })}</span></div>
+                    <div className="mini"><b>{d.quality.verified}/{d.quality.questions}</b><span>{T("tekshirilgan savol")}</span></div>
+                    <div className="mini"><b>{d.quality.openReports}</b><span>{T("ochiq xato xabari")}</span></div>
+                  </div>
+                  {d.feedback.comments.length > 0 && (
+                    <div className="group" style={{ marginTop: 12 }}>
+                      {d.feedback.comments.map((c, i) => (
+                        <div className="row" key={i} style={{ alignItems: "flex-start" }}>
+                          <span className="num" style={{ minWidth: 28 }}>{"★".repeat(c.rating)}</span>
+                          <span className="grow" style={{ whiteSpace: "pre-wrap" }}>{c.comment}<span className="t-foot muted" style={{ display: "block" }}>{fmtDay(c.at)}</span></span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </Section>
+              </div>
+            </div>
+          )}
+
+          {tab === "audience" && (
+            <div className="cols">
+              <div className="col">
+                <Section title={T("Viloyat")}><Dist items={d.audience.region} limit={8} /></Section>
+                <Section title={T("Sinf")}><Dist items={d.audience.grade} /></Section>
+              </div>
+              <div className="col">
+                <Section title={T("Maqsad daraja")}>
+                  <Dist items={d.audience.target.map((x) => ({ ...x, label: x.key === "—" ? "Tanlanmagan" : x.label }))} sort={["A+", "A", "B+", "B", "C+", "C", "Tanlanmagan"]} />
+                </Section>
+                <Section title={T("Til")}><Dist items={d.audience.language} /></Section>
+                <Section title={T("Guruhlar va ota-onalar")} hint={T("Kelajakda to'lov maktab/o'qituvchi yoki ota-ona orqali bo'lishi mumkin — shu raqamlar o'sha yo'lning signali.")}>
+                  <div className="mini-stats">
+                    <div className="mini"><b>{d.b2b.groups}</b><span>{T("faol guruh")} · {T("{n} o'qituvchili", { n: d.b2b.withTeacher })}</span></div>
+                    <div className="mini"><b>{d.b2b.members}</b><span>{T("guruhdagi o'quvchi")}</span></div>
+                    <div className="mini"><b>{d.b2b.parents}</b><span>{T("ota-ona ulangan")}</span></div>
+                  </div>
+                  {d.b2b.top.length > 0 && (
+                    <div className="group" style={{ marginTop: 12 }}>
+                      {d.b2b.top.map((g) => (
+                        <div className="row" key={g.code}>
+                          <span className="grow">{g.note || g.code}{g.teacher ? " · 👩‍🏫" : ""}</span>
+                          <span className="t-foot muted">{T("{a} faol / {b} a'zo", { a: g.active, b: g.members })}</span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </Section>
+              </div>
+            </div>
+          )}
         </div>
       )}
     </main>
@@ -186,15 +224,15 @@ function Section({ title, hint, children }: { title: string; hint?: string; chil
   );
 }
 
-function Kpi({ label, value, prev, hint }: { label: string; value: number; prev: number; hint: string }) {
+function Kpi({ label, value, prev }: { label: string; value: number; prev: number }) {
   const diff = value - prev;
   return (
     <div className="kpi">
-      <span className="kpi-l">{label}</span>
+      <span className="kpi-l">{T(label)}</span>
       <b className="kpi-v">{value}</b>
       <span className="kpi-h">
-        {diff === 0 ? "o'zgarishsiz" : <span className={`delta ${diff > 0 ? "up" : "down"}`} style={{ fontSize: 12 }}>{diff > 0 ? "▲" : "▼"} {Math.abs(diff)}{prev ? ` (${diff > 0 ? "+" : "−"}${Math.abs(pct(diff, prev))}%)` : ""}</span>}
-        {" "}{hint}
+        {diff === 0 ? T("o'zgarishsiz") : <span className={`delta ${diff > 0 ? "up" : "down"}`} style={{ fontSize: 12 }}>{diff > 0 ? "▲" : "▼"} {Math.abs(diff)}{prev ? ` (${diff > 0 ? "+" : "−"}${Math.abs(pct(diff, prev))}%)` : ""}</span>}
+        {" "}{T("oldingi davrga nisbatan")}
       </span>
     </div>
   );
@@ -214,7 +252,7 @@ function Line({ label, value, sub, pctv }: { label: string; value: string; sub: 
 }
 
 function Dist({ items, limit, sort }: { items: Array<{ label: string; count: number; key?: string }>; limit?: number; sort?: string[] }) {
-  if (!items.length) return <p className="t-foot muted">Ma'lumot yo'q</p>;
+  if (!items.length) return <p className="t-foot muted">{T("Ma'lumot yo'q")}</p>;
   let list = [...items];
   if (sort) list.sort((a, b) => sort.indexOf(a.label) - sort.indexOf(b.label));
   const total = list.reduce((t, x) => t + x.count, 0);
@@ -223,7 +261,7 @@ function Dist({ items, limit, sort }: { items: Array<{ label: string; count: num
   if (rest) list.push({ label: "Boshqalar", count: rest });
   return (
     <div className="group">
-      {list.map((x) => <Line key={x.label} label={x.label} value={String(x.count)} sub={`${pct(x.count, total)}%`} pctv={pct(x.count, total)} />)}
+      {list.map((x) => <Line key={x.label} label={T(x.label)} value={String(x.count)} sub={`${pct(x.count, total)}%`} pctv={pct(x.count, total)} />)}
     </div>
   );
 }
@@ -241,7 +279,7 @@ function BarChart({ data, unit }: { data: Array<{ x: string; y: number }>; unit:
   return (
     <div className="bc">
       <div className="bc-head t-foot muted">
-        {h ? <><b className="num" style={{ color: "var(--label)" }}>{h.y}</b> {unit} · {fmtDay(h.x)}</> : <>Jami: <b className="num" style={{ color: "var(--label)" }}>{total}</b> · eng ko'p: {max === 1 && total === 0 ? 0 : max}</>}
+        {h ? <><b className="num" style={{ color: "var(--label)" }}>{h.y}</b> {unit} · {fmtDay(h.x)}</> : <>{T("Jami")}: <b className="num" style={{ color: "var(--label)" }}>{total}</b> · {T("eng ko'p")}: {max === 1 && total === 0 ? 0 : max}</>}
       </div>
       <svg viewBox={`0 0 ${W} ${H}`} width="100%" role="img" aria-label={`${unit}: ${data.map((p) => `${fmtDay(p.x)} ${p.y}`).join(", ")}`} onMouseLeave={() => setHover(null)}>
         <line x1="0" x2={W} y1={H - PAD_B} y2={H - PAD_B} stroke="var(--sep)" strokeWidth="1" />
