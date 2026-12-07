@@ -21,7 +21,8 @@ function dbAccess(): AccessPort {
   const admins = adminIds();
   return {
     has: async (u) => accessMode() === "open" || admins.has(u.id) || hasAccess(getDb(), u),
-    redeem: (u, code) => (accessMode() === "open" ? Promise.resolve("already") : redeemInvite(getDb(), u, code)),
+    // Ochiq rejimda ham kod ishlatiladi: kirish uchun shart emas, lekin o'quvchini guruhga (users.invite_code) biriktiradi
+    redeem: (u, code) => redeemInvite(getDb(), u, code),
     isAdmin: (id) => admins.has(id),
     createInvite: (adminId, maxUses, note) => createInvite(getDb(), { maxUses, note, createdBy: adminId }),
     listInvites: () => listInvites(getDb()),
