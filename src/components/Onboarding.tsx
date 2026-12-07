@@ -3,7 +3,8 @@ import { useState } from "react";
 import { haptic } from "@/lib/tg";
 import { LANG_LABEL, LANGS, T } from "@/lib/i18n";
 import { chooseLang, useLang } from "@/lib/lang";
-import { IconChart, IconCloudCheck, IconColumns, IconListCheck, IconTimer } from "./icons";
+import { IconChart, IconCloudCheck, IconListCheck, IconTimer } from "./icons";
+import { Logo } from "./Brand";
 
 const FEATURES = [
   { icon: IconTimer, title: "Haqiqiy format", text: "45 ta topshiriq va 90 daqiqa: xuddi milliy sertifikat imtihonidagidek." },
@@ -37,7 +38,7 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
               <button key={l} type="button" role="radio" aria-checked={lang === l} onClick={() => { haptic.select(); chooseLang(l); }}>{LANG_LABEL[l]}</button>
             ))}
           </div>
-          <div className="app-icon"><IconColumns /></div>
+          <div className="onboard-logo"><Logo height={64} /></div>
           <h1 className="t-large">{T("DARAJA'ga xush kelibsiz")}</h1>
           <p className="lead t-sub">{T("Tarix fanidan milliy sertifikat imtihoniga haqiqiy formatda tayyorlaning.")}</p>
           <ul className="features">

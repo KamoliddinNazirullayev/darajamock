@@ -8,7 +8,8 @@ import { districtName, districtsOf } from "@/lib/districts";
 import { chooseLang, useLang } from "@/lib/lang";
 import { ParentsSection } from "./Parents";
 import { IconCheck, IconChevronLeft, IconChevronRight, IconDoc, IconLock } from "./icons";
-import { NavBadges, NavCards, NavContent, NavFounder, NavGroups, NavGuides, NavNotebook, NavRating, NavReports, NavResults, NavSaved, NavStats, NavTeacher } from "./icons";
+import { NavBadges, NavCards, NavContent, NavFounder, NavGroups, NavGuides, NavNotebook, NavRating, NavReports, NavResults, NavSaved, NavStats, NavTeacher, NavChannel, NavSupport } from "./icons";
+import { LINKS, openTg } from "./Brand";
 
 /** Telegram rasmi yoki bosh harflar (rang telegram id'dan). */
 export function Avatar({ p, size = 40 }: { p: Pick<ProfileDto, "photoUrl" | "displayName" | "telegramId">; size?: number }) {
@@ -330,6 +331,14 @@ export function ProfileView({ p, history, onEdit, onBack, onOpenAdmin, onOpenTea
         </div>
       </section>
 
+      <section className="section">
+        <h2 className="section-h">{T("Biz bilan aloqa")}</h2>
+        <div className="group">
+          <MenuRow tile="bg-blue" icon={<NavChannel />} label="Telegram kanal" sub="Yangiliklar va foydali materiallar" onClick={() => openTg(LINKS.channel)} />
+          <MenuRow tile="bg-teal" icon={<NavSupport />} label="Yordam" sub="Savol yoki muammo bo'lsa, yozing" onClick={() => openTg(LINKS.support)} />
+        </div>
+      </section>
+
       {(onOpenTeacher || onOpenAdmin || onOpenGroups || onOpenFounder) && (
         <section className="section">
           <h2 className="section-h">{T("Boshqaruv")}</h2>
@@ -343,7 +352,7 @@ export function ProfileView({ p, history, onEdit, onBack, onOpenAdmin, onOpenTea
       )}
 
       <p className="section-f" style={{ marginTop: 24, textAlign: "center" }}>
-        DARAJA · {T("tarix mock imtihoni")}<br />{T("Ball va daraja taxminiy (rasmiy Rasch hisobi emas). Ism va rasm Telegram'dan yangilanadi.")}
+        Daraja Mock · {T("tarix mock imtihoni")}<br />{T("Ball va daraja taxminiy (rasmiy Rasch hisobi emas). Ism va rasm Telegram'dan yangilanadi.")}
       </p>
       </div>
       </div>

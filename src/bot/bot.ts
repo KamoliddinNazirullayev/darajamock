@@ -62,10 +62,13 @@ export const TEXTS = {
     "• 45 ta topshiriq, 90 daqiqa\n" +
     "• Javoblar avtomatik saqlanadi, chiqib ketsangiz davom ettirasiz\n" +
     "• Natija taxminiy (rasmiy Rasch hisobi emas)\n\n" +
-    "Boshlash uchun pastdagi tugmani bosing.",
+    "Boshlash uchun pastdagi tugmani bosing.\n\n" +
+    "📢 Yangiliklar: @darajamock",
   help:
     "Imtihonni ochish uchun pastdagi «Imtihonni ochish» tugmasini yoki chat pastidagi menyu tugmasini bosing.\n" +
-    "Vaqt serverda hisoblanadi: ilovani yopsangiz ham taymer to'xtamaydi.",
+    "Vaqt serverda hisoblanadi: ilovani yopsangiz ham taymer to'xtamaydi.\n\n" +
+    "📢 Yangiliklar: @darajamock\n" +
+    "💬 Yordam va savollar: @darajamock_support",
   fallback: "Imtihonni ochish uchun pastdagi tugmani bosing.",
   button: "Imtihonni ochish",
   closed:

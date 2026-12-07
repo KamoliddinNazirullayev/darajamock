@@ -3,6 +3,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import type { ProfileDto } from "@/lib/api-client";
 import { haptic, prefs, setThemePref } from "@/lib/tg";
 import { Avatar } from "./Account";
+import { Logo, LogoMark } from "./Brand";
 import { T } from "@/lib/i18n";
 import {
   IconMoon, IconSidebar, IconSun, IconUser, NavBadges, NavCards, NavContent, NavDaily, NavFounder, NavGroups, NavGuides, NavHome, NavNotebook,
@@ -88,9 +89,9 @@ export function Shell({ phase, profile, streak, notebook, isTeacher, isEditor, i
   return (
     <div className={`shell${collapsed ? " collapsed" : ""}${isRoot ? " tab-root" : ""}`}>
       <aside className="side" aria-label={T("Menyu")}>
-        <button className="side-brand" onClick={() => go("home")} title="DARAJA">
-          <span className="brand-mark">D</span>
-          <span className="brand-text"><b>DARAJA</b><span>{T("Tarix · mock imtihon")}</span></span>
+        <button className="side-brand" onClick={() => go("home")} title="Daraja Mock">
+          <Logo height={40} />
+          <LogoMark size={30} />
         </button>
         <nav className="side-nav">
           {groups.map((g, gi) => (
