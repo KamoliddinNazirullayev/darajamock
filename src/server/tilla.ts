@@ -149,7 +149,7 @@ export async function leaderboard(db: Db, userId: number, scopeRaw: unknown, per
   const out = r.rows.map((x) => ({
     place: x.place, total: x.total, isMe: x.user_id === userId,
     name: x.user_id === userId ? null : nameOf(x),
-    photo: x.show ? x.photo_url : null,
+    photo: x.show || x.user_id === userId ? x.photo_url : null, // o'z rasmi doim ko'rinadi
     region: scope === "uz" ? x.region : null,
   }));
   const mine = out.find((x) => x.isMe) ?? null;
