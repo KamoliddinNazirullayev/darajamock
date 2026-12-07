@@ -1,3 +1,4 @@
+import { botUsername } from "./botname";
 import { sql, type SQL } from "drizzle-orm";
 import { GRADES, REGIONS } from "@/lib/profile";
 import { adminIds } from "./access";
@@ -34,7 +35,7 @@ export async function founderStats(db: Db, days: number, now = new Date()) {
   const notAdmin = ids.length ? sql`u.telegram_id not in (${sql.join(ids.map((i) => sql`${i}`), sql`, `)})` : sql`true`;
   // umumiy CTE: haqiqiy foydalanuvchilar va faol kunlar
   const base = sql`
-    real as (select u.id, ${dayOf(sql`u.created_at`)} as cday, u.registered_at, u.grade, u.region, u.target_level, u.language, u.invite_code
+    real as (select u.id, ${dayOf(sql`u.created_at`)} as cday, u.registered_at, u.grade, u.region, u.target_level, u.language, u.invite_code, u.source
              from users u where ${notAdmin}),
     act as (
       select user_id, day from events
@@ -82,6 +83,15 @@ export async function founderStats(db: Db, days: number, now = new Date()) {
       count(*) filter (where exists (select 1 from attempts a where a.user_id = c.id and a.submitted_at is not null)) as finished,
       count(*) filter (where exists (select 1 from ract a where a.user_id = c.id and a.day > c.cday)) as returned
     from c`);
+
+  // --- manbalar: davrda kelganlar, birinchi manba bo'yicha ---
+  const src = await q<Record<string, unknown>>(db, sql`with ${base}, c as (select * from real where cday between ${from} and ${today})
+    select coalesce(source, '') as s, count(*) as came,
+      count(*) filter (where registered_at is not null) as profile,
+      count(*) filter (where exists (select 1 from attempts a where a.user_id = c.id and a.submitted_at is not null)) as finished,
+      count(*) filter (where exists (select 1 from ract a where a.user_id = c.id and a.day > c.cday)) as returned
+    from c group by 1 order by 2 desc, 1`);
+  const sources = src.map((r) => ({ key: String(r.s), came: n(r.came), profile: n(r.profile), finished: n(r.finished), returned: n(r.returned) }));
 
   // --- kunlik grafik ---
   const series = await q<{ day: string; new: unknown; active: unknown }>(db, sql`with ${base},
@@ -172,6 +182,7 @@ export async function founderStats(db: Db, days: number, now = new Date()) {
       examsFinished: { cur: n(k.ex_cur), prev: n(k.ex_prev) } satisfies Kpi,
       retention7: ret7,
     },
+    sources, bot: await botUsername(),
     totals: { users: n(k.total_users), registered: n(k.registered), dau: n(k.dau), wau: n(k.wau), mau: n(k.mau) },
     retention,
     funnel: [

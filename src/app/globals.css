@@ -1126,3 +1126,4 @@ button.row:active { background: color-mix(in srgb, var(--tint) 10%, transparent)
 .fd-alert .dot { flex: none; width: 10px; height: 10px; margin-top: 6px; border-radius: 50%; }
 .fd-alert .dot.red { background: var(--red); } .fd-alert .dot.orange { background: var(--orange); } .fd-alert .dot.green { background: var(--green); }
 .founder .mini span { overflow-wrap: anywhere; }
+.src-link { display: block; padding: 10px 12px; border-radius: 10px; background: var(--fill); font-size: 13px; word-break: break-all; user-select: all; }
