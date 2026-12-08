@@ -1019,4 +1019,5 @@ export const RU: Record<string, string> = {
   "Natijalar hali e'lon qilinmagan": "Результаты ещё не объявлены",
   "Taxminiy natija: Rasch modeli bo'yicha, ishtirokchilar javoblari asosida hisoblangan.": "Ориентировочный результат: рассчитан по модели Раша на основе ответов участников.",
   "Moslash (33–35)": "Сопоставление (33–35)",
+  "🗓 Bugun {t} da «{title}» boshlanadi ({min} daqiqa). Siz ro'yxatdasiz — vaqti kelganda ilovaning bosh sahifasida «Testni boshlash» tugmasi chiqadi.\n\nKech kirsangiz ham test hamma uchun {end} da tugaydi. Omad!": "🗓 Сегодня в {t} начинается «{title}» ({min} мин). Вы зарегистрированы — в нужное время на главной странице приложения появится кнопка «Начать тест».\n\nДаже если войдёте позже, тест для всех завершится в {end}. Удачи!",
 };

@@ -15,7 +15,7 @@ import { setTelegramApi } from "./notify";
 import { adminMockResults, computeMockResults, mockRating, myMockResults, myMockResult, publishMockResults } from "./mock-results";
 import {
   adminMockPayload, canSeeMock, createKeys, createMock, currentMock, deleteMock, getAccess, mockSaveAnswer, mockSetMarked, mockState,
-  mockSubmit, redeemMockKey, revokeKey, setAccess, startMock, updateMock,
+  mockDayReminders, mockSubmit, redeemMockKey, revokeKey, setAccess, startMock, updateMock,
 } from "./mock";
 import { normalizeMockKey } from "@/lib/mock";
 
@@ -238,5 +238,22 @@ describe("haftalik mock", () => {
     const r = await computeMockResults(db, id, at(100));
     expect(r).toMatchObject({ method: "raw", n: 1 });
     expect(r.rows[0]).toMatchObject({ rank: 1, theta: null });
+  });
+
+  it("mock kuni ertalab: ro'yxatdagilarga bir marta eslatma", async () => {
+    const { id, code } = await setup();
+    const t = await upsertUser(db, { id: TESTER, first_name: "Sinov" });
+    await upsertUser(db, { id: 1, first_name: "Begona" });
+    await redeemMockKey(db, t.id, code, at(-600));
+    const [revoked] = await createKeys(db, id, { count: 1 });
+    expect(revoked).toBeTruthy();
+    const morning = new Date("2026-12-12T04:00:00Z"); // shanba 09:00 Toshkent
+    expect(await mockDayReminders(db, new Date("2026-12-11T04:00:00Z"))).toEqual([]); // kechasi — boshqa kun
+    const r = await mockDayReminders(db, morning);
+    expect(r).toHaveLength(1);
+    expect(r[0]).toMatchObject({ telegramId: TESTER });
+    expect(r[0].text).toMatch(/20:00/);
+    expect(r[0].text).toMatch(/21:30/);
+    expect(await mockDayReminders(db, morning)).toEqual([]); // takrorlanmaydi
   });
 });

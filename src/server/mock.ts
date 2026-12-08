@@ -8,6 +8,9 @@ import { ApiError, GRACE_SEC, loadExamRows, validateValue, type Db } from "./att
 import { unitsFromRows } from "./units";
 import { variantNames } from "./variants";
 import { myMockResults } from "./mock-results";
+import { tashkentDay } from "./daily";
+import { getMeta, setMeta } from "./monitor";
+import { asLang, tr } from "@/lib/i18n";
 
 /**
  * Haftalik jonli mock (2-bosqich): ko'rinish (admin / sinov guruhi / hamma), kalitlar, ro'yxat, vaqt oynasi.
@@ -238,6 +241,35 @@ export async function mockSubmit(db: Db, userId: number, attemptId: number, now 
   }
   const [{ n }] = await db.select({ n: sql<number>`count(*)::int` }).from(mockAnswers).where(eq(mockAnswers.attemptId, a.id));
   return { mockId: m.id, title: m.title, answered: n, endsAt: m.endsAt.toISOString() };
+}
+
+// ---------------- eslatma (kunlik cron, 09:00 Toshkent) ----------------
+const hhmm = (d: Date) => d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Tashkent" });
+
+/**
+ * Mock kuni ertalab: kalitini kiritgan (ro'yxatdagi) o'quvchilarga eslatma. Har bir mock uchun bir marta (`meta`).
+ * Cron kuniga 1 marta (Hobby) — shuning uchun aniq vaqtli eslatma emas, kun boshidagi xabar.
+ */
+export async function mockDayReminders(db: Db, now = new Date()) {
+  const today = tashkentDay(now);
+  const list = await db.select().from(mocks).where(gt(mocks.startsAt, now));
+  const out: Array<{ telegramId: number; text: string }> = [];
+  for (const m of list.filter((x) => tashkentDay(x.startsAt) === today)) {
+    const key = `mock.reminded.${m.id}`;
+    if ((await getMeta(db, key))?.value) continue;
+    await setMeta(db, key, true, now);
+    const regs = await db.select({ tg: users.telegramId, lang: users.language }).from(mockKeys)
+      .innerJoin(users, eq(users.id, mockKeys.userId)).where(and(eq(mockKeys.mockId, m.id), eq(mockKeys.revoked, false)));
+    for (const r of regs) {
+      out.push({
+        telegramId: r.tg,
+        text: tr(asLang(r.lang), "🗓 Bugun {t} da «{title}» boshlanadi ({min} daqiqa). Siz ro'yxatdasiz — vaqti kelganda ilovaning bosh sahifasida «Testni boshlash» tugmasi chiqadi.\n\nKech kirsangiz ham test hamma uchun {end} da tugaydi. Omad!", {
+          t: hhmm(m.startsAt), title: m.title, min: Math.round((m.endsAt.getTime() - m.startsAt.getTime()) / 60000), end: hhmm(m.endsAt),
+        }),
+      });
+    }
+  }
+  return out;
 }
 
 // ---------------- admin ----------------

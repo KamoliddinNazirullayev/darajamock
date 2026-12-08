@@ -404,6 +404,7 @@ export function MockAdminView({ onBack }: { onBack: () => void }) {
       {!d && !error && <div className="spinner" style={{ margin: "32px auto" }} />}
       {d && (
         <>
+          <LaunchChecklist d={d} />
           <AccessBox d={d} onChange={setD} flash={flash} />
           <div className="btn-row grp" style={{ marginTop: 18 }}>
             <button className="btn filled" onClick={() => { haptic.tap(); setEdit("new"); }}>+ Yangi mock</button>
@@ -439,6 +440,34 @@ export function MockAdminView({ onBack }: { onBack: () => void }) {
       {cur && !edit && <MockSheet m={cur} onClose={() => setOpen(null)} onChange={setD} onEdit={() => setEdit(cur)} flash={flash} />}
       {toast && <Toast text={toast} />}
     </main>
+  );
+}
+
+/** Ommaga chiqarishdan oldingi tekshiruv: eng yaqin mock, yashirin variant, ko'rinish, kalitlar. */
+function LaunchChecklist({ d }: { d: AdminMockDto }) {
+  const next = [...d.mocks].filter((m) => m.phase !== "ended").sort((a, b) => +new Date(a.startsAt) - +new Date(b.startsAt))[0];
+  const items: Array<[boolean, string]> = [
+    [!!next, next ? `Yaqin mock: ${next.title} · ${fmtWhen(next.startsAt)}` : "Yaqin mock yaratilmagan — \"+ Yangi mock\""],
+    [!!next && next.variantHidden, next ? (next.variantHidden ? `Variant ${next.variantId} yashirin` : `Variant ${next.variantId} o'quvchilarga ochiq — yashirin variant tanlang`) : "Variant: yashirin (hidden) variant tanlang"],
+    [d.access.mode === "all", d.access.mode === "all" ? "Ko'rinish: hamma o'quvchilar" : "Ko'rinish: hali hamma uchun emas — pastda \"Hamma\" ni tanlang"],
+    [!!next && next.stats.registered > 0, next ? `Ro'yxatda: ${next.stats.registered} kishi · ${next.stats.keys} kalit` : "Ro'yxatda: —"],
+  ];
+  const ready = items.every(([ok]) => ok);
+  return (
+    <section className="section">
+      <h2 className="section-h">Ishga tushirish</h2>
+      <div className="group">
+        {items.map(([ok, text]) => (
+          <div key={text} className="row">
+            <span style={{ width: 22, color: ok ? "var(--green)" : "var(--orange)", fontWeight: 700 }}>{ok ? "✓" : "!"}</span>
+            <span className="grow">{text}</span>
+          </div>
+        ))}
+      </div>
+      <p className="section-f">
+        {ready ? "Hammasi tayyor. " : ""}E'lonlar bo'limida mock haqida banner qo'ying (tugma: bosh sahifa). Mock kuni 09:00 da ro'yxatdagilarga bot eslatma yuboradi; 21:30 dan keyin "Natijalar" bo'limida hisoblab, e'lon qiling.
+      </p>
+    </section>
   );
 }
 
