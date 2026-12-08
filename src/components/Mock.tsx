@@ -6,7 +6,7 @@ import { haptic } from "@/lib/tg";
 import { useLang } from "@/lib/lang";
 import { T } from "@/lib/i18n";
 import { openTg } from "./Brand";
-import { IconCheck, IconChevronLeft, IconChevronRight, IconClock, IconLink, IconLock, IconTimer, IconTrophy } from "./icons";
+import { IconCheck, IconChevronLeft, IconChevronRight, IconClock, IconDoc, IconLink, IconLock, IconTimer, IconTrophy } from "./icons";
 import { Avatar } from "./Account";
 import { Sheet, Toast } from "./Sheet";
 import { EmptyState } from "./Empty";
@@ -220,6 +220,7 @@ export function MockResultView({ mockId, onBack }: { mockId: number; onBack: () 
   const [rating, setRating] = useState<MockRatingDto | null>(null);
   const [tab, setTab] = useState<"result" | "rating">("result");
   const [error, setError] = useState("");
+  const [pdf, setPdf] = useState<"idle" | "busy" | "sent" | "error">("idle");
   useEffect(() => {
     api.mockResult(mockId).then(setR).catch((e) => setError(e.message));
     api.mockRating(mockId).then(setRating).catch(() => {});
@@ -272,6 +273,23 @@ export function MockResultView({ mockId, onBack }: { mockId: number; onBack: () 
             <div className="mini bad"><b>{wrong.length - empty}</b><span>{T("xato")}</span></div>
             <div className="mini"><b>{empty}</b><span>{T("javobsiz")}</span></div>
           </div>
+
+          <section className="section">
+            <div className="group">
+              <button className="row with-icon" disabled={pdf === "busy"} onClick={async () => {
+                haptic.tap(); setPdf("busy");
+                try { await api.mockPdf(mockId); haptic.success(); setPdf("sent"); }
+                catch { setPdf("error"); window.location.href = `/api/mock/${mockId}/pdf`; }
+              }}>
+                <span className="tile bg-red"><IconDoc /></span>
+                <span className="grow">
+                  <span style={{ display: "block" }}>{T("Natijani PDF qilib olish")}</span>
+                  <span className="t-foot muted">{pdf === "busy" ? T("Tayyorlanmoqda…") : pdf === "sent" ? T("Botga yuborildi ✓ — chatni oching") : T("Xatolar savol matni va javoblar bilan — fayl botga yuboriladi")}</span>
+                </span>
+                <IconChevronRight className="chev" size={18} />
+              </button>
+            </div>
+          </section>
 
           <section className="section">
             <h2 className="section-h">{T("Bo'limlar")}</h2>

@@ -1023,4 +1023,5 @@ export const RU: Record<string, string> = {
   "Sizning javobingiz:": "Ваш ответ:",
   "Haftalik Rasch Mock natijasi": "Результат еженедельного Rasch Mock",
   "Taxminiy natija. DARAJA — tarix fanidan milliy sertifikat mock imtihoni.": "Примерный результат. DARAJA — пробный экзамен национального сертификата по истории.",
+  "Xatolar savol matni va javoblar bilan — fayl botga yuboriladi": "Ошибки с текстом вопросов и ответов — файл придёт в бот",
 };
