@@ -8,6 +8,10 @@ import type { MockCardDto } from "./mock";
 export type { MockCardDto };
 export type AdminMockDto = import("@/server/mock").AdminMockPayload;
 export type MockSubmitDto = { mockId: number; title: string; answered: number; endsAt: string };
+export type MockResultDto = Awaited<ReturnType<typeof import("@/server/mock-results").myMockResult>>;
+export type MockRatingDto = Awaited<ReturnType<typeof import("@/server/mock-results").mockRating>>;
+export type MockResultBrief = import("./mock").MockResultBrief;
+export type AdminMockResultsDto = import("@/server/mock-results").AdminMockResults;
 
 
 export type QuestionDto = { position: number; label: string; type: string; payload: any; variantId?: string; explanation?: string | null };
@@ -219,6 +223,13 @@ export const api = {
   updateMock: (id: number, body: Record<string, unknown>) => call<AdminMockDto>(`/api/admin/mock/${id}`, { method: "PATCH", body: JSON.stringify(body) }),
   deleteMock: (id: number) => call<AdminMockDto>(`/api/admin/mock/${id}`, { method: "DELETE" }),
   mockKeys: (id: number, count: number, note: string) => call<AdminMockDto & { codes: string[] }>(`/api/admin/mock/${id}/keys`, { method: "POST", body: JSON.stringify({ count, note }) }),
+  mockResult: (id: number) => call<MockResultDto>(`/api/mock/${id}/result`),
+  mockRating: (id: number) => call<MockRatingDto>(`/api/mock/${id}/rating`),
+  mockResults: () => call<{ results: MockResultBrief[] }>("/api/mock/results"),
+  adminMockResults: (id: number) => call<AdminMockResultsDto>(`/api/admin/mock/${id}/results`),
+  computeMockResults: (id: number) => call<AdminMockResultsDto>(`/api/admin/mock/${id}/results`, { method: "POST" }),
+  publishMockResults: (id: number) => call<AdminMockResultsDto>(`/api/admin/mock/${id}/publish`, { method: "POST" }),
+  notifyMockResults: (id: number) => call<AdminMockResultsDto & { sent: { ok: number; skipped: number } }>(`/api/admin/mock/${id}/notify`, { method: "POST" }),
   revokeMockKey: (keyId: number) => call<AdminMockDto>(`/api/admin/mock/keys/${keyId}`, { method: "DELETE" }),
   announcements: () => call<{ items: AnnouncementDto[] }>("/api/announcements"),
   announceClick: (id: number) => call<{ ok: true }>(`/api/announcements/${id}/click`, { method: "POST" }),

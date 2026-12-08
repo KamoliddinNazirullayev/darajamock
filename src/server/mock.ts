@@ -1,5 +1,5 @@
 import { randomInt } from "node:crypto";
-import { and, asc, desc, eq, gt, inArray, isNull, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gt, inArray, isNull, lt, or, sql } from "drizzle-orm";
 import { exams, meta, mockAnswers, mockAttempts, mockKeys, mocks, users } from "@/db/schema";
 import { normalizeMockKey, type AccessMode, type MockCardDto, type MockPhase } from "@/lib/mock";
 import { parseLink } from "@/lib/announce";
@@ -7,11 +7,12 @@ import { adminIds } from "./access";
 import { ApiError, GRACE_SEC, loadExamRows, validateValue, type Db } from "./attempts";
 import { unitsFromRows } from "./units";
 import { variantNames } from "./variants";
+import { myMockResults } from "./mock-results";
 
 /**
  * Haftalik jonli mock (2-bosqich): ko'rinish (admin / sinov guruhi / hamma), kalitlar, ro'yxat, vaqt oynasi.
  * Vaqt faqat serverda: boshlash starts_at..ends_at oralig'ida, deadline = ends_at (hamma uchun bir xil).
- * Natija va Rasch — 3-bosqich; hozircha o'quvchi faqat "javoblar qabul qilindi" ni ko'radi (kalit chiqmaydi).
+ * Yakunda o'quvchi faqat "javoblar qabul qilindi" ni ko'radi; ball va kalit admin e'lon qilgach (`mock-results.ts`).
  */
 
 // ---------------- ko'rinish ----------------
@@ -72,15 +73,19 @@ export function phaseOf(m: Pick<MockRow, "startsAt" | "endsAt" | "regClosesAt">,
   return "open";
 }
 
-/** Bosh sahifa kartasi: eng yaqin tugamagan mock; bo'lmasa — o'quvchi qatnashgan, 3 kun ichida tugagan mock. */
+/**
+ * Bosh sahifa kartasi: eng yaqin tugamagan mock; bo'lmasa — o'quvchi ro'yxatda bo'lgan, 3 kun ichida tugagan
+ * yoki 7 kun ichida natijasi e'lon qilingan mock. Natijasi bor qatnashchiga ko'rinish rejimi o'zgarsa ham ko'rinadi.
+ */
 export async function currentMock(db: Db, userId: number, now = new Date()): Promise<MockCardDto | null> {
-  if (!(await canSeeMock(db, await tgOf(db, userId)))) return null;
-  let [m] = await db.select().from(mocks).where(gt(mocks.endsAt, now)).orderBy(asc(mocks.startsAt)).limit(1);
+  const see = await canSeeMock(db, await tgOf(db, userId));
+  let [m] = see ? await db.select().from(mocks).where(gt(mocks.endsAt, now)).orderBy(asc(mocks.startsAt)).limit(1) : [];
   if (!m) {
-    const since = new Date(now.getTime() - 3 * 86400_000);
+    const ended = new Date(now.getTime() - 3 * 86400_000), published = new Date(now.getTime() - 7 * 86400_000);
     [m] = await db.select({ m: mocks }).from(mocks)
       .innerJoin(mockKeys, and(eq(mockKeys.mockId, mocks.id), eq(mockKeys.userId, userId), eq(mockKeys.revoked, false)))
-      .where(gt(mocks.endsAt, since)).orderBy(desc(mocks.endsAt)).limit(1).then((r) => r.map((x) => x.m));
+      .where(and(lt(mocks.endsAt, now), see ? or(gt(mocks.endsAt, ended), gt(mocks.publishedAt, published)) : gt(mocks.publishedAt, published)))
+      .orderBy(desc(mocks.endsAt)).limit(1).then((r) => r.map((x) => x.m));
   }
   if (!m) return null;
   return cardDto(db, m, userId, now);
@@ -97,6 +102,16 @@ async function cardDto(db: Db, m: MockRow, userId: number, now: Date): Promise<M
     phase: phaseOf(m, now), registered: !!key,
     attempt: a ? { id: a.id, status: a.status as "in_progress" | "submitted" | "expired" } : null,
     serverNow: now.toISOString(),
+    ...(await resultsFor(db, m, userId, now)),
+  };
+}
+
+async function resultsFor(db: Db, m: MockRow, userId: number, now: Date) {
+  const mine = await myMockResults(db, userId);
+  const since = now.getTime() - 14 * 86400_000;
+  return {
+    result: mine.find((r) => r.mockId === m.id) ?? null,
+    lastResult: mine.find((r) => r.mockId !== m.id && +new Date(r.startsAt) > since) ?? null,
   };
 }
 
@@ -371,6 +386,7 @@ export async function adminMockPayload(db: Db, now = new Date()) {
         durationMin: Math.round((m.endsAt.getTime() - m.startsAt.getTime()) / 60000),
         regCloseHours: (m.startsAt.getTime() - m.regClosesAt.getTime()) / 3600_000,
         price: m.price, contact: m.contact, phase: phaseOf(m, now),
+        computedAt: m.computedAt?.toISOString() ?? null, publishedAt: m.publishedAt?.toISOString() ?? null,
         stats: {
           keys: mk.filter((k) => !k.k.revoked).length,
           registered: mk.filter((k) => !k.k.revoked && k.k.userId).length,

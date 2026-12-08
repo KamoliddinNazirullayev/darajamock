@@ -15,8 +15,14 @@ export type MockCardDto = {
   phase: MockPhase;
   registered: boolean;
   attempt: { id: number; status: "in_progress" | "submitted" | "expired" } | null;
+  /** natija e'lon qilingan va o'quvchi qatnashgan bo'lsa */
+  result: MockResultBrief | null;
+  /** oldingi mockning e'lon qilingan natijasi (14 kun ichida) — yangi mock kartasida havola */
+  lastResult: MockResultBrief | null;
   serverNow: string;
 };
+
+export type MockResultBrief = { mockId: number; title: string; startsAt: string; score: number; level: string | null; rank: number | null; participants: number };
 
 /** "1234 5678" ko'rinishidagi kalitni tozalaydi: XXXX-XXXX (katta harf). */
 export function normalizeMockKey(raw: unknown): string | null {

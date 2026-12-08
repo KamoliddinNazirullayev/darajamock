@@ -387,7 +387,9 @@ export const mocks = pgTable("mocks", {
   regClosesAt: timestamp("reg_closes_at", { withTimezone: true }).notNull(),
   price: integer("price").notNull().default(49000),
   contact: text("contact").notNull().default("https://t.me/darajamock_support"),
-  publishedAt: timestamp("published_at", { withTimezone: true }), // natijalar e'lon qilingan (3-bosqich)
+  publishedAt: timestamp("published_at", { withTimezone: true }), // natijalar e'lon qilingan
+  computedAt: timestamp("computed_at", { withTimezone: true }), // Rasch hisobi (e'lon qilinguncha qayta hisoblash mumkin)
+  results: jsonb("results"), // { method, n, mean, sd, items: [{ key, label, p, b }] }
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
@@ -418,6 +420,14 @@ export const mockAttempts = pgTable(
     submittedAt: timestamp("submitted_at", { withTimezone: true }),
     status: text("status").notNull().default("in_progress"), // in_progress | submitted | expired
     marked: jsonb("marked").notNull().default([]),
+    // natija (admin hisoblaganda yoziladi, e'lon qilingach o'quvchiga ko'rinadi)
+    correct: integer("correct"),
+    rawScore: numeric("raw_score", { precision: 6, scale: 2 }),
+    theta: numeric("theta", { precision: 8, scale: 4 }),
+    score: numeric("score", { precision: 4, scale: 1 }),
+    level: text("level"),
+    rank: integer("rank"),
+    notifiedAt: timestamp("notified_at", { withTimezone: true }),
   },
   (t) => [uniqueIndex("mock_attempts_mock_user").on(t.mockId, t.userId)],
 );
