@@ -134,12 +134,13 @@ export function StatsView({ history, onBack, onPractice, onExam }: { history: Hi
 }
 
 /** Natijalarim: barcha urinishlar ro'yxati (yangisi tepada). */
-export function ResultsListView({ history, onBack, onOpen, onExam }: { history: HistoryItem[]; onBack: () => void; onOpen: (attemptId: number) => void; onExam?: () => void }) {
+export function ResultsListView({ history, onBack, onOpen, onExam, extra }: { history: HistoryItem[]; onBack: () => void; onOpen: (attemptId: number) => void; onExam?: () => void; extra?: React.ReactNode }) {
   const list = [...history].filter((h) => h.status !== "in_progress").reverse();
   return (
     <main className="screen enter">
       <Back label="Profil" onBack={onBack} />
       <h1 className="t-large">{T("Natijalarim")}</h1>
+      {extra}
       {list.length === 0 ? (
         <EmptyState icon={<IconListCheck />} tone="purple" title="Hali natija yo'q"
           text="Har bir yakunlangan imtihon shu yerda saqlanadi: ball, daraja, xatolar tahlili va PDF."

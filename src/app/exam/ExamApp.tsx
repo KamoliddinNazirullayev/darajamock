@@ -16,7 +16,7 @@ import { LoginView, ProfileFormView, ProfileView } from "@/components/Account";
 import { GroupsView } from "@/components/Groups";
 import { FounderView } from "@/components/Founder";
 import { AnnounceAdminView } from "@/components/Announce";
-import { MockAdminView, MockDoneView } from "@/components/Mock";
+import { MockAdminView, MockDoneView, MockResultView, MockResultsSection } from "@/components/Mock";
 import type { MockSubmitDto } from "@/lib/api-client";
 import { GuidesView } from "@/components/Guides";
 import { AdminPanel } from "@/components/AdminPanel";
@@ -31,7 +31,7 @@ import { TeacherPanel } from "@/components/TeacherPanel";
 import { Shell, type NavId } from "@/components/Shell";
 import { IconBookmark, IconChevronLeft, IconChevronRight, IconGrid, IconLock, IconTimer, IconInfo } from "@/components/icons";
 
-type Phase = "loading" | "welcome" | "login" | "register" | "home" | "profile" | "editProfile" | "admin" | "daily" | "blits" | "notebook" | "cards" | "saved" | "reports" | "stats" | "results" | "badges" | "rating" | "tilla" | "teacher" | "groups" | "founder" | "announce" | "mockAdmin" | "mockDone" | "guides" | "exam" | "result" | "practice" | "error" | "closed";
+type Phase = "loading" | "welcome" | "login" | "register" | "home" | "profile" | "editProfile" | "admin" | "daily" | "blits" | "notebook" | "cards" | "saved" | "reports" | "stats" | "results" | "badges" | "rating" | "tilla" | "teacher" | "groups" | "founder" | "announce" | "mockAdmin" | "mockDone" | "mockResult" | "guides" | "exam" | "result" | "practice" | "error" | "closed";
 type SaveStatus = "idle" | "saving" | "saved" | "failed";
 
 function fmt(sec: number) {
@@ -83,6 +83,7 @@ export default function ExamApp() {
   /** haftalik mock rejimi: imtihon ekrani bir xil, API boshqa (natija darhol ko'rsatilmaydi) */
   const mockMode = useRef(false);
   const [mockDone, setMockDone] = useState<MockSubmitDto | null>(null);
+  const [mockResultId, setMockResultId] = useState<number | null>(null);
   const ex = () => (mockMode.current
     ? { state: api.mockState, save: api.mockSave, mark: api.mockMark }
     : { state: api.state, save: api.save, mark: api.mark });
@@ -356,7 +357,8 @@ export default function ExamApp() {
   if (phase === "stats")
     return wrap(<StatsView history={me?.history ?? []} onBack={() => nav("profile")} onPractice={() => nav("practice")} onExam={() => nav("home")} />);
   if (phase === "results")
-    return wrap(<ResultsListView history={me?.history ?? []} onBack={() => nav("profile")} onExam={() => nav("home")} onOpen={(id) => { setBackTo("results"); openResult(id); }} />);
+    return wrap(<ResultsListView history={me?.history ?? []} onBack={() => nav("profile")} onExam={() => nav("home")} onOpen={(id) => { setBackTo("results"); openResult(id); }}
+      extra={<MockResultsSection onOpen={(id) => { setBackTo("results"); setMockResultId(id); nav("mockResult"); }} />} />);
   if (phase === "badges")
     return wrap(<BadgesView onBack={() => nav("profile")} />);
   if (phase === "rating")
@@ -371,6 +373,8 @@ export default function ExamApp() {
     return wrap(<FounderView onBack={() => nav("profile")} />);
   if (phase === "mockAdmin")
     return wrap(<MockAdminView onBack={() => nav("profile")} />);
+  if (phase === "mockResult" && mockResultId)
+    return wrap(<MockResultView mockId={mockResultId} onBack={() => nav(backTo === "results" ? "results" : "home")} />);
   if (phase === "mockDone" && mockDone)
     return wrap(<MockDoneView r={mockDone} onHome={() => { setMockDone(null); setState(null); mockMode.current = false; nav("home"); }} />);
   if (phase === "announce")
@@ -468,6 +472,7 @@ export default function ExamApp() {
         onGoalChanged={(level) => setProfile((p) => (p ? { ...p, targetLevel: level } : p))}
         onRating={() => { setBackTo("home"); nav("rating"); }}
         onMockStart={(id) => begin(null, id)}
+        onMockResult={(id) => { setBackTo("home"); setMockResultId(id); nav("mockResult"); }}
         onAnnounce={(t) => {
           if (t === "blits") { setBlitsResultId(null); nav("blits"); }
           else if (t === "practice") { setPracticeTopic(null); nav("practice"); }

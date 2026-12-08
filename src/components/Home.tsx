@@ -57,6 +57,7 @@ type Props = {
   onAnnounce: (t: AppTarget) => void;
   /** haftalik Rasch mock: boshlash/davom ettirish */
   onMockStart: (mockId: number) => void;
+  onMockResult: (mockId: number) => void;
 };
 
 const fmtDate = (iso: string | null) =>
@@ -85,7 +86,7 @@ export function Chart({ items }: { items: HistoryItem[] }) {
   );
 }
 
-export function Home({ busy, me, profile, daily, tasks, onTask, onDaily, onNotebook, onCards, onGuides, onOpenProfile, onStats, onBadges, exams, variant, onSelectVariant, onStart, onOpenResult, onPractice, onBlits, onGoalChanged, onRating, onAnnounce, onMockStart }: Props) {
+export function Home({ busy, me, profile, daily, tasks, onTask, onDaily, onNotebook, onCards, onGuides, onOpenProfile, onStats, onBadges, exams, variant, onSelectVariant, onStart, onOpenResult, onPractice, onBlits, onGoalChanged, onRating, onAnnounce, onMockStart, onMockResult }: Props) {
   const [rules, setRules] = useState(false);
   const [blits, setBlits] = useState<BlitsOverview | null>(null);
   useEffect(() => { api.blits().then(setBlits).catch(() => {}); }, []);
@@ -130,7 +131,7 @@ export function Home({ busy, me, profile, daily, tasks, onTask, onDaily, onNoteb
         </div>
 
         <AnnounceStrip onAction={onAnnounce} />
-        <MockCard onStart={onMockStart} />
+        <MockCard onStart={onMockStart} onResult={onMockResult} />
 
         <Countdown g={goal} />
 

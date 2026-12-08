@@ -18,7 +18,7 @@ type Item = { id: NavId; label: string; icon: ReactNode; count?: number };
 const TITLES: Record<string, string> = {
   home: "Bosh sahifa", practice: "Mashq", daily: "Kunlik test", blits: "Diagnostika", cards: "Sana kartochkalari", guides: "Qo'llanmalar", results: "Natijalarim", result: "Natija",
   stats: "Statistika", notebook: "Xatolar daftari", saved: "Saqlanganlar", reports: "Mening xabarlarim", badges: "Yutuqlar", rating: "Reyting", tilla: "Tillalarim",
-  teacher: "O'qituvchi paneli", groups: "Guruhlar", founder: "Asoschi paneli", announce: "E'lonlar", mockAdmin: "Haftalik Mock", mockDone: "Haftalik Mock", admin: "Kontent paneli", profile: "Profil", editProfile: "Profilni tahrirlash",
+  teacher: "O'qituvchi paneli", groups: "Guruhlar", founder: "Asoschi paneli", announce: "E'lonlar", mockAdmin: "Haftalik Mock", mockDone: "Haftalik Mock", mockResult: "Mock natijasi", admin: "Kontent paneli", profile: "Profil", editProfile: "Profilni tahrirlash",
 };
 /** Qaysi menyu bandi faol: ichki sahifalar ota bandini yoritadi. */
 const ACTIVE: Record<string, NavId> = { result: "results", editProfile: "profile", blits: "home" };
@@ -34,7 +34,7 @@ const TABS: Array<{ id: NavId; label: string; icon: ReactNode }> = [
 ];
 const TAB_OF: Record<string, NavId> = {
   result: "results", cards: "home", guides: "home", rating: "home", daily: "home", blits: "home",
-  stats: "profile", badges: "profile", tilla: "profile", saved: "profile", reports: "profile", teacher: "profile", groups: "profile", founder: "profile", announce: "profile", mockAdmin: "profile", mockDone: "home", admin: "profile", editProfile: "profile",
+  stats: "profile", badges: "profile", tilla: "profile", saved: "profile", reports: "profile", teacher: "profile", groups: "profile", founder: "profile", announce: "profile", mockAdmin: "profile", mockDone: "home", mockResult: "home", admin: "profile", editProfile: "profile",
 };
 
 /**
