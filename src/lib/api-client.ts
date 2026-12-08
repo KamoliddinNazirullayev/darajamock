@@ -224,6 +224,7 @@ export const api = {
   deleteMock: (id: number) => call<AdminMockDto>(`/api/admin/mock/${id}`, { method: "DELETE" }),
   mockKeys: (id: number, count: number, note: string) => call<AdminMockDto & { codes: string[] }>(`/api/admin/mock/${id}/keys`, { method: "POST", body: JSON.stringify({ count, note }) }),
   mockResult: (id: number) => call<MockResultDto>(`/api/mock/${id}/result`),
+  mockPdf: (id: number) => call<{ ok: true; fileName: string }>(`/api/mock/${id}/pdf`, { method: "POST" }),
   mockRating: (id: number) => call<MockRatingDto>(`/api/mock/${id}/rating`),
   mockResults: () => call<{ results: MockResultBrief[] }>("/api/mock/results"),
   adminMockResults: (id: number) => call<AdminMockResultsDto>(`/api/admin/mock/${id}/results`),
