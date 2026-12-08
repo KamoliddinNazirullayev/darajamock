@@ -372,3 +372,64 @@ export const announcements = pgTable("announcements", {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
+
+/**
+ * Haftalik jonli mock (Rasch): belgilangan vaqtda hamma uchun bir xil oyna (starts_at..ends_at).
+ * Ro'yxat reg_closes_at gacha (to'lov adminga), kalit ends_at gacha kiritiladi. Natija admin tasdiqlagach.
+ * Urinishlar oddiy imtihonlardan alohida (mock_attempts) — tarix, reyting, Tilla, daftarga aralashmaydi.
+ */
+export const mocks = pgTable("mocks", {
+  id: serial("id").primaryKey(),
+  title: text("title").notNull().default("Rasch Mock"),
+  examId: integer("exam_id").notNull().references(() => exams.id),
+  startsAt: timestamp("starts_at", { withTimezone: true }).notNull(),
+  endsAt: timestamp("ends_at", { withTimezone: true }).notNull(),
+  regClosesAt: timestamp("reg_closes_at", { withTimezone: true }).notNull(),
+  price: integer("price").notNull().default(49000),
+  contact: text("contact").notNull().default("https://t.me/darajamock_support"),
+  publishedAt: timestamp("published_at", { withTimezone: true }), // natijalar e'lon qilingan (3-bosqich)
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** To'lovdan keyin admin beradigan bir martalik kalit; o'quvchi kiritganda unga bog'lanadi (= ro'yxatdan o'tgan). */
+export const mockKeys = pgTable(
+  "mock_keys",
+  {
+    id: serial("id").primaryKey(),
+    mockId: integer("mock_id").notNull().references(() => mocks.id, { onDelete: "cascade" }),
+    code: text("code").notNull().unique(),
+    note: text("note"),
+    userId: integer("user_id").references(() => users.id, { onDelete: "set null" }),
+    redeemedAt: timestamp("redeemed_at", { withTimezone: true }),
+    revoked: boolean("revoked").notNull().default(false),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("mock_keys_mock_user").on(t.mockId, t.userId)],
+);
+
+export const mockAttempts = pgTable(
+  "mock_attempts",
+  {
+    id: serial("id").primaryKey(),
+    mockId: integer("mock_id").notNull().references(() => mocks.id, { onDelete: "cascade" }),
+    userId: integer("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    startedAt: timestamp("started_at", { withTimezone: true }).notNull().defaultNow(),
+    deadlineAt: timestamp("deadline_at", { withTimezone: true }).notNull(),
+    submittedAt: timestamp("submitted_at", { withTimezone: true }),
+    status: text("status").notNull().default("in_progress"), // in_progress | submitted | expired
+    marked: jsonb("marked").notNull().default([]),
+  },
+  (t) => [uniqueIndex("mock_attempts_mock_user").on(t.mockId, t.userId)],
+);
+
+export const mockAnswers = pgTable(
+  "mock_answers",
+  {
+    id: serial("id").primaryKey(),
+    attemptId: integer("attempt_id").notNull().references(() => mockAttempts.id, { onDelete: "cascade" }),
+    unitKey: text("unit_key").notNull(),
+    value: text("value").notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("mock_answers_attempt_unit").on(t.attemptId, t.unitKey)],
+);

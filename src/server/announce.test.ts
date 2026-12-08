@@ -36,6 +36,18 @@ describe("e'lonlar (ANONS)", () => {
     expect(list.map((a) => a.status)).toEqual(["live", "scheduled", "draft", "ended"]);
   });
 
+  it("sinov guruhi: 'beta' e'lonni faqat sinov guruhi va admin ko'radi", async () => {
+    const admin = await upsertUser(db, ADMIN);
+    const tester = await upsertUser(db, { id: 5036218937, first_name: "Sinov" });
+    const user = await upsertUser(db, { id: 1, first_name: "Ali" });
+    const id = await createAnnouncement(db, ADMIN.id, { title: "Beta", audience: "beta" });
+    expect((await activeAnnouncements(db, tester.id)).map((a) => a.id)).toEqual([id]);
+    expect((await activeAnnouncements(db, tester.id))[0]).toMatchObject({ beta: true, draft: false });
+    expect(await activeAnnouncements(db, user.id)).toEqual([]);
+    expect((await activeAnnouncements(db, admin.id)).length).toBe(1);
+    expect((await listAnnouncements(db))[0].status).toBe("beta");
+  });
+
   it("tekshiruv: banner rasmsiz emas, matnli karta sarlavhasiz emas, havola, muddat", async () => {
     await expect(createAnnouncement(db, ADMIN.id, { kind: "banner" })).rejects.toMatchObject({ status: 400 });
     await expect(createAnnouncement(db, ADMIN.id, { title: "  " })).rejects.toMatchObject({ status: 400 });
@@ -79,7 +91,7 @@ describe("e'lonlar (ANONS)", () => {
   });
 
   it("til: ruschasi bo'lmasa o'zbekcha; havolalar", () => {
-    const a = { id: 1, kind: "text", tone: "blue", title: "Salom", body: "Matn", titleRu: "Привет", bodyRu: null, buttonText: "Ochish", buttonTextRu: null, buttonUrl: null, imageUrl: null, draft: false } as const;
+    const a = { id: 1, kind: "text", tone: "blue", title: "Salom", body: "Matn", titleRu: "Привет", bodyRu: null, buttonText: "Ochish", buttonTextRu: null, buttonUrl: null, imageUrl: null, draft: false, beta: false } as const;
     expect(localAnnouncement(a, "ru")).toEqual({ title: "Привет", body: "Matn", buttonText: "Ochish" });
     expect(localAnnouncement(a, "uz").title).toBe("Salom");
     expect(parseLink("app:rating")).toEqual({ type: "app", target: "rating" });

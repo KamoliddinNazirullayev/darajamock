@@ -2,6 +2,7 @@ import { desc, eq, sql } from "drizzle-orm";
 import { announcements, users } from "@/db/schema";
 import { ANNOUNCE_LIMITS, ANNOUNCE_TONES, parseLink, type AdminAnnouncementDto, type AnnouncementDto } from "@/lib/announce";
 import { adminIds } from "./access";
+import { getAccess } from "./mock";
 import { ApiError, type Db } from "./attempts";
 
 /**
@@ -17,37 +18,41 @@ function toDto(r: Row): AnnouncementDto {
     id: r.id, kind: r.kind === "banner" ? "banner" : "text", tone: (ANNOUNCE_TONES as readonly string[]).includes(r.tone) ? (r.tone as AnnouncementDto["tone"]) : "blue",
     title: r.title, body: r.body, titleRu: r.titleRu, bodyRu: r.bodyRu,
     buttonText: r.buttonText, buttonTextRu: r.buttonTextRu, buttonUrl: r.buttonUrl,
-    imageUrl: imageUrl(r), draft: r.audience !== "all",
+    imageUrl: imageUrl(r), draft: r.audience === "admin", beta: r.audience === "beta",
   };
 }
 
 function statusOf(r: Row, now: Date): AdminAnnouncementDto["status"] {
   if (r.endsAt && r.endsAt <= now) return "ended";
-  if (r.audience !== "all") return "draft";
+  if (r.audience === "admin") return "draft";
   if (r.startsAt && r.startsAt > now) return "scheduled";
-  return "live";
+  return r.audience === "beta" ? "beta" : "live";
 }
 
 const visibleAt = (r: Row, now: Date) => (!r.startsAt || r.startsAt <= now) && (!r.endsAt || r.endsAt > now);
 
-async function isAdminUser(db: Db, userId: number) {
+/** Kim nimani ko'radi: admin — hammasi; sinov guruhi (Haftalik Mock sozlamasi) — "beta" va "all"; qolganlar — "all". */
+async function viewer(db: Db, userId: number) {
   const [u] = await db.select({ tg: users.telegramId }).from(users).where(eq(users.id, userId));
-  return !!u && adminIds().has(u.tg);
+  const admin = !!u && adminIds().has(u.tg);
+  const beta = admin || (!!u && (await getAccess(db)).ids.includes(u.tg));
+  return { admin, beta };
 }
 
 /** Bosh sahifa: hozir ko'rinadigan e'lonlar (yangilari oldin). Admin qoralamalarni ham ko'radi. */
 export async function activeAnnouncements(db: Db, userId: number, now = new Date()): Promise<AnnouncementDto[]> {
-  const admin = await isAdminUser(db, userId);
+  const v = await viewer(db, userId);
   const rows = await db.select().from(announcements).orderBy(desc(announcements.createdAt), desc(announcements.id));
-  return rows.filter((r) => visibleAt(r, now) && (r.audience === "all" || admin)).slice(0, 10).map(toDto);
+  const can = (a: string) => a === "all" || (a === "beta" && v.beta) || v.admin;
+  return rows.filter((r) => visibleAt(r, now) && can(r.audience)).slice(0, 10).map(toDto);
 }
 
 export async function listAnnouncements(db: Db, now = new Date()): Promise<AdminAnnouncementDto[]> {
   const rows = await db.select().from(announcements).orderBy(desc(announcements.createdAt), desc(announcements.id));
-  const rank = { live: 0, scheduled: 1, draft: 2, ended: 3 } as const;
+  const rank = { live: 0, beta: 1, scheduled: 2, draft: 3, ended: 4 } as const;
   return rows
     .map((r) => ({
-      ...toDto(r), audience: (r.audience === "all" ? "all" : "admin") as "admin" | "all",
+      ...toDto(r), audience: (r.audience === "all" || r.audience === "beta" ? r.audience : "admin") as "admin" | "beta" | "all",
       startsAt: r.startsAt?.toISOString() ?? null, endsAt: r.endsAt?.toISOString() ?? null,
       clicks: r.clicks, createdAt: r.createdAt.toISOString(), status: statusOf(r, now),
     }))
@@ -85,7 +90,7 @@ function clean(input: Input) {
     set.tone = input.tone as string;
   }
   if (input.audience !== undefined) {
-    if (input.audience !== "admin" && input.audience !== "all") throw new ApiError(400, "Auditoriya noto'g'ri");
+    if (input.audience !== "admin" && input.audience !== "beta" && input.audience !== "all") throw new ApiError(400, "Auditoriya noto'g'ri");
     set.audience = input.audience;
   }
   const title = str(input.title, L.title, "Sarlavha");

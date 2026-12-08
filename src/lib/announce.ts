@@ -33,16 +33,18 @@ export type AnnouncementDto = {
   imageUrl: string | null;
   /** faqat adminlar ko'radi */
   draft: boolean;
+  /** faqat sinov guruhi (va adminlar) ko'radi */
+  beta: boolean;
 };
 
 export type AdminAnnouncementDto = AnnouncementDto & {
-  audience: "admin" | "all";
+  audience: "admin" | "beta" | "all";
   startsAt: string | null;
   endsAt: string | null;
   clicks: number;
   createdAt: string;
   /** qoralama | faol | rejalashtirilgan | muddati o'tgan */
-  status: "draft" | "live" | "scheduled" | "ended";
+  status: "draft" | "beta" | "live" | "scheduled" | "ended";
 };
 
 /** Joriy tilga mos matn (ruschasi bo'lmasa — o'zbekcha). */
