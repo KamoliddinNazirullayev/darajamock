@@ -2,6 +2,9 @@
 import { tg } from "./tg";
 import { getLang, T } from "./i18n";
 import type { FeedbackDto } from "./feedback";
+import type { AdminAnnouncementDto, AnnouncementDto } from "./announce";
+export type { AdminAnnouncementDto, AnnouncementDto };
+
 
 export type QuestionDto = { position: number; label: string; type: string; payload: any; variantId?: string; explanation?: string | null };
 export type AttemptState = {
@@ -199,6 +202,12 @@ export const api = {
   admin: () => call<{ role: "admin" | "teacher"; exams: AdminExam[] }>("/api/admin"),
   founder: (days: number) => call<FounderDto>(`/api/admin/founder?days=${days}`),
   groups: () => call<{ groups: AdminGroup[] }>("/api/admin/groups"),
+  announcements: () => call<{ items: AnnouncementDto[] }>("/api/announcements"),
+  announceClick: (id: number) => call<{ ok: true }>(`/api/announcements/${id}/click`, { method: "POST" }),
+  adminAnnouncements: () => call<{ items: AdminAnnouncementDto[] }>("/api/admin/announcements"),
+  createAnnouncement: (body: Record<string, unknown>) => call<{ id: number; items: AdminAnnouncementDto[] }>("/api/admin/announcements", { method: "POST", body: JSON.stringify(body) }),
+  updateAnnouncement: (id: number, body: Record<string, unknown>) => call<{ items: AdminAnnouncementDto[] }>(`/api/admin/announcements/${id}`, { method: "PATCH", body: JSON.stringify(body) }),
+  deleteAnnouncement: (id: number) => call<{ items: AdminAnnouncementDto[] }>(`/api/admin/announcements/${id}`, { method: "DELETE" }),
   createGroup: (note: string, maxUses: number) => call<{ code: string; groups: AdminGroup[] }>("/api/admin/groups", { method: "POST", body: JSON.stringify({ note, maxUses }) }),
   updateGroup: (code: string, body: { note?: string; maxUses?: number; disabled?: boolean }) => call<{ groups: AdminGroup[] }>(`/api/admin/groups/${encodeURIComponent(code)}`, { method: "PATCH", body: JSON.stringify(body) }),
   groupTeacherLink: (code: string) => call<{ groups: AdminGroup[] }>(`/api/admin/groups/${encodeURIComponent(code)}/teacher`, { method: "POST" }),

@@ -6,6 +6,8 @@ import { haptic } from "@/lib/tg";
 import { NewBadgesBanner } from "./Badges";
 import { Countdown, GoalCard } from "./Goal";
 import { TillaCard } from "./Rating";
+import { AnnounceStrip } from "./Announce";
+import type { AppTarget } from "@/lib/announce";
 import { EmptyState } from "./Empty";
 import { useEffect, useState } from "react";
 import { Sheet } from "./Sheet";
@@ -50,6 +52,8 @@ type Props = {
   onBlits: (resultId?: number) => void;
   onGoalChanged?: (level: string | null) => void;
   onRating: () => void;
+  /** e'lon tugmasi ilova bo'limiga olib borsa */
+  onAnnounce: (t: AppTarget) => void;
 };
 
 const fmtDate = (iso: string | null) =>
@@ -78,7 +82,7 @@ export function Chart({ items }: { items: HistoryItem[] }) {
   );
 }
 
-export function Home({ busy, me, profile, daily, tasks, onTask, onDaily, onNotebook, onCards, onGuides, onOpenProfile, onStats, onBadges, exams, variant, onSelectVariant, onStart, onOpenResult, onPractice, onBlits, onGoalChanged, onRating }: Props) {
+export function Home({ busy, me, profile, daily, tasks, onTask, onDaily, onNotebook, onCards, onGuides, onOpenProfile, onStats, onBadges, exams, variant, onSelectVariant, onStart, onOpenResult, onPractice, onBlits, onGoalChanged, onRating, onAnnounce }: Props) {
   const [rules, setRules] = useState(false);
   const [blits, setBlits] = useState<BlitsOverview | null>(null);
   useEffect(() => { api.blits().then(setBlits).catch(() => {}); }, []);
@@ -121,6 +125,8 @@ export function Home({ busy, me, profile, daily, tasks, onTask, onDaily, onNoteb
             </button>
           )}
         </div>
+
+        <AnnounceStrip onAction={onAnnounce} />
 
         <Countdown g={goal} />
 

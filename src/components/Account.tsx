@@ -8,7 +8,7 @@ import { districtName, districtsOf } from "@/lib/districts";
 import { chooseLang, useLang } from "@/lib/lang";
 import { ParentsSection } from "./Parents";
 import { IconCheck, IconChevronLeft, IconChevronRight, IconDoc, IconLock } from "./icons";
-import { NavBadges, NavCards, NavContent, NavFounder, NavGroups, NavGuides, NavNotebook, NavRating, NavReports, NavResults, NavSaved, NavStats, NavTeacher, NavChannel, NavSupport, NavTilla } from "./icons";
+import { NavBadges, NavCards, NavContent, NavFounder, NavGroups, NavGuides, NavNotebook, NavRating, NavReports, NavResults, NavSaved, NavStats, NavTeacher, NavChannel, NavSupport, NavTilla, NavAnnounce } from "./icons";
 import { LINKS, openTg } from "./Brand";
 
 /** Telegram rasmi yoki bosh harflar (rang telegram id'dan). */
@@ -215,7 +215,7 @@ function MenuRow({ tile, icon, label, sub, value, onClick }: { tile: string; ico
 const THEMES: Array<[ThemePref, string]> = [["auto", "Avtomatik"], ["light", "Yorug'"], ["dark", "Qorong'i"]];
 
 /** Profil: guruhlangan menyu — o'qishim, odatlar, ota-ona, sozlamalar. */
-export function ProfileView({ p, history, onEdit, onBack, onOpenAdmin, onOpenTeacher, onOpenGroups, onOpenFounder, daily, onToggleReminder, nav }: { p: ProfileDto; history: HistoryItem[]; onEdit: () => void; onBack: () => void; onOpenAdmin?: () => void; onOpenTeacher?: () => void; onOpenGroups?: () => void; onOpenFounder?: () => void; daily?: DailyOverview | null; onToggleReminder?: (v: boolean) => void; nav: Nav }) {
+export function ProfileView({ p, history, onEdit, onBack, onOpenAdmin, onOpenTeacher, onOpenGroups, onOpenFounder, onOpenAnnounce, daily, onToggleReminder, nav }: { p: ProfileDto; history: HistoryItem[]; onEdit: () => void; onBack: () => void; onOpenAdmin?: () => void; onOpenTeacher?: () => void; onOpenGroups?: () => void; onOpenFounder?: () => void; onOpenAnnounce?: () => void; daily?: DailyOverview | null; onToggleReminder?: (v: boolean) => void; nav: Nav }) {
   const [badges, setBadges] = useState<{ earned: number; total: number } | null>(null);
   const [reports, setReports] = useState<{ total: number; fresh: number } | null>(null);
   const [theme, setTheme] = useState<ThemePref>("auto");
@@ -352,12 +352,13 @@ export function ProfileView({ p, history, onEdit, onBack, onOpenAdmin, onOpenTea
         </div>
       </section>
 
-      {(onOpenTeacher || onOpenAdmin || onOpenGroups || onOpenFounder) && (
+      {(onOpenTeacher || onOpenAdmin || onOpenGroups || onOpenFounder || onOpenAnnounce) && (
         <section className="section">
           <h2 className="section-h">{T("Boshqaruv")}</h2>
           <div className="group">
             {onOpenTeacher && <MenuRow tile="bg-indigo" icon={<NavTeacher />} label="O'qituvchi paneli" onClick={onOpenTeacher} />}
             {onOpenFounder && <MenuRow tile="bg-purple" icon={<NavFounder />} label="Asoschi paneli" onClick={onOpenFounder} />}
+            {onOpenAnnounce && <MenuRow tile="bg-red" icon={<NavAnnounce />} label="E'lonlar" onClick={onOpenAnnounce} />}
             {onOpenGroups && <MenuRow tile="bg-teal" icon={<NavGroups />} label="Guruhlar" onClick={onOpenGroups} />}
             {onOpenAdmin && <MenuRow tile="bg-orange" icon={<NavContent />} label="Kontent paneli" onClick={onOpenAdmin} />}
           </div>

@@ -1,0 +1,20 @@
+CREATE TABLE "announcements" (
+	"id" serial PRIMARY KEY NOT NULL,
+	"kind" text DEFAULT 'text' NOT NULL,
+	"tone" text DEFAULT 'blue' NOT NULL,
+	"title" text DEFAULT '' NOT NULL,
+	"body" text,
+	"title_ru" text,
+	"body_ru" text,
+	"image" text,
+	"button_text" text,
+	"button_text_ru" text,
+	"button_url" text,
+	"audience" text DEFAULT 'admin' NOT NULL,
+	"starts_at" timestamp with time zone,
+	"ends_at" timestamp with time zone,
+	"clicks" integer DEFAULT 0 NOT NULL,
+	"created_by" bigint,
+	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
+	"updated_at" timestamp with time zone DEFAULT now() NOT NULL
+);
