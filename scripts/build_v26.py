@@ -1,0 +1,126 @@
+#!/usr/bin/env python3
+"""v26 — «Milliy sertifikat» (tarix), 2025-yil 23-may, 3-smena imtihonida tushgan savollar (to'plovchi: J. Boltayev, TESTLIDER).
+scripts/testlider.py bilan matnli PDF'dan avtomatik olingan va qo'lda tekshirilgan qoralama; kalit — manbadagi
+sariq marker (33–35: rangli juftlar), ochiq savollar — manbadagi "Javob" lar. Haftalik mock varianti (hidden=True).
+Manbada ballar ko'rsatilmagan: standart milliy sertifikat ballari (STD_POINTS). Mavzular taxminiy.
+Ishga tushirish: python3 scripts/build_v26.py [PDF yo'li]  (PDF berilsa rasmlar qayta qirqiladi)"""
+import sys
+import pathlib
+sys.path.insert(0, str(pathlib.Path(__file__).parent))
+from exambuild import single, chron, matching, table, block, op, part, crop, write, STD_POINTS as P  # noqa: E402,F401
+
+PDF = sys.argv[1] if len(sys.argv) > 1 else None
+img = lambda page, rect, name: crop(PDF, page, rect, name) if PDF else f"/exam-img/{name}"  # noqa: E731
+OPEN_PTS = {37: (1.5, 1.7), 38: (1.5, 1.7), 39: (1.5, 1.7)}
+op_pts = lambda n: OPEN_PTS.get(n, (1.1, 1.1))  # noqa: E731
+SOURCE = {'file': 'Milliy sertifikat - 2025-yil 23-may, 3-smena (javobli).pdf', 'label': 'Milliy sertifikat · 2025-yil 23-may, 3-smena', 'authors': ["Jalol Boltayev (TESTLIDER) — to'plovchi"], 'obtained_from': 'foydalanuvchi', 'note': "Haqiqiy imtihonda tushgan savollar to'plami (javobli)"}
+
+Q = []
+Q.append(single(1, P[1], 'Qadimgi Qangʻ davlatida koʻchmanchi qabilalar bilan tez-tez urushlar boʻlib turgan. Bu holat qaysi omil bilan bogʻliq boʻlgan?', ['davlat aholisining bir qismi yilqichilik va tuyachilik bilan shugʻullanganligi', 'davlat hududidan Buyuk ipak yoʻlining shimoliy tarmogʻi oʻtganligi', 'davlatning madaniy markazi boʻlgan Toshkent vohasida oʻtroq ziroatchilik shakllanganligi', 'ziroatkorlar va chorvadorlar oʻrtasida mahsulot ayirboshlash keng yoʻlga qoʻyilganligi'], 'B', page=1, flags=[]))
+Q.append(single(2, P[2], 'Quyidagi hukmdorlarning faoliyati bilan bogʻliq boʻlgan maʼlumotlar toʻgʻri koʻrsatilgan javobni aniqlang.\nI. Atilla; II. Kambiz II; III. Oktavian.\na) mil. avv. 525-yilda Pelusiy yonidagi jangda Misr qoʻshinini yengib, XXVII firavnlar sulolasiga asos solgan;\nb) Sezar oʻlimidan keyingi fuqarolar urushida Antoniy va Kleopatra halok boʻlgach, Rimning yakkahokim hukmdoriga aylangan;\nc) 451-yilda Katalaun dalasida (Trua yaqinida) magʻlubiyatga uchragan;\nd) mil. avv. 539-yilda Bobilni egallab, asirlikdagi yahudiylarga vatanlariga qaytishga ruxsat bergan;', ['I-c, II-a, III-b', 'I-c, II-b, III-a', 'I-d, II-a, III-b', 'I-d, II-b, III-a'], 'A', page=1, flags=[]))
+Q.append(single(3, P[3], 'Nuqtalar oʻrniga mantiqan mos keladigan javobni aniqlang.\nSharqiy slavyanlar: rodimichlar, dregovichlar, …', ['polyaklar, chexlar', 'anglar, saksonlar', 'vyatichlar, sevoryanlar', 'langobardlar, vestgotlar'], 'C', page=1, flags=[]))
+Q.append(chron(4, P[4], 'Quyidagi tarixiy voqealar toʻgʻri xronologik ketma-ketlikda koʻrsatilgan javobni toping.', ['Buxoroda shayboniylar sulolasi hukmronligining barham topishi;', 'Nodir Muhammadning Buxoroda hokimiyatga kelishi;', 'Abdullaxon II ning rasman xon deb eʼlon qilinishi;', 'Anushaxonning Xivada hokimiyatga kelishi;', 'Asfandiyorxonning Xivada hokimiyatga kelishi;', 'I. Xoxlovning rus elchisi sifatida Buxoroga kelishi.'], ['1, 3, 5, 6, 2, 4', '1, 3, 6, 5, 4, 2', '3, 1, 5, 6, 4, 2', '3, 1, 6, 5, 2, 4'], 'D', 1, flags=[]))
+Q.append(matching(5, P[5], "Quyida berilgan atamalar va ularning izohi to'g'ri moslashtirilgan javobni toping.",
+    {"I": "Kapitulyatsiya", "II": "Koalitsiya", "III": "Konversiya", "IV": "Genotsid"},
+    {"a": "Bir necha davlatdan iborat ittifoq davlat",
+     "b": "Harbiy sanoat korxonalarini xalq iste'moli tovarlari ishlab chiqarishga o'tkazish",
+     "c": "Aholi guruhlari yoki butun xalqlarni siyosiy, irqiy, milliy, etnik yoki diniy belgilar asosida qirg'in qilish",
+     "d": "Urushayotgan tomonlardan birining urush harakatlarini, qurolli qarshilikni davom ettirishdan voz kechishi",
+     "e": "Davlat to'ntarishi yo'li bilan hokimiyatga kelgan harbiylar guruhi hokimiyati",
+     "f": "Umumiy maqsadga erishish uchun shaxslar, partiyalar, davlatlar o'rtasida tuziladigan ittifoq"},
+    ['I-b, II-f, III-d, IV-c', 'I-d, II-a, III-b, IV-e', 'I-d, II-f, III-b, IV-c', 'I-b, II-a, III-d, IV-e'], 'C', 2))
+Q.append(matching(6, P[6], "Quyida berilgan atamalar va ularning izohi to'g'ri moslashtirilgan javobni toping.",
+    {"I": "Avtarkiya", "II": "Separatizm", "III": "Rezervatsiya", "IV": "Segregatsiya"},
+    {"a": "Xalqaro muammolarni hal qilishda ishtirok etishdan bosh tortish siyosati",
+     "b": "Aholini majburan irqiy guruhlarga bo'lish",
+     "c": "O'z-o'zini ta'minlashga asoslangan, tashqi iqtisodiy aloqalardan uzilgan biqiq xo'jalik siyosati",
+     "d": "Har qanday hokimiyat va davlat tuzumini rad etuvchi ta'limot",
+     "e": "Tub joy aholisining omon qolgan qismini zo'rlab joylashtirish uchun ajratilgan hudud",
+     "f": "Davlat tarkibidan ajralib chiqishga, alohida bo'lishga intilish"},
+    ['I-a, II-f, III-b, IV-e', 'I-c, II-f, III-e, IV-b', 'I-c, II-d, III-b, IV-e', 'I-a, II-d, III-e, IV-b'], 'B', 2))
+Q.append(single(7, P[7], 'Tarixiy shaxsni aniqlang.\nU XX asrning 20-yillarida OʻzKP(b) MQ Matbuot boʻlimi mudiri va Oʻzbekiston SSR Maorif xalq komissari lavozimlarida ishlagan. «Davlat apparatini mahalliylashtirish Markaziy komissiyasi» aʼzosi boʻlgan. 1926-yil oxirida «Oʻzbekiston ziyolilari» risolasini eʼlon qilib, rus istibdodiga qarshi mustaqillik harakatida tarixiy rolni ziyolilar oʻynagan, degan fikrni ilgari surgan. N. Mavlonbekov, I. Isamuhammedov, M. Aliyev kabi hammaslaklari uning qarashlarini qoʻllab-quvvatlagan. Keyinchalik sovet rejimi ularning faoliyatini uning nomi bilan ataluvchi «siyosiy ish» sifatida qoralagan.', ['Rahim Inogʻomov', 'Abdurahim Hojiboyev', 'Shamsutdin Badriddinov', 'Saʼdulla Qosimov'], 'A', page=3, flags=[]))
+Q.append(single(8, P[8], 'Tarixiy shaxsni aniqlang.\nU respublikachilar partiyasi vakili boʻlib, 1901-yilda prezident U. Mak-Kinli oʻldirilgach, davlat rahbari lavozimiga kelgan. U Monro doktrinasini AQSH manfaatlariga moslab talqin etib, AQSH Gʻarbiy yarimsharda «xalqaro politsiya» vazifasini bajarishi kerak, degan gʻoyani ilgari surgan. Uning Lotin Amerikasiga nisbatan tashqi siyosati «Yoʻgʻon kaltak» siyosati nomini olgan. Uning prezidentligi davrida temir yoʻllar faoliyatini tartibga soluvchi qonun qabul qilingan. 1906-yilda rus-yapon urushini tugatgan Portsmut sulhida vositachilik qilgani uchun Nobel tinchlik mukofoti bilan taqdirlangan.', ['Uilyam Mak-Kinli', 'Teodor Ruzvelt', 'Vudro Vilson', 'Uilyam Taft'], 'B', page=3, flags=[]))
+Q.append(single(9, P[9], 'Tarixiy davlatni aniqlang.\nUshbu davlatga sulton Toʻgʻrulbek asos solgan. Uning asoschisi 1055-yilda Bagʻdodni egallab, abbosiy xalifadan sulton unvonini olgan. Davlat Malikshoh (1072–1092) davrida eng yuksak choʻqqiga koʻtarilgan. 1071-yilda bu davlat qoʻshinlari Manzikert yaqinida Vizantiya qoʻshinini tor-mor etgan. XII asr boshida davlat sharqiy va gʻarbiy qismlarga boʻlinib ketgan.', ['Qoraxoniylar davlati', 'Gʻaznaviylar davlati', 'Saljuqiylar davlati', 'Xorazmshohlar davlati'], 'C', page=3, flags=[]))
+Q.append(single(10, P[10], 'Tarixiy davlatni aniqlang.\nXIX asrda ushbu mamlakatni qojarlar sulolasi boshqargan. XIX asr boshida Rossiya bilan boʻlgan urushlarda magʻlub boʻlib, Guliston (1813) va Turkmanchoy (1828) shartnomalari bilan Kavkazdagi yerlaridan ayrilgan. Mamlakat kuchli milliy armiya, markazlashgan davlat apparati va yagona soliq tizimiga ega emas edi. Shu sababli u Rossiya va Buyuk Britaniya bosqinchiligiga qarshilik koʻrsata olmagan. Teng boʻlmagan shartnomalar mamlakatdagi ahvolni ogʻirlashtirib, «bobiylar qoʻzgʻoloni»ga olib kelgan.', ['Eron', 'Xitoy', 'Afgʻoniston', 'Usmoniylar imperiyasi'], 'A', page=3, flags=[]))
+Q.append(single(11, P[11], 'XIX asr oxiri – XX asr boshida Buyuk Britaniya Lotin Amerikasi iqtisodiyotining qaysi sohalariga kapital kiritgan?\n1) harbiy-dengiz flotini isloh qilishga;\n2) banklar, temir yoʻllar va bandargohlar qurilishiga;\n3) kimyo sanoatini rivojlantirishga;\n4) tropik oʻsimliklarni yetishtirishga;\n5) goʻsht sanoatiga.', ['1, 3, 4', '2, 4, 5', '2, 3, 5', '1, 2, 4'], 'B', page=4, flags=[]))
+Q.append(single(12, P[12], 'Qadimgi Hindistonda jangchilar va hukmdorlar tabaqasi qanday nomlangan?', ['kshatriylar', 'vayshiylar', 'braxmanlar', 'shudralar'], 'A', page=4, flags=[]))
+Q.append(single(13, P[13], 'Quyidagi voqealardan qaysi biri XIX asrda sodir boʻlgan?', ['«Turk adami markaziyat» firqasining tuzilishi', '«Fuqaho jamiyati»ning tashkil topishi', 'Kopal va Raim istehkomlarining qurilishi', 'Buxoroda «Tarbiyai atfol» jamiyatining tuzilishi'], 'C', page=4, flags=[]))
+Q.append(single(14, P[14], '1925-yil 29-yanvarda Oʻzbekiston SSRda oʻtkazilgan ilk maʼmuriy-hududiy boʻlinishda tashkil etilgan viloyatlarni aniqlang.\n1) Navoiy;\n2) Zarafshon;\n3) Surxondaryo;\n4) Jizzax;\n5) Namangan;\n6) Qashqadaryo;\n7) Xorazm;\n8) Sirdaryo.', ['3, 4, 5, 7', '2, 5, 6, 7', '1, 2, 6, 8', '2, 3, 6, 7'], 'D', page=4, flags=[]))
+Q.append(single(15, P[15], "Xaritada raqamlar bilan belgilangan davlatlardan 1923-yilda Turkiya bilan Lozanna tinchlik shartnomasini imzolaganlarini aniqlang.", ['1, 2, 4, 5, 6', '3, 5, 6, 7, 8', '1, 3, 4, 6, 8', '1, 3, 4, 5, 8'], 'C', page=5, kind='image', image=img(5, (0.21, 0.13, 0.80, 0.488), 'v26_q15_img.png')))
+Q.append(matching(16, P[16], "Quyida berilgan olimlar va ularning asarlari to'g'ri moslashtirilgan javobni toping.",
+    {"1": "Abu Rayhon Beruniy", "2": "Ahmad al-Farg'oniy", "3": "Abu Nasr Forobiy", "4": "Muhammad ibn Muso al-Xorazmiy"},
+    {"a": "«Kitob ar-ruhoma»", "b": "«Manoqib al-atrok»", "c": "«Kitob at-tafhim»", "d": "«Urush va tinch turmush haqida kitob»", "e": "«Adab an-nafs»", "f": "«Yetti iqlimni hisoblash haqida»"},
+    ['1-c, 2-a, 3-e, 4-f', '1-c, 2-f, 3-d, 4-a', '1-b, 2-a, 3-d, 4-f', '1-e, 2-f, 3-b, 4-a'], 'B', 5))
+Q.append(matching(17, P[17], "Quyida berilgan mualliflar va ularning asarlari to'g'ri moslashtirilgan javobni toping.",
+    {"1": "Aziz Nesin", "2": "Teodor Drayzer", "3": "Ernest Xeminguey", "4": "Fridrix Nitsshe"},
+    {"a": "«Amerika fojiasi»", "b": "«Halokat»", "c": "«Zardusht tavallosi»", "d": "«G'aroyib bolalar»", "e": "«Dahshatli yil»", "f": "«Chol va dengiz»"},
+    ['1-d, 2-e, 3-b, 4-f', '1-b, 2-a, 3-e, 4-c', '1-d, 2-a, 3-f, 4-c', '1-b, 2-f, 3-a, 4-e'], 'C', 6))
+Q.append(single(18, P[18], 'Eftaliylar davlatida mahalliy hokimlar tomonidan chiqarilgan chaqa tangalar qaysi hududlarda zarb etilganini toping.\n1) Elok;\n2) Buxoro;\n3) Poykand;\n4) Fargʻona;\n5) Marv;\n6) Naxshab;\n7) Suyob;\n8) Samarqand.', ['2, 3, 6, 8', '1, 2, 6, 7', '1, 3, 4, 6', '3, 4, 5, 8'], 'A', page=6, flags=[]))
+Q.append(chron(19, P[19], 'Quyidagi tarixiy voqealar toʻgʻri xronologik ketma-ketlikda koʻrsatilgan javobni toping.', ['Berlin kongressining oʻtkazilishi;', 'Fransiyada Ishchilar partiyasining tashkil topishi;', 'Efiopiyada Kassaning hokimiyatga kelishi;', 'Liberiya davlatining tashkil topishi;', 'Fransiyaning Vyetnam ustidan protektorat oʻrnatishi;', 'Birinchi Panamerika konferensiyasining chaqirilishi.'], ['3, 4, 1, 2, 6, 5', '3, 4, 2, 1, 5, 6', '4, 3, 1, 2, 5, 6', '4, 3, 2, 1, 6, 5'], 'C', 6, flags=[]))
+Q.append(single(20, P[20], 'Quyida berilgan davlatlardan 1951-yilda Yevropa koʻmir va poʻlat birlashmasining taʼsischilari boʻlganlarini toping.\n1) Germaniya Federativ Respublikasi;\n2) Buyuk Britaniya;\n3) Daniya;\n4) Italiya;\n5) Belgiya;\n6) Portugaliya;\n7) Niderlandiya;\n8) Ispaniya.', ['1, 2, 7, 8', '1, 4, 5, 7', '4, 5, 7, 8', '3, 4, 5, 6'], 'B', page=7, flags=[]))
+Q.append(single(21, P[21], 'Quyida berilganlardan Gʻaznaviylar davlatida mavjud boʻlgan devonlarni toping.\n1) savdo-tijorat devoni;\n2) harbiy ishlar devoni;\n3) elchilik va rasmiy tadbirlar devoni;\n4) maorif devoni;\n5) mulkchilik va soliq ishlari devoni;\n6) moliya devoni;\n7) xat-xabar devoni.', ['2, 3, 6, 7', '1, 2, 4, 6', '3, 4, 5, 7', '1, 3, 6, 7'], 'A', page=7, flags=[]))
+Q.append(single(22, P[22], 'Markaziy Hindistonda mil. avv. II – milodiy VII asrlarda gʻor ichida oʻyib ishlangan Ajanta ibodatxonalari majmuasi qaysi dinga tegishli boʻlgan?', ['hinduiylik', 'zardushtiylik', 'moniylik', 'buddaviylik'], 'D', page=7, flags=[]))
+Q.append(table(23, P[23], "Tarixiy voqea va uning natijasi o'zaro mos berilgan qatorlarni aniqlang.",
+    {"headers": ["№", "Voqea", "Natija"],
+     "rows": [["1", "O'rta Osiyoni bosib olishning 4-bosqichi yakunlandi", "Orenburg general-gubernatorligi tarkibida Turkiston viloyati tuzildi"],
+              ["2", "Yunon–fors urushlari yakunlandi", "Kalliy sulhi imzolandi"],
+              ["3", "«Lolalar inqilobi»", "Sooronbay Jeenbekov hokimiyatga keldi"],
+              ["4", "Kuchuk-Kaynarji shartnomasi", "Rossiya Qora dengizda flotga ega bo'ldi"],
+              ["5", "«Loy jangi»", "Amir Temur Movarounnahr amiri deb e'lon qilindi"],
+              ["6", "1945-yil maydagi Berlin operatsiyasi", "Germaniya so'zsiz taslim bo'ldi"],
+              ["7", "Sovet–fin urushi yakunlandi", "SSSR Karel bo'yinini Viborg shahri bilan birga qo'shib oldi"]]},
+    [], ['1, 2, 4, 6', '3, 4, 5, 7', '1, 2, 5, 6', '2, 4, 6, 7'], 'D', 7, kind="table_select"))
+Q.append(table(24, P[24], "Jadvalda harflar bilan belgilangan kataklarga quyida berilgan ma'lumotlardan moslarini qo'yib to'g'ri javobni toping.",
+    {"headers": ["Asr", "O'zbekiston tarixidagi voqea", "Jahon tarixidagi voqea"],
+     "rows": [["a", "Xorazmshoh Takashning saljuqiy sulton To'g'rul III ustidan g'alaba qozonib, Eronni Xorazmga bo'ysundirishi", "b"],
+              ["XIV", "c", "Fransiyada Jakeriya qo'zg'oloni"], ["d", "Abdullaxon II ning pul islohoti", "e"],
+              ["XVIII", "f", "AQShda ilk shtat konstitutsiyalarining qabul qilinishi"], ["g", "«Fidokorlar» firqasining tuzilishi", "h"],
+              ["XXI", "i", "Qirg'izistonda «Lolalar inqilobi» natijasida A. Akayevning hokimiyatdan ketishi"]]},
+    ["Rossiyada oprichnina siyosatining joriy etilishi", "Amir Temurning Movarounnahr taxtiga chiqishi", "Usmoniylar imperiyasida «Tanzimat» islohotlarining boshlanishi",
+     "O'zbekiston Respublikasi Davlat mustaqilligining e'lon qilinishi", "XII asr", "XVI asr", "AYSESKO tomonidan Toshkentning «Islom madaniyati poytaxti» deb e'lon qilinishi",
+     "Norbo'tabiyning «fals» tangasini zarb ettirishi", "XIX asr", "Birlashgan Arab Amirliklarining tashkil topishi", "XIII asr", "XX asr",
+     "Muhammad Rahimxon I ning Xiva taxtiga chiqishi", "mo'g'ullarning Bag'dodni egallab, Abbosiylar xalifaligiga barham berishi", "Uchinchi salib yurishi",
+     "XVII asr", "Mahmud Torobiy qo'zg'oloni", "Angliyada «Shonli inqilob»"],
+    ['a-5, b-15, c-2, d-6, e-1, f-8, g-12, h-10, i-7', 'a-11, b-14, c-2, d-16, e-1, f-13, g-12, h-3, i-4', 'a-11, b-14, c-17, d-6, e-18, f-8, g-9, h-10, i-4', 'a-5, b-15, c-17, d-16, e-18, f-13, g-9, h-3, i-7'], 'A', 8))
+Q.append(single(25, P[25], '1999-yilda Eron kinematografiyasining qaysi filmi «Oskar» mukofotiga nomzod qilib koʻrsatilgan?', ['«Gilos taʼmi»', '«Ayriliq»', '«Jannat ranglari»', '«Osmon bolalari»'], 'D', page=8, flags=[]))
+Q.append(single(26, P[26], "Quyida berilgan ma'lumotlarni tahlil qilib, Eyler-Venn diagrammasiga mos keladigan javobni aniqlang.\n"
+    "XX asr. I — Portugaliya; II — Ispaniya; III — ikkalasiga ham tegishli.\n"
+    "a) 1974-yilda harbiylar uyushtirgan to'ntarish natijasida diktatura hukumati bir kunda, deyarli qonsiz ag'darilgan;\n"
+    "b) 1975-yilda diktator vafotidan keyin qirol hokimiyatga kelib, monarxiya tiklangan;\n"
+    "c) G'arb davlatlari «Marshall rejasi» bo'yicha unga yordam ko'rsatishdan bosh tortgan;\n"
+    "d) 1946-yilda BMT Bosh Assambleyasi uni xalqaro tashkilotlarga qabul qilmaslik to'g'risida qaror qabul qilgan;\n"
+    "e) 1986-yilda prezident lavozimiga birinchi marta fuqaroviy arbob saylangan;\n"
+    "f) 1976-yilda qabul qilingan respublika konstitutsiyasi ijtimoiy-siyosiy barqarorlik uchun huquqiy asos bo'lgan;\n"
+    "g) 1980-yillarda Yevropa iqtisodiy hamjamiyatiga a'zo bo'lib kirgan;\n"
+    "h) XX asr boshiga kelib avvalgi iqtisodiy va siyosiy qudratini yo'qotib, «Yevropaning chekka hududlari»ga aylangan;\n"
+    "i) 1974-yilda «qora polkovniklar» harbiy xuntasi hokimiyatdan ag'darilgan.",
+    ['I – d, h, i; II – a, e, g; III – b, c', 'I – c, e, h; II – a, d, f; III – b, g', 'I – a, e, f; II – b, c, d; III – g, h', 'I – a, d, i; II – b, e, g; III – c, h'], 'C', page=9, kind='venn'))
+Q.append(single(27, P[27], 'Kutubxonasida 40 nafar xattot faoliyat yuritgan Shohrux Mirzoning oʻgʻlini aniqlang.', ['Mirzo Ulugʻbek', 'Ibrohim Sulton', 'Muhammad Joʻki', 'Boysungʻur Mirzo'], 'D', page=9, flags=[]))
+Q.append(single(28, P[28], 'Tarixchilar, ularning kelib chiqishi va asarlari oʻrtasida oʻzaro muvofiqlik SAQLANGAN javobni toping.\nI. Arrian; II. Gerodot; III. Tit Liviy; IV. Kvint Kursiy Ruf.\na) yunon tarixchisi; b) rim tarixchisi.\n1) «Tarix»; 2) «Rim tarixi»; 3) «Aleksandrning harbiy yurishlari»; 4) «Makedoniyalik Aleksandr tarixi».', ['I-a-4; III-b-2', 'I-a-3; IV-b-4', 'II-a-1; IV-b-3', 'II-b-1; III-a-2'], 'B', page=9, flags=[]))
+Q.append(single(29, P[29], 'Sovet hokimiyatining «harbiy kommunizm» siyosatiga oid TOʻGʻRI maʼlumotlarni aniqlang.\n1) bozor munosabatlari tiklanib, xususiy savdo va mayda tadbirkorlikka ruxsat berilgan;\n2) bolsheviklar hokimiyatining mustahkamlanishi va fuqarolar urushidagi gʻalabani taʼminlagan;\n3) oziq-ovqat razvyorstkasi oʻrniga qatʼiy belgilangan oziq-ovqat soligʻi joriy etilgan;\n4) dehqonlar oʻzi yetishtirgan mahsulotning ortiqchasini davlatga majburan topshirgan.', ['2, 4', '1, 2', '3, 4', '1, 3'], 'A', page=10, flags=[]))
+Q.append(matching(30, P[30], "Mang'itlar davrida Buxoro amirligidagi harbiy mansablar va ularning vazifalari to'g'ri moslashtirilgan javobni toping.",
+    {"I": "To'qsoba", "II": "Naqib", "III": "Qozi askar", "IV": "Muhtasib"},
+    {"a": "Harbiylarning shariat qoidalariga qanchalik amal qilayotganini nazorat qilgan",
+     "b": "Qo'shinning bosh qo'mondoni bo'lib, topchiboshi deb ham atalgan",
+     "c": "Harbiy qarorgoh boshlig'i sifatida harbiy kuchlarning jang maydonida to'g'ri taqsimlanishiga mas'ul bo'lgan",
+     "d": "Qozi askar chiqargan hukmning shariatga qanchalik mosligini tekshirib ko'rgan",
+     "e": "Qal'a va qo'rg'onlardagi harbiy qism (garnizon)ni boshqargan",
+     "f": "Harbiy qismlarda sodir etilgan jinoyat ishlari, ariza va shikoyatlarni ko'rib chiqib, hukm chiqargan"},
+    ['I-a, II-d, III-b, IV-e', 'I-e, II-c, III-f, IV-a', 'I-e, II-d, III-b, IV-a', 'I-a, II-c, III-f, IV-e'], 'B', 10))
+Q.append(single(31, P[31], 'Oʻzbekiston 2017-yilda strategik sheriklik toʻgʻrisidagi shartnomani qaysi davlat bilan imzolagan?', ['Hindiston', 'Qozogʻiston', 'Xitoy', 'Turkmaniston'], 'D', page=10, flags=[]))
+Q.append(single(32, P[32], '2004-yil 17-iyunda Toshkentda boʻlib oʻtgan ShHT sammitida qabul qilingan hujjatlarni aniqlang.\n1) Toshkent deklaratsiyasi;\n2) Shanxay hamkorlik tashkiloti Xartiyasi;\n3) Terrorizm, separatizm va ekstremizmga qarshi kurash toʻgʻrisidagi Shanxay konvensiyasi;\n4) ShHTning imtiyozlari va immunitetlari toʻgʻrisidagi konvensiya;\n5) Narkotik vositalar va psixotrop moddalarning noqonuniy aylanishiga qarshi kurashda hamkorlik toʻgʻrisidagi bitim;\n6) Shanxay hamkorlik tashkilotini tashkil etish toʻgʻrisidagi deklaratsiya.', ['2, 4, 5', '3, 4, 6', '1, 4, 5', '1, 2, 5'], 'C', page=11, flags=[]))
+Q.append(block('33‒35-test topshiriqlariga mos keluvchi javoblarni (A-F) javob variantlaridan tanlang.', {'A': ('Dreyfus ishi', None), 'B': ('Gʻarb masalasi', None), 'C': ('«Kulturkampf»', None), 'D': ('Nyurnberg sudi', None), 'E': ('Sharq masalasi', None), 'F': ('«Pivo isyoni»', None)}, [(33, P[33], 'Yevropa davlatlarining zaiflashib borayotgan Usmoniylar imperiyasi hududlariga koʻz olaytirishi bilan bogʻliq xalqaro ziddiyatlar qanday nom bilan tarixga kirgan?', 'E'), (34, P[34], 'Siyosiy kuchlar qaysi voqeadan demokratiyaga qarshi tashviqot, millatchilik va shovinizmni avj oldirish uchun foydalangan?', 'A'), (35, P[35], 'Davlat, hukumat yoki armiya boshligʻi maqomi shaxsni jinoiy javobgarlikdan ozod qilmasligi qaysi jarayonda ilk bor tan olingan?', 'D')], 11, flags=[]))
+Q.append(op(36, 'Muqaddas Rim imperiyasi (962–1806) hukmdorlari salib yurishlarida faol ishtirok etgan.', [part('a', 'Salib yurishlarida eng koʻp hukmdori qatnashgan sulolaning nomini yozing.', op_pts(36)[0], ['shtaufenlar', 'Shtaufen'], 'text'), part('b', 'ushbu suloladan salib yurishida birinchi boʻlib qatnashgan hukmdorning nomini yozing.', op_pts(36)[1], ['Konrad III'], 'text')], 11))
+Q.append(op(37, 'Oʻttiz yillik urush (1618–1648) Yevropaning koʻplab davlatlarini qamrab oldi.', [part('a', 'urush davrida Fransiyada hukmronlik qilgan sulolaning nomini yozing.', op_pts(37)[0], ['burbonlar', 'Burbon'], 'text'), part('b', 'urush 1648-yilda Vestfaliya sulhi bilan yakunlandi. Shu paytda Fransiya qiroli boʻlgan shaxsning nomini yozing.', op_pts(37)[1], ['Lyudovik XIV'], 'text')], 12))
+Q.append(op(38, '1945-yil 8-maydan 9-mayga oʻtar kechasi Berlin chekkasidagi Karlxorstda Germaniyaning soʻzsiz taslim boʻlishi toʻgʻrisidagi akt imzolandi.', [part('a', 'aktni SSSR nomidan imzolagan shaxsning nomini yozing.', op_pts(38)[0], ['Georgiy Jukov', 'Jukov'], 'text'), part('b', 'aktni Germaniya nomidan imzolagan shaxsning nomini yozing.', op_pts(38)[1], ['Vilgelm Keytel', 'Keytel'], 'text')], 12))
+Q.append(op(39, '1942–1943-yillarda Liviya hududiga Buyuk Britaniya va Fransiya qoʻshinlari kirib, mamlakatni oʻzaro boʻlib oldi.', [part('a', 'Fransiya qoʻshinlari egallagan hudud nomini yozing.', op_pts(39)[0], ['Fezzan'], 'text'), part('b', 'Buyuk Britaniya qoʻshinlari egallagan ikki hudud nomini yozing.', op_pts(39)[1], ['Kirenaika, Tripolitaniya'], 'text')], 12))
+Q.append(op(40, '1040-yilda Dandanaqon yaqinidagi jangda saljuqiylar Gʻaznaviylar qoʻshinini tor-mor etdi.', [part('a', 'ushbu gʻalabadan soʻng saljuqiylar hukmdori keyinchalik Bagʻdodni ham egalladi. Ushbu hukmdorning nomini yozing.', op_pts(40)[0], ['Toʻgʻrulbek'], 'text'), part('b', '1055-yilda Abbosiy xalifa unga «Sharq va Gʻarb podshohi» unvonini berdi. Ushbu xalifaning nomini yozing.', op_pts(40)[1], ['al-Qoim'], 'text')], 12))
+Q.append(op(41, 'Chingizxon bosib olingan yerlarni oʻgʻillari oʻrtasida uluslarga taqsimlab berdi.', [part('a', 'Janubiy Sibirdan Darband va Xorazmgacha boʻlgan yerlar Chingizxonning bir oʻgʻliga berildi. Ushbu oʻgʻilning nomini yozing.', op_pts(41)[0], ['Joʻji'], 'text'), part('b', 'Oltoyning gʻarbidan Amudaryo va Sind daryosigacha boʻlgan hududlar Chingizxonning boshqa oʻgʻliga berildi. Ushbu oʻgʻilning nomini yozing.', op_pts(41)[1], ['Chigʻatoy'], 'text')], 12))
+Q.append(op(42, '1842-yilda Xiva xonligi va Rossiya imperiyasi oʻrtasida «Majburiyatnoma akti» imzolandi.', [part('a', 'aktni imzolagan rus elchisining familiyasini yozing.', op_pts(42)[0], ['Danilevskiy'], 'text'), part('b', 'Akt imzolangan paytda Xiva xoni boʻlgan shaxsning nomini yozing.', op_pts(42)[1], ['Rahimqulixon'], 'text')], 13))
+Q.append(op(43, 'Rossiya imperiyasi tomonidan Oʻrta Osiyoning bosib olinishi toʻrt bosqichda amalga oshirildi.', [part('a', 'birinchi bosqich boshlangan paytda Rossiya imperatori boʻlgan shaxsning nomini yozing.', op_pts(43)[0], ['Nikolay I'], 'text'), part('b', 'toʻrtinchi bosqich yakunlangan paytda Rossiya imperatori boʻlgan shaxsning nomini yozing.', op_pts(43)[1], ['Aleksandr III'], 'text')], 13))
+Q.append(op(44, '1920-yilda Buxoro Xalq Sovet Respublikasining dastlabki hukumati – Xalq Nozirlar Kengashi tuzildi.', [part('a', 'davlat nazorati noziri etib tayinlangan shaxsning nomini yozing.', op_pts(44)[0], ['Najib Husainov'], 'text'), part('b', 'Adliya noziri etib tayinlangan shaxsning nomini yozing.', op_pts(44)[1], ['Mukammal Burhonov'], 'text')], 13))
+Q.append(op(45, 'XVI asrning ikkinchi yarmida Buxoro xonligida sugʻorish inshootlari qurilishiga katta eʼtibor berildi.', [part('a', 'Zarafshon daryosida qurilgan suvayirgʻichlardan ikkitasining nomini yozing.', op_pts(45)[0], ['Karmana, Mehtar Qosim', 'Karmana, Chahorminor', 'Karmana, Jondor', 'Mehtar Qosim, Chahorminor', 'Mehtar Qosim, Jondor', 'Chahorminor, Jondor'], 'text'), part('b', 'Abdullaxon II davrida Murgʻob vohasida qurilgan suv omborining nomini yozing.', op_pts(45)[1], ['Hovuzixon'], 'text')], 13))
+
+TOPICS = {'1': 'vatan_orta', '2': 'jahon_qadimgi', '3': 'jahon_orta', '4': 'vatan_xonlik', '5': 'atamalar', '6': 'atamalar', '7': 'vatan_xx', '8': 'jahon_yangi', '9': 'jahon_orta', '10': 'jahon_yangi', '11': 'jahon_yangi', '12': 'jahon_qadimgi', '13': 'vatan_xonlik', '14': 'vatan_xx', '15': 'jahon_eng_yangi', '16': 'vatan_orta', '17': 'aralash', '18': 'vatan_orta', '19': 'jahon_yangi', '20': 'jahon_eng_yangi', '21': 'vatan_orta', '22': 'jahon_qadimgi', '23': 'aralash', '24': 'aralash', '25': 'jahon_eng_yangi', '26': 'jahon_eng_yangi', '27': 'vatan_orta', '28': 'jahon_qadimgi', '29': 'vatan_xx', '30': 'vatan_xonlik', '31': 'vatan_xx', '32': 'vatan_xx', '33-35': 'jahon_yangi', '36': 'jahon_orta', '37': 'jahon_orta', '38': 'jahon_eng_yangi', '39': 'jahon_eng_yangi', '40': 'vatan_orta', '41': 'vatan_orta', '42': 'vatan_xonlik', '43': 'vatan_xonlik', '44': 'vatan_xx', '45': 'vatan_xonlik'}
+
+write('v26', SOURCE, Q, TOPICS, "Manbada ballar ko'rsatilmagan — standart milliy sertifikat ballari.", hidden=True)
