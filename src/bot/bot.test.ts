@@ -40,6 +40,23 @@ describe("bot", () => {
     expect(webAppUrlOf(calls[0])).toBe(URL);
   });
 
+  it("shaxsiy xabarda chat eslab qolinadi, botni bloklash belgilanadi (guruhda emas)", async () => {
+    const seen: number[] = [], blocked: Array<[number, boolean]> = [];
+    const bot = createBot({ token: "123:TEST", webAppUrl: URL, botInfo: BOT_INFO as never,
+      chats: { seen: async (u) => { seen.push(u.id); }, blocked: async (id, b) => { blocked.push([id, b]); } } });
+    bot.api.config.use(async () => ({ ok: true, result: { message_id: 1, date: 0, chat: { id: 1, type: "private" } } }) as never);
+    await bot.handleUpdate(messageUpdate("/start"));
+    await bot.handleUpdate(messageUpdate("salom", "group"));
+    expect(seen).toEqual([7]);
+    const member = (status: string) => ({
+      update_id: 999, my_chat_member: { chat: { id: 7, type: "private", first_name: "Ali" }, from: { id: 7, is_bot: false, first_name: "Ali" }, date: 0,
+        old_chat_member: { status: "member", user: { id: 1, is_bot: true, first_name: "B" } }, new_chat_member: { status, user: { id: 1, is_bot: true, first_name: "B" }, ...(status === "kicked" ? { until_date: 0 } : {}) } },
+    });
+    await bot.handleUpdate(member("kicked") as never);
+    await bot.handleUpdate(member("member") as never);
+    expect(blocked).toEqual([[7, true], [7, false]]);
+  });
+
   it("/start salomlashadi va Mini App tugmasini beradi", async () => {
     await ctx.bot.handleUpdate(messageUpdate("/start"));
     expect(ctx.calls).toHaveLength(1);

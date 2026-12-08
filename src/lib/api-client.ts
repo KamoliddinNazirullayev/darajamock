@@ -12,6 +12,8 @@ export type MockResultDto = Awaited<ReturnType<typeof import("@/server/mock-resu
 export type MockRatingDto = Awaited<ReturnType<typeof import("@/server/mock-results").mockRating>>;
 export type MockResultBrief = import("./mock").MockResultBrief;
 export type AdminMockResultsDto = import("@/server/mock-results").AdminMockResults;
+export type AdminBroadcastDto = import("@/server/broadcast").AdminBroadcastDto;
+export type BroadcastList = { items: AdminBroadcastDto[]; counts: Record<"all" | "registered" | "beta", number> };
 
 
 export type QuestionDto = { position: number; label: string; type: string; payload: any; variantId?: string; explanation?: string | null };
@@ -234,6 +236,11 @@ export const api = {
   revokeMockKey: (keyId: number) => call<AdminMockDto>(`/api/admin/mock/keys/${keyId}`, { method: "DELETE" }),
   announcements: () => call<{ items: AnnouncementDto[] }>("/api/announcements"),
   announceClick: (id: number) => call<{ ok: true }>(`/api/announcements/${id}/click`, { method: "POST" }),
+  adminBroadcasts: () => call<BroadcastList>("/api/admin/broadcasts"),
+  createBroadcast: (b: Record<string, unknown>) => call<BroadcastList & { id: number }>("/api/admin/broadcasts", { method: "POST", body: JSON.stringify(b) }),
+  updateBroadcast: (id: number, b: Record<string, unknown>) => call<BroadcastList>(`/api/admin/broadcasts/${id}`, { method: "PUT", body: JSON.stringify(b) }),
+  deleteBroadcast: (id: number) => call<BroadcastList>(`/api/admin/broadcasts/${id}`, { method: "DELETE" }),
+  broadcastAction: <R = AdminBroadcastDto>(id: number, action: "test" | "start" | "pump" | "cancel") => call<R>(`/api/admin/broadcasts/${id}`, { method: "POST", body: JSON.stringify({ action }) }),
   adminAnnouncements: () => call<{ items: AdminAnnouncementDto[] }>("/api/admin/announcements"),
   createAnnouncement: (body: Record<string, unknown>) => call<{ id: number; items: AdminAnnouncementDto[] }>("/api/admin/announcements", { method: "POST", body: JSON.stringify(body) }),
   updateAnnouncement: (id: number, body: Record<string, unknown>) => call<{ items: AdminAnnouncementDto[] }>(`/api/admin/announcements/${id}`, { method: "PATCH", body: JSON.stringify(body) }),

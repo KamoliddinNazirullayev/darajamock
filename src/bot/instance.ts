@@ -15,6 +15,7 @@ import { feedbackSummary } from "@/server/feedback";
 import { botToken } from "./secret";
 import { setSource } from "@/server/sources";
 import { upsertUser } from "@/server/attempts";
+import { seenChat, setChatBlocked } from "@/server/broadcast";
 
 let cached: ReturnType<typeof createBot> | null = null;
 
@@ -109,6 +110,7 @@ export function getBot() {
   if (!token) throw new Error("TELEGRAM_BOT_TOKEN o'rnatilmagan");
   if (!appUrl) throw new Error("APP_URL o'rnatilmagan");
   cached = createBot({ token, webAppUrl: `${appUrl}/exam`, access: dbAccess(), reports: dbReports(), parents: dbParents(), langOf: (u) => userLangOrNull(u.id),
-    sources: { set: async (u, src) => { const x = await upsertUser(getDb(), u); await setSource(getDb(), x.id, src); } } });
+    sources: { set: async (u, src) => { const x = await upsertUser(getDb(), u); await setSource(getDb(), x.id, src); } },
+    chats: { seen: async (u) => seenChat(getDb(), u), blocked: async (id, b) => setChatBlocked(getDb(), id, b) } });
   return cached;
 }

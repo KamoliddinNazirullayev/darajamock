@@ -443,3 +443,44 @@ export const mockAnswers = pgTable(
   },
   (t) => [uniqueIndex("mock_answers_attempt_unit").on(t.attemptId, t.unitKey)],
 );
+
+/**
+ * Botga yozgan (/start bosgan) har bir shaxsiy chat — ilovani ochmagan bo'lsa ham. Ommaviy xabar shu ro'yxat
+ * va `users` birlashmasiga boradi. blocked_at — botni bloklagan (my_chat_member "kicked" yoki 403); qayta yozsa tozalanadi.
+ */
+export const botChats = pgTable("bot_chats", {
+  telegramId: bigint("telegram_id", { mode: "number" }).primaryKey(),
+  firstName: text("first_name"),
+  username: text("username"),
+  languageCode: text("language_code"),
+  startedAt: timestamp("started_at", { withTimezone: true }).notNull().defaultNow(),
+  lastSeenAt: timestamp("last_seen_at", { withTimezone: true }).notNull().defaultNow(),
+  blockedAt: timestamp("blocked_at", { withTimezone: true }),
+});
+
+/**
+ * Ommaviy bot xabari (admin, Profil → Boshqaruv → "Xabar yuborish"). draft → sending → done | cancelled.
+ * Yuborish partiyalab: `cursor` — oxirgi yuborilgan telegram_id (tartib bo'yicha), `lock_until` — bir vaqtda bitta yuboruvchi.
+ */
+export const broadcasts = pgTable("broadcasts", {
+  id: serial("id").primaryKey(),
+  text: text("text").notNull(),
+  textRu: text("text_ru"),
+  image: text("image"), // data URL (JPEG)
+  photoFileId: text("photo_file_id"), // birinchi yuborilgandan keyin Telegram file_id (qayta yuklamaslik uchun)
+  buttonText: text("button_text"),
+  buttonTextRu: text("button_text_ru"),
+  buttonUrl: text("button_url"), // "app" — Mini App, yoki https://
+  audience: text("audience").notNull().default("all"), // all | registered | beta
+  status: text("status").notNull().default("draft"),
+  total: integer("total").notNull().default(0),
+  sent: integer("sent").notNull().default(0),
+  failed: integer("failed").notNull().default(0),
+  blocked: integer("blocked").notNull().default(0),
+  cursor: bigint("cursor", { mode: "number" }).notNull().default(0),
+  lockUntil: timestamp("lock_until", { withTimezone: true }),
+  createdBy: bigint("created_by", { mode: "number" }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  startedAt: timestamp("started_at", { withTimezone: true }),
+  finishedAt: timestamp("finished_at", { withTimezone: true }),
+});
