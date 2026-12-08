@@ -1127,3 +1127,53 @@ button.row:active { background: color-mix(in srgb, var(--tint) 10%, transparent)
 .fd-alert .dot.red { background: var(--red); } .fd-alert .dot.orange { background: var(--orange); } .fd-alert .dot.green { background: var(--green); }
 .founder .mini span { overflow-wrap: anywhere; }
 .src-link { display: block; padding: 10px 12px; border-radius: 10px; background: var(--fill); font-size: 13px; word-break: break-all; user-select: all; }
+
+/* ---------- E'lonlar (ANONS): bosh sahifa karuseli ---------- */
+.ann-strip { margin-top: 14px; }
+.ann-track { display: flex; align-items: flex-start; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin: 0 -16px; padding: 2px 16px 4px; scroll-padding: 0 16px; }
+.ann-track::-webkit-scrollbar { display: none; }
+.ann-slide { flex: 0 0 100%; scroll-snap-align: start; }
+@media (min-width: 1024px) { .ann-track { margin: 0; padding: 2px 0 4px; scroll-padding: 0; } .ann-slide { flex-basis: min(100%, 640px); } .ann-strip:has(.ann-slide:only-child) .ann-slide { flex-basis: 100%; } }
+.ann { position: relative; width: 100%; border-radius: var(--r-card); overflow: hidden; text-align: left; }
+.ann-banner { display: block; padding: 0; border: 0; background: var(--fill); aspect-ratio: 12 / 5; cursor: pointer; box-shadow: inset 0 0 0 1px var(--glass-hi); }
+.ann-banner:disabled { cursor: default; opacity: 1; }
+.ann-banner img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.ann-strip:has(.ann-slide:only-child) .ann-banner { max-height: 300px; }
+.ann-text { display: flex; flex-direction: column; min-height: 140px; padding: 16px 18px; color: #fff;
+  background: radial-gradient(90% 80% at 100% 0%, rgba(255,255,255,.22), transparent 60%), linear-gradient(140deg, var(--a1), var(--a2));
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.12), 0 18px 40px -24px var(--a1); }
+.ann-text::after { content: ""; position: absolute; right: -50px; bottom: -70px; width: 180px; height: 180px; border-radius: 50%; background: radial-gradient(circle, rgba(255,255,255,.16), transparent 70%); pointer-events: none; }
+.tone-blue { --a1: #2B6BFF; --a2: #0E1C55; }
+.tone-purple { --a1: #8B5CF6; --a2: #2A1260; }
+.tone-green { --a1: #10B981; --a2: #063B33; }
+.tone-gold { --a1: #F59E0B; --a2: #5A2A06; }
+.tone-red { --a1: #F43F5E; --a2: #4C0A1E; }
+.ann-eyebrow { font-size: 12px; font-weight: 700; letter-spacing: .7px; text-transform: uppercase; opacity: .8; }
+.ann-title { margin: 4px 0 0; font-size: 19px; line-height: 24px; font-weight: 700; }
+.ann-body { margin: 6px 0 0; font-size: 14px; line-height: 19px; opacity: .9; white-space: pre-line; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.ann-btn { position: relative; z-index: 1; align-self: flex-start; margin-top: auto; display: inline-flex; align-items: center; gap: 4px; padding: 8px 12px 8px 14px; border: 0; border-radius: 12px;
+  background: rgba(255,255,255,.95); color: var(--a2); font-size: 15px; font-weight: 700; cursor: pointer; }
+.ann-body + .ann-btn, .ann-title + .ann-btn { margin-top: 14px; }
+.ann-text:has(.ann-btn) .ann-body { margin-bottom: 0; }
+.ann-btn:active { transform: scale(.97); }
+.ann-draft { position: absolute; top: 10px; right: 10px; z-index: 2; padding: 3px 8px; border-radius: 8px; background: rgba(0,0,0,.55); color: #FFD166; font-size: 11px; font-weight: 700; letter-spacing: .3px; text-transform: uppercase; }
+.ann-dots { display: flex; justify-content: center; gap: 6px; margin-top: 8px; }
+.ann-dots button { width: 6px; height: 6px; padding: 0; border: 0; border-radius: 3px; background: var(--fill-2); cursor: pointer; transition: width .25s, background .25s; }
+.ann-dots button[aria-selected="true"] { width: 18px; background: var(--tint); }
+/* admin ro'yxati va tahrir */
+.ann-admin-list { display: grid; gap: 14px; margin-top: 18px; }
+@media (min-width: 760px) { .ann-admin-list { grid-template-columns: 1fr 1fr; } }
+.ann-admin-item { display: block; padding: 0; border: 0; background: none; color: inherit; text-align: left; cursor: pointer; }
+.ann-admin-preview { pointer-events: none; }
+.ann-admin-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
+.ann-st { padding: 2px 8px; border-radius: 8px; font-weight: 700; font-size: 12px; }
+.st-live { background: color-mix(in srgb, var(--green) 18%, transparent); color: var(--green); }
+.st-sched { background: color-mix(in srgb, var(--tint) 18%, transparent); color: var(--tint); }
+.st-draft { background: color-mix(in srgb, var(--orange) 18%, transparent); color: var(--orange); }
+.st-ended { background: var(--fill); color: var(--label-2, inherit); opacity: .8; }
+.ann-edit-preview { pointer-events: none; margin-bottom: 4px; }
+.ann-tones { display: flex; gap: 10px; margin-top: 8px; }
+.ann-tone { width: 34px; height: 34px; border-radius: 50%; border: 0; cursor: pointer; background: linear-gradient(140deg, var(--a1), var(--a2)); box-shadow: inset 0 0 0 1px rgba(255,255,255,.15); }
+.ann-tone[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--tint); }
+.ann-dates { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+textarea.field { resize: vertical; font: inherit; }

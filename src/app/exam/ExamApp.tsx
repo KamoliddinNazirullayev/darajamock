@@ -15,6 +15,7 @@ import { Toast } from "@/components/Sheet";
 import { LoginView, ProfileFormView, ProfileView } from "@/components/Account";
 import { GroupsView } from "@/components/Groups";
 import { FounderView } from "@/components/Founder";
+import { AnnounceAdminView } from "@/components/Announce";
 import { GuidesView } from "@/components/Guides";
 import { AdminPanel } from "@/components/AdminPanel";
 import { DailyView, NotebookView } from "@/components/Daily";
@@ -28,7 +29,7 @@ import { TeacherPanel } from "@/components/TeacherPanel";
 import { Shell, type NavId } from "@/components/Shell";
 import { IconBookmark, IconChevronLeft, IconChevronRight, IconGrid, IconLock, IconTimer, IconInfo } from "@/components/icons";
 
-type Phase = "loading" | "welcome" | "login" | "register" | "home" | "profile" | "editProfile" | "admin" | "daily" | "blits" | "notebook" | "cards" | "saved" | "reports" | "stats" | "results" | "badges" | "rating" | "tilla" | "teacher" | "groups" | "founder" | "guides" | "exam" | "result" | "practice" | "error" | "closed";
+type Phase = "loading" | "welcome" | "login" | "register" | "home" | "profile" | "editProfile" | "admin" | "daily" | "blits" | "notebook" | "cards" | "saved" | "reports" | "stats" | "results" | "badges" | "rating" | "tilla" | "teacher" | "groups" | "founder" | "announce" | "guides" | "exam" | "result" | "practice" | "error" | "closed";
 type SaveStatus = "idle" | "saving" | "saved" | "failed";
 
 function fmt(sec: number) {
@@ -351,6 +352,8 @@ export default function ExamApp() {
     return wrap(<GuidesView onBack={() => nav(backTo)} />);
   if (phase === "founder")
     return wrap(<FounderView onBack={() => nav("profile")} />);
+  if (phase === "announce")
+    return wrap(<AnnounceAdminView onBack={() => nav("profile")} />);
   if (phase === "groups")
     return wrap(<GroupsView onBack={() => nav("profile")} onResults={(code) => { setGroupResults(code); nav("teacher"); }} />);
 
@@ -369,6 +372,7 @@ export default function ExamApp() {
           onOpenTeacher={isTeacher ? () => { setPhase("teacher"); window.scrollTo(0, 0); } : undefined}
           onOpenGroups={isAdmin ? () => { setPhase("groups"); window.scrollTo(0, 0); } : undefined}
           onOpenFounder={isAdmin ? () => { setPhase("founder"); window.scrollTo(0, 0); } : undefined}
+          onOpenAnnounce={isAdmin ? () => { setPhase("announce"); window.scrollTo(0, 0); } : undefined}
           daily={daily}
           nav={{
             onSaved: () => nav("saved"),
@@ -441,6 +445,11 @@ export default function ExamApp() {
         onBlits={(id) => { setBlitsResultId(id ?? null); nav("blits"); }}
         onGoalChanged={(level) => setProfile((p) => (p ? { ...p, targetLevel: level } : p))}
         onRating={() => { setBackTo("home"); nav("rating"); }}
+        onAnnounce={(t) => {
+          if (t === "blits") { setBlitsResultId(null); nav("blits"); }
+          else if (t === "practice") { setPracticeTopic(null); nav("practice"); }
+          else { if (t === "stats") loadMe(); setBackTo("home"); nav(t); }
+        }}
       />
       {toast && <Toast text={toast} />}
       </>

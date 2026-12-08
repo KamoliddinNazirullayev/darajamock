@@ -171,3 +171,7 @@ export const NavSupport = (p: P) => (
 export const NavTilla = (p: P) => (
   <svg {...nav(p)}><ellipse {...accent} cx="12" cy="6.5" rx="7" ry="2.8" /><ellipse cx="12" cy="6.5" rx="7" ry="2.8" /><path d="M5 6.5v5c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-5" /><path d="M5 11.5v5c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-5" /></svg>
 );
+/** E'lonlar: yulduzchali bayroq-banner */
+export const NavAnnounce = (p: P) => (
+  <svg {...nav(p)}><rect {...accent} x="3.5" y="4.5" width="17" height="11" rx="2.5" /><rect x="3.5" y="4.5" width="17" height="11" rx="2.5" /><path d="m12 7.3.9 1.8 2 .3-1.45 1.4.35 2-1.8-.95-1.8.95.35-2L9.1 9.4l2-.3Z" /><path d="M8 19.5h8M12 15.5v4" /></svg>
+);

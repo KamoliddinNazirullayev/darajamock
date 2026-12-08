@@ -162,6 +162,13 @@
       "when": 1796644301838,
       "tag": "0022_user_source",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1796738866628,
+      "tag": "0023_announcements",
+      "breakpoints": true
     }
   ]
 }

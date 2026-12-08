@@ -346,3 +346,29 @@ export const ratingMedals = pgTable(
   },
   (t) => [uniqueIndex("rating_medals_user_week_scope").on(t.userId, t.week, t.scope)],
 );
+
+/**
+ * Bosh sahifa e'lonlari (ANONS): matnli karta yoki rasm-banner, ixtiyoriy tugma.
+ * audience: "admin" — qoralama (faqat adminlar ko'radi), "all" — hamma. Muddat: starts_at..ends_at (null — cheksiz).
+ * Rasm data URL ko'rinishida saqlanadi (klientda kichraytiriladi), /api/announcements/:id/image orqali beriladi.
+ */
+export const announcements = pgTable("announcements", {
+  id: serial("id").primaryKey(),
+  kind: text("kind").notNull().default("text"), // text | banner
+  tone: text("tone").notNull().default("blue"),
+  title: text("title").notNull().default(""),
+  body: text("body"),
+  titleRu: text("title_ru"),
+  bodyRu: text("body_ru"),
+  image: text("image"),
+  buttonText: text("button_text"),
+  buttonTextRu: text("button_text_ru"),
+  buttonUrl: text("button_url"),
+  audience: text("audience").notNull().default("admin"),
+  startsAt: timestamp("starts_at", { withTimezone: true }),
+  endsAt: timestamp("ends_at", { withTimezone: true }),
+  clicks: integer("clicks").notNull().default(0),
+  createdBy: bigint("created_by", { mode: "number" }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
