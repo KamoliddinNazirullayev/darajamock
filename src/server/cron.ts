@@ -9,6 +9,7 @@ import { notifyAdmins } from "./notify";
 import { markSent, weeklyRecipients, weeklyReport } from "./parents";
 import { weeklyResults } from "./tilla";
 import { weekOf } from "./goal";
+import { mockDayReminders } from "./mock";
 
 type Status = "ok" | "blocked" | "error" | "off";
 
@@ -37,7 +38,7 @@ export async function fanOut<T>(items: T[], send: (x: T) => Promise<Status>, o: 
  * 2) natijasi hali yuborilmagan yakunlangan urinishlar haqida foydalanuvchiga xabar beradi (oxirgi 7 kun);
  * 3) dushanba: o'tgan haftaning Tilla reytingi — medallar va har bir o'quvchiga o'rinlari (haftasiga bir marta, `meta`);
  * 4) yakshanba kuni ota-onalarga haftalik hisobot (bloklagan ota-ona bog'lanishi o'chadi);
- * 5) uyga vazifa muddati eslatmasi; 6) kunlik test eslatmasi (04:00 UTC = 09:00 Toshkent).
+ * 5) haftalik mock kuni ro'yxatdagilarga eslatma; uyga vazifa muddati eslatmasi; 6) kunlik test eslatmasi (04:00 UTC = 09:00 Toshkent).
  * Haftalik xabarlar kunlik eslatmalardan oldin (vaqt yetmasa, kunlik eslatma yo'qolgani kamroq zarar).
  * Xabarlar partiyalab (`fanOut`), `budgetMs` tugasa qolganlari o'tkazib yuboriladi (`skipped`) va adminlarga yoziladi.
  */
@@ -79,6 +80,10 @@ export async function dailyJob(db: Db, now = new Date(), opts: { pauseMs?: numbe
   }, { ...fan, batch: 5 });
   skipped += par.skipped;
 
+  // haftalik mock kuni: ro'yxatdagilarga eslatma (har mock uchun bir marta)
+  const mk = await fanOut(await mockDayReminders(db, now).catch((e) => { console.error("MOCK ESLATMA:", e); return []; }), (r) => sendStatus(r.telegramId, r.text), fan);
+  skipped += mk.skipped;
+
   const hw = await fanOut(await dueReminders(db, now), (r) => sendStatus(r.telegramId, r.text), fan);
   skipped += hw.skipped;
 
@@ -90,7 +95,7 @@ export async function dailyJob(db: Db, now = new Date(), opts: { pauseMs?: numbe
   skipped += rem.skipped;
 
   const sent = results.ok, reminded = rem.ok, homework = hw.ok, parents = par.ok;
-  const result = { expired: overdue.length, notified: sent, reminded, homework, parents, rating, skipped };
+  const result = { expired: overdue.length, notified: sent, reminded, homework, parents, rating, mock: mk.ok, skipped };
   // kechagi kun hisoboti adminlarga; oxirgi ishga tushish /health uchun
   const report = await dailyReport(db, now);
   await notifyAdmins(skipped ? `${report.text}\n\n⚠️ Cron vaqti yetmadi: ${skipped} ta xabar yuborilmadi.` : report.text);

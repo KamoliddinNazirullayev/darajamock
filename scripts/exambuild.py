@@ -94,8 +94,9 @@ def _fix_all(x):
     return x
 
 
-def write(variant_id, source, questions, topics, scoring_note):
-    """Tekshiradi va data/exams/<variant_id>.json ga yozadi."""
+def write(variant_id, source, questions, topics, scoring_note, hidden=False):
+    """Tekshiradi va data/exams/<variant_id>.json ga yozadi.
+    hidden=True — haftalik mock varianti: import uni har deploy'da draft qiladi (barcha hovuzlardan yashirin)."""
     questions = [_fix_all(q) for q in questions]
     nums = []
     for q in questions:
@@ -109,6 +110,8 @@ def write(variant_id, source, questions, topics, scoring_note):
         assert t in TOPIC_IDS, f"noma'lum mavzu {t}"
         q["topic"] = t
     data = {"variant_id": variant_id, "source": source, "scoring_note": scoring_note, "questions": questions}
+    if hidden:
+        data = {"variant_id": variant_id, "hidden": True, **{k: v for k, v in data.items() if k != "variant_id"}}
     out = ROOT / "data" / "exams" / f"{variant_id}.json"
     out.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
     print("wrote", out, len(questions), "entries")

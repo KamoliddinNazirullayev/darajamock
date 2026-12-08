@@ -1,0 +1,1137 @@
+{
+ "variant_id": "v16",
+ "hidden": true,
+ "source": {
+  "file": "Milliy sertifikat - 2023-yil 3-dekabr (javobli).pdf",
+  "label": "Milliy sertifikat · 2023-yil 3-dekabr",
+  "authors": [
+   "Jalol Boltayev (TESTLIDER) — to'plovchi"
+  ],
+  "book_pages": "1-12",
+  "obtained_from": "foydalanuvchi",
+  "permission_status": "egasi ruxsati (2026-12-06 qarori bo'yicha)",
+  "transcription": "matnli PDF'dan ko'chirildi; kalit = sariq/rangli marker, ochiq savollar — manbadagi javoblar; ballar manbada yo'q — standart ballar"
+ },
+ "scoring_note": "points — manbada ko'rsatilmagan: standart milliy sertifikat ballari (v07 bilan bir xil)",
+ "questions": [
+  {
+   "no": 1,
+   "type": "single",
+   "points": 1.3,
+   "stem": "Makedoniyalik Aleksandrning Oʻrta Osiyoga qilgan harbiy yurishi natijasida tashkil topgan davlatni aniqlang.",
+   "items": null,
+   "options": {
+    "A": "Qadimgi Xorazm davlati",
+    "B": "Kidariylar davlati",
+    "C": "Kushonlar podsholigi",
+    "D": "Yunon-Baqtriya davlati"
+   },
+   "correct": "D",
+   "flags": [],
+   "verified": false,
+   "src_page": 1,
+   "topic": "vatan_orta"
+  },
+  {
+   "no": 2,
+   "type": "single",
+   "points": 2.2,
+   "stem": "Quyidagi tarixiy shaxslarning faoliyati bilan bogʻliq boʻlgan maʼlumotlar toʻgʻri koʻrsatilgan javobni aniqlang.\nI. Kir II; II. Kambiz II; III. Doro I; IV. Kserks I.\na) mil. avv. VI asr oʻrtalarida Kichik Osiyodagi Lidiya podsholigini boʻysundirgan;\nb) mil. avv. 519-yilda Oʻrta Osiyodagi saklar ustiga yurish qilgan;\nc) uning qoʻshini mil. avv. 479-yilda Plateya yaqinidagi jangda yunonlar tomonidan uzil-kesil tor-mor etilgan;\nd) mil. avv. 525-yilda Pelusiy yaqinidagi jangda gʻalaba qozonib, firʼavnlarning XXVII sulolasiga asos solgan;\ne) Gavgamela yaqinidagi jangda Makedoniyalik Aleksandrdan magʻlubiyatga uchragan;\nf) Peloponnes urushida Spartaga moliyaviy yordam koʻrsatgan.",
+   "items": null,
+   "options": {
+    "A": "I-b, II-a, III-e, IV-c",
+    "B": "I-a, II-d, III-b, IV-c",
+    "C": "I-b, II-a, III-f, IV-d",
+    "D": "I-a, II-d, III-e, IV-f"
+   },
+   "correct": "B",
+   "flags": [],
+   "verified": false,
+   "src_page": 1,
+   "topic": "jahon_qadimgi"
+  },
+  {
+   "no": 3,
+   "type": "single",
+   "points": 1.3,
+   "stem": "Tarixiy shaxsni aniqlang.\nX asr oxirida Muqaddas Rim imperiyasi taxtini egallagan bu hukmdor Rimni ulkan davlatning poytaxtiga aylantirishni orzu qilgan. U butun xristian dunyosi Rim imperatori hukmi ostida birlashishi lozim, deb hisoblagan.",
+   "items": null,
+   "options": {
+    "A": "Fridrix I Barbarossa",
+    "B": "Genrix IV",
+    "C": "Otton III",
+    "D": "Otton I"
+   },
+   "correct": "C",
+   "flags": [],
+   "verified": false,
+   "src_page": 1,
+   "topic": "jahon_orta"
+  },
+  {
+   "no": 4,
+   "type": "chronology",
+   "points": 3.2,
+   "stem": "Quyidagi tarixiy voqealar toʻgʻri xronologik ketma-ketlikda koʻrsatilgan javobni toping.",
+   "items": [
+    "Hindistonning Buyuk Britaniya qirolligi mulki deb eʼlon qilinishi;",
+    "Bolgariya milliy-ozodlik harakati yetakchisi Vasil Levskiyning qatl etilishi;",
+    "Yaponiyaning Ryukyu orollarini bosib olishi;",
+    "qirolicha Viktoriyaning Hindiston imperatori deb eʼlon qilinishi;",
+    "Buyuk Britaniyada ikkinchi parlament islohotining oʻtkazilishi;",
+    "Fransiyada Uchinchi respublika konstitutsiyasining qabul qilinishi."
+   ],
+   "options": {
+    "A": "1, 5, 2, 6, 4, 3",
+    "B": "1, 5, 6, 2, 3, 4",
+    "C": "5, 1, 2, 6, 3, 4",
+    "D": "5, 1, 6, 2, 4, 3"
+   },
+   "correct": "A",
+   "flags": [],
+   "verified": false,
+   "src_page": 1,
+   "topic": "jahon_yangi"
+  },
+  {
+   "no": 5,
+   "type": "matching",
+   "points": 3.2,
+   "stem": "Quyida berilgan atamalar va ularning izohi toʻgʻri moslashtirilgan javobni toping.",
+   "items": null,
+   "options": {
+    "A": "I-b, II-a, III-f, IV-e",
+    "B": "I-f, II-e, III-d, IV-c",
+    "C": "I-b, II-e, III-f, IV-c",
+    "D": "I-f, II-a, III-d, IV-e"
+   },
+   "correct": "C",
+   "flags": [],
+   "verified": false,
+   "src_page": 2,
+   "left": {
+    "I": "Dekret",
+    "II": "Izolyatsionizm",
+    "III": "Anneksiya",
+    "IV": "Rezervatsiya"
+   },
+   "right": {
+    "a": "Urushda magʻlub boʻlgan davlatning gʻolib davlatga toʻlaydigan majburiy toʻlovi",
+    "b": "Oliy hokimiyat organi chiqargan, qonun kuchiga ega qaror",
+    "c": "Tub joy aholisining omon qolgan qismini zoʻrlab joylashtirish uchun ajratilgan hudud",
+    "d": "Alohida shaxsning xohish-irodasinigina tan olib, har qanday hokimiyat va davlat tuzumini rad etuvchi taʼlimot",
+    "e": "Biror davlatning xalqaro muammolarni hal qilishda ishtirok etishdan bosh tortish siyosati",
+    "f": "Bir davlat hududining yoki uning bir qismining boshqa davlatga zoʻrlik bilan qoʻshib olinishi"
+   },
+   "topic": "atamalar"
+  },
+  {
+   "no": 6,
+   "type": "matching",
+   "points": 3.2,
+   "stem": "Quyida berilgan atamalar va ularning izohi toʻgʻri moslashtirilgan javobni toping.",
+   "items": null,
+   "options": {
+    "A": "I-c, II-f, III-a, IV-d",
+    "B": "I-a, II-b, III-e, IV-f",
+    "C": "I-a, II-f, III-e, IV-d",
+    "D": "I-c, II-b, III-a, IV-f"
+   },
+   "correct": "A",
+   "flags": [],
+   "verified": false,
+   "src_page": 2,
+   "left": {
+    "I": "Genotsid",
+    "II": "Senzura",
+    "III": "Okkupatsiya",
+    "IV": "Ultimatum"
+   },
+   "right": {
+    "a": "Urushayotgan tomon qurolli kuchlarining boshqa davlat yerlarini bosib olib, vaqtincha egallab turishi",
+    "b": "Aholi yoki uning bir qismini zoʻrlik bilan boshqa hududga majburan koʻchirish",
+    "c": "Aholi guruhlari yoki butun xalqlarni siyosiy, irqiy, milliy, etnik yoki diniy belgilar asosida qirgʻin qilish",
+    "d": "Bir davlat hukumatining boshqa davlat hukumatiga bayon qilgan, hech qanday eʼtirozga oʻrin qoldirmaydigan qatʼiy talabi",
+    "e": "Biror davlat yoki hududni qurshab olib, uning tashqi dunyo bilan aloqalarini uzib qoʻyish",
+    "f": "Nomaʼqul yoki zararli deb hisoblangan maʼlumotlarni cheklash maqsadida matbuot ustidan nazorat"
+   },
+   "topic": "atamalar"
+  },
+  {
+   "no": 7,
+   "type": "single",
+   "points": 2.2,
+   "stem": "Tarixiy shaxsni aniqlang.\nU yosh davlat yetakchisi sifatida dastlabki kunlardanoq mustaqil siyosat yuritishga, sovet Rossiyasi va xorijiy davlatlar bilan teng huquqli aloqalar oʻrnatishga harakat qilgan. 1922-yilda Berlinga borib, nemis banklari va chet el savdo kompaniyalari bilan mustaqil shartnoma tuzgan.",
+   "items": null,
+   "options": {
+    "A": "Porso Xoʻjayev",
+    "B": "Fayzulla Xoʻjayev",
+    "C": "Usmon Xoʻja",
+    "D": "Abdurauf Fitrat"
+   },
+   "correct": "B",
+   "flags": [],
+   "verified": false,
+   "src_page": 3,
+   "topic": "vatan_xx"
+  },
+  {
+   "no": 8,
+   "type": "single",
+   "points": 2.2,
+   "stem": "Tarixiy shaxsni aniqlang.\nU 1905-yilda «Xitoy uyushmalari ittifoqi» (Tunmenxoy) tashkilotini tuzgan va uning dasturi asosida mamlakatni yangilash gʻoyalarini ilgari surgan. Xalq unga «Millat otasi» degan nom bergan.",
+   "items": null,
+   "options": {
+    "A": "Chan Kayshi",
+    "B": "Mao Szedun",
+    "C": "Yuan Shikay",
+    "D": "Sun Yatsen"
+   },
+   "correct": "D",
+   "flags": [],
+   "verified": false,
+   "src_page": 3,
+   "topic": "jahon_yangi"
+  },
+  {
+   "no": 9,
+   "type": "single",
+   "points": 2.2,
+   "stem": "Tarixiy davlatni aniqlang.\nUshbu davlat asoschilari V asr boshida sharqdan Oʻrta Osiyoga kirib kelgan. Davlatning poytaxtlari Poykand va Varaxsha shaharlari boʻlgan. U uzoq yillar sosoniylar bilan kurash olib borgan, VI asrning 60-yillarida esa Sosoniylar davlati va Turk xoqonligi zarbasi ostida parchalanib ketgan.",
+   "items": null,
+   "options": {
+    "A": "Kidariylar davlati",
+    "B": "Xioniylar davlati",
+    "C": "Eftallar davlati",
+    "D": "Turk xoqonligi"
+   },
+   "correct": "C",
+   "flags": [],
+   "verified": false,
+   "src_page": 3,
+   "topic": "vatan_orta"
+  },
+  {
+   "no": 10,
+   "type": "single",
+   "points": 2.2,
+   "stem": "Tarixiy davlatni aniqlang.\nUshbu davlat inqilob natijasida mustaqillikka erishgan. Unda respublika boshqaruvi oʻrnatilib, tadbirkorlikka keng yoʻl ochilgan. Mamlakatning Mustaqillik deklaratsiyasi va konstitutsiyasi Yevropaning ilgʻor ijtimoiy-siyosiy tafakkuriga katta taʼsir koʻrsatgan.",
+   "items": null,
+   "options": {
+    "A": "Braziliya",
+    "B": "Kanada",
+    "C": "AQSH",
+    "D": "Meksika"
+   },
+   "correct": "C",
+   "flags": [],
+   "verified": false,
+   "src_page": 3,
+   "topic": "jahon_yangi"
+  },
+  {
+   "no": 11,
+   "type": "single",
+   "points": 3.2,
+   "stem": "Qoʻqon xonligining chegaradosh hududlari toʻgʻri moslashtirilgan javobni aniqlang.\nI. Shimolda; II. Janubda; III. Gʻarbda; IV. Sharqda.\na) Sharqiy Turkiston; b) Eron (Xuroson); c) Qozoq xonliklari yerlari; d) Qorategin, Koʻlob, Darvoz, Shoʻgʻnon; e) Buxoro amirligi va Xiva xonligi; f) turkmanlarning Marv vohasi.",
+   "items": null,
+   "options": {
+    "A": "I-e, II-d, III-f, IV-a",
+    "B": "I-c, II-d, III-e, IV-a",
+    "C": "I-c, II-b, III-e, IV-d",
+    "D": "I-e, II-b, III-f, IV-d"
+   },
+   "correct": "B",
+   "flags": [],
+   "verified": false,
+   "src_page": 3,
+   "topic": "vatan_xonlik"
+  },
+  {
+   "no": 12,
+   "type": "single",
+   "points": 1.3,
+   "stem": "Oliy Majlis Qonunchilik palatasiga saylovlarda eng koʻp deputatlik oʻrinlarini olgan siyosiy partiya yoki teng miqdorda oʻrin olgan bir necha partiya Bosh vazir nomzodini ilgari surishi 2010-yilda qaysi hujjatda belgilangan?",
+   "items": null,
+   "options": {
+    "A": "«Mamlakatimizda demokratik islohotlarni yanada chuqurlashtirish va fuqarolik jamiyatini rivojlantirish konsepsiyasi»",
+    "B": "«Kadrlar tayyorlash milliy dasturi»",
+    "C": "«2017–2021-yillarda Oʻzbekiston Respublikasini rivojlantirishning beshta ustuvor yoʻnalishi boʻyicha Harakatlar strategiyasi»",
+    "D": "«2022–2026-yillarga moʻljallangan Yangi Oʻzbekistonning taraqqiyot strategiyasi»"
+   },
+   "correct": "A",
+   "flags": [],
+   "verified": false,
+   "src_page": 3,
+   "topic": "vatan_xx"
+  },
+  {
+   "no": 13,
+   "type": "single",
+   "points": 3.2,
+   "stem": "Xiva xonligida xonga tegishli yerlarning nomlari koʻrsatilgan javobni aniqlang.\n1) tarxon; 2) mulki xolis; 3) mulki xossa; 4) vaqf; 5) suyurgʻol; 6) amloki xossa; 7) mulki maxsusa; 8) tanho.",
+   "items": null,
+   "options": {
+    "A": "1, 2, 3, 6",
+    "B": "1, 4, 5, 8",
+    "C": "2, 3, 6, 7",
+    "D": "4, 5, 7, 8"
+   },
+   "correct": "C",
+   "flags": [],
+   "verified": false,
+   "src_page": 4,
+   "topic": "vatan_xonlik"
+  },
+  {
+   "no": 14,
+   "type": "matching",
+   "points": 1.3,
+   "stem": "Quyida berilgan olimlar va ularning ixtirolari (kashfiyotlari) toʻgʻri moslashtirilgan javobni toping.",
+   "items": null,
+   "options": {
+    "A": "1-f, 2-d, 3-e, 4-a",
+    "B": "1-f, 2-c, 3-e, 4-d",
+    "C": "1-b, 2-c, 3-f, 4-d",
+    "D": "1-b, 2-d, 3-f, 4-a"
+   },
+   "correct": "D",
+   "flags": [],
+   "verified": false,
+   "src_page": 4,
+   "left": {
+    "1": "S. Arrenius",
+    "2": "G. Daymler",
+    "3": "V. Grinyar",
+    "4": "Tomson"
+   },
+   "right": {
+    "a": "Elektr bilan payvandlash usuli",
+    "b": "Elektrolitik dissotsiatsiya nazariyasi",
+    "c": "Diazotlash reaksiyasi",
+    "d": "Avtomobil, motorli qayiq va mototsiklga oʻrnatiladigan yengil dvigatel",
+    "e": "Plastmassa olish yoʻli",
+    "f": "Xilma-xil organik moddalar sintezi"
+   },
+   "topic": "jahon_yangi"
+  },
+  {
+   "no": 15,
+   "type": "image",
+   "points": 2.2,
+   "stem": "1899-yilda AQSH davlat kotibi J. Xey Xitoyda «ochiq eshiklar» siyosatini eʼlon qilgan notasini yoʻllagan davlatlar xaritada qaysi raqamlar bilan belgilangan?",
+   "items": null,
+   "options": {
+    "A": "1, 2, 5, 7",
+    "B": "1, 3, 4, 6",
+    "C": "2, 4, 6, 8",
+    "D": "3, 5, 7, 8"
+   },
+   "correct": "B",
+   "flags": [
+    "Rasmda manba suv belgisi (J. Boltayev / TESTLIDER) bor"
+   ],
+   "verified": false,
+   "src_page": 5,
+   "image": "/exam-img/v16_q15_map.png",
+   "topic": "jahon_yangi"
+  },
+  {
+   "no": 16,
+   "type": "table_select",
+   "points": 2.2,
+   "stem": "Tarixiy voqea va uning natijasi oʻzaro mos berilgan qatorlarni aniqlang.",
+   "items": null,
+   "options": {
+    "A": "1, 2, 4, 7",
+    "B": "1, 2, 5, 6",
+    "C": "1, 3, 4, 6",
+    "D": "2, 3, 5, 7"
+   },
+   "correct": "A",
+   "flags": [],
+   "verified": false,
+   "src_page": 5,
+   "table": {
+    "headers": [
+     "№",
+     "Voqea",
+     "Natija"
+    ],
+    "rows": [
+     [
+      "1",
+      "«Kresi jangi»",
+      "Fransiya ritsar qoʻshini ingliz kamonchilaridan magʻlubiyatga uchradi"
+     ],
+     [
+      "2",
+      "«Vestfal sulhi»",
+      "Shveytsariya va Niderlandiyaning mustaqilligi tan olindi"
+     ],
+     [
+      "3",
+      "«Utrext sulhi»",
+      "Fransiya Gibraltar va Menorka orolini qoʻlga kiritdi"
+     ],
+     [
+      "4",
+      "«Muz ustidagi jang»",
+      "Livoniya ordenining Rus yerlariga yurishi toʻxtatildi"
+     ],
+     [
+      "5",
+      "«Lepanto jangi»",
+      "Usmoniylar floti Ispaniya va Venetsiya floti ustidan gʻalaba qozondi"
+     ],
+     [
+      "6",
+      "«Kulikovo jangi»",
+      "Moskva knyazligi Oltin Oʻrda hukmronligidan toʻla ozod boʻldi"
+     ],
+     [
+      "7",
+      "«Grunvald jangi»",
+      "Tevton ordenining harbiy qudrati sindirildi"
+     ]
+    ]
+   },
+   "facts": [],
+   "topic": "jahon_orta"
+  },
+  {
+   "no": 17,
+   "type": "table_fill",
+   "points": 2.2,
+   "stem": "Jadvalda harflar bilan belgilangan kataklarga quyida berilgan maʼlumotlardan moslarini qoʻyib toʻgʻri javobni toping.",
+   "items": null,
+   "options": {
+    "A": "a-14, b-20, c-17, d-7, e-1, f-9, g-13, h-11, i-5, j-10, k-6, l-18",
+    "B": "a-14, b-20, c-2, d-7, e-15, f-9, g-13, h-11, i-5, j-10, k-6, l-18",
+    "C": "a-4, b-7, c-17, d-10, e-15, f-5, g-6, h-9, i-11, j-3, k-8, l-12",
+    "D": "a-4, b-7, c-2, d-10, e-1, f-5, g-6, h-9, i-11, j-3, k-8, l-12"
+   },
+   "correct": "D",
+   "flags": [],
+   "verified": false,
+   "src_page": 6,
+   "table": {
+    "headers": [
+     "Asr",
+     "Oʻzbekiston tarixidagi voqea",
+     "Jahon tarixidagi voqea"
+    ],
+    "rows": [
+     [
+      "a",
+      "Qutayba ibn Muslimning Movarounnahrni bosib olishi",
+      "b"
+     ],
+     [
+      "XI",
+      "c",
+      "d"
+     ],
+     [
+      "e",
+      "f",
+      "Angliyada qirol Karl I ning qatl etilishi"
+     ],
+     [
+      "g",
+      "h",
+      "Fransiyada Bastiliyaning qoʻzgʻolonchilar tomonidan egallanishi"
+     ],
+     [
+      "XX",
+      "i",
+      "j"
+     ],
+     [
+      "k",
+      "Amir Temurning Anqara jangida Boyazid I ustidan gʻalaba qozonishi",
+      "l"
+     ]
+    ]
+   },
+   "facts": [
+    "XVII asr",
+    "Qoraxoniylar davlatining Gʻarbiy va Sharqiy xoqonliklarga boʻlinishi",
+    "Versal tinchlik shartnomasining imzolanishi",
+    "VIII asr",
+    "Abulgʻozi Bahodirxonning Xiva taxtiga oʻtirishi",
+    "XVIII asr",
+    "arablarning Pireney yarimorolini bosib olishi",
+    "XV asr",
+    "Buxoroda mangʻitlar sulolasi hukmronligining boshlanishi",
+    "xristian cherkovining katolik va pravoslav cherkovlariga boʻlinishi",
+    "Turkiston ASSRning tashkil topishi",
+    "Kolumbning Amerika qitʼasiga yetib borishi",
+    "XIV asr",
+    "IX asr",
+    "XVI asr",
+    "Somoniylar davlatining tashkil topishi",
+    "Shayboniyxonning Movarounnahrni egallashi",
+    "Germaniyada Reformatsiyaning boshlanishi",
+    "Buxoro amirligining Rossiya protektoratiga aylanishi",
+    "Fransiyada yakobinchilar diktaturasining oʻrnatilishi"
+   ],
+   "topic": "aralash"
+  },
+  {
+   "no": 18,
+   "type": "single",
+   "points": 3.2,
+   "stem": "Oʻrta Osiyo tarixiga oid quyidagi voqealardan qaysi biri XIX asrda yuz bergan?",
+   "items": null,
+   "options": {
+    "A": "Orenburg-Toshkent temir yoʻli qurib bitkazilgan",
+    "B": "Buxoroda yosh buxoroliklar firqasi tashkil topgan",
+    "C": "Qoʻqon xonligida minglar sulolasining hukmronligi oʻrnatilgan",
+    "D": "Buxoro amirligi hududi orqali dastlabki temir yoʻl oʻtkazilgan"
+   },
+   "correct": "D",
+   "flags": [],
+   "verified": false,
+   "src_page": 6,
+   "topic": "vatan_xonlik"
+  },
+  {
+   "no": 19,
+   "type": "venn",
+   "points": 3.2,
+   "stem": "Quyida berilgan maʼlumotlarni tahlil qilib, Eyler-Venn diagrammasiga mos keladigan javobni aniqlang.\nXIX asrning ikkinchi yarmi – XX asr boshi. I — Buyuk Britaniya; II — Fransiya; III — ikkalasiga ham tegishli.\na) 1891-yilda Rossiya bilan ittifoq bitimi tuzgan;\nb) 1882-yilda Misrni bosib olgan;\nc) 1900-yilda Xitoydagi «Ixetuan» qoʻzgʻoloniga qarshi intervensiyada qatnashgan;\nd) 1881-yilda Tunisni bosib olgan;\ne) 1907-yilda Rossiya bilan Eronni taʼsir doiralariga boʻlish haqida bitim tuzgan;\nf) 1882-yilda Germaniya va Avstriya-Vengriya bilan harbiy ittifoq tuzgan;\ng) 1904-yilda Misr va Marokash boʻyicha taʼsir doiralarini oʻzaro kelishib olgan;\nh) 1884-yilda Vyetnamni egallab, keyinroq Laos ustidan protektorat oʻrnatgan;\ni) 1899–1902-yillarda Janubiy Afrikada burlarga qarshi urush olib borgan.",
+   "items": null,
+   "options": {
+    "A": "I – c, g, i; II – a, d, h; III – b, e",
+    "B": "I – e, g, i; II – d, f, h; III – b, c",
+    "C": "I – b, e, i; II – a, d, h; III – c, g",
+    "D": "I – b, e, h; II – a, f, i; III – c, g"
+   },
+   "correct": "C",
+   "flags": [],
+   "verified": false,
+   "src_page": 7,
+   "image": "/exam-img/v16_q19_venn.png",
+   "topic": "jahon_yangi"
+  },
+  {
+   "no": 20,
+   "type": "single",
+   "points": 3.2,
+   "stem": "XXI asrda Yevropa Ittifoqiga qoʻshilgan davlatlar koʻrsatilgan javobni aniqlang.\n1) Avstriya; 2) Sloveniya; 3) Vengriya; 4) Finlyandiya; 5) Shvetsiya; 6) Malta; 7) Portugaliya; 8) Polsha.",
+   "items": null,
+   "options": {
+    "A": "1, 2, 3, 8",
+    "B": "1, 4, 5, 7",
+    "C": "2, 3, 6, 8",
+    "D": "4, 5, 6, 7"
+   },
+   "correct": "C",
+   "flags": [],
+   "verified": false,
+   "src_page": 7,
+   "topic": "jahon_eng_yangi"
+  },
+  {
+   "no": 21,
+   "type": "single",
+   "points": 1.3,
+   "stem": "1903–1914-yillarda Italiya hukumatini boshqargan J. Jolitti davrida qabul qilingan qonunlar koʻrsatilgan javobni aniqlang.\n1) tungi smenada bolalar va ayollar mehnatidan foydalanmaslik haqidagi qonun; 2) cherkovni davlatdan ajratish toʻgʻrisidagi qonun; 3) kasaba uyushmalari tuzilishiga ruxsat etuvchi qonun; 4) keksalarga davlat pensiyasi tayinlash toʻgʻrisidagi qonun; 5) sotsialistlar faoliyatini taqiqlovchi «favqulodda qonun»; 6) saylovchilarning mulk va savodxonlik senzini bekor qilish haqidagi qonun.",
+   "items": null,
+   "options": {
+    "A": "1, 2, 4",
+    "B": "1, 3, 6",
+    "C": "2, 5, 6",
+    "D": "3, 4, 5"
+   },
+   "correct": "B",
+   "flags": [],
+   "verified": false,
+   "src_page": 7,
+   "topic": "jahon_yangi"
+  },
+  {
+   "no": 22,
+   "type": "single",
+   "points": 2.2,
+   "stem": "1913-yilda Xiva xonligida bosh vazir Islomxoʻja oʻldirilgach, Asfandiyorxon yerlarni qayta oʻlchashni buyurgan. Bu tadbirdan koʻzlangan asosiy maqsad nima edi?",
+   "items": null,
+   "options": {
+    "A": "yangi soliq joriy qilib, xazina daromadini oshirish",
+    "B": "yer-suvni dehqonlar oʻrtasida teng taqsimlash",
+    "C": "vaqf yerlarini davlat ixtiyoriga oʻtkazish",
+    "D": "rus paxtachilik firmalariga yer ijaraga berish"
+   },
+   "correct": "A",
+   "flags": [],
+   "verified": false,
+   "src_page": 8,
+   "topic": "vatan_xonlik"
+  },
+  {
+   "no": 23,
+   "type": "single",
+   "points": 2.2,
+   "stem": "Qadimgi Rimda hukmron tabaqa hisoblangan tub aholi nima deb atalgan?",
+   "items": null,
+   "options": {
+    "A": "evpatridlar",
+    "B": "plebeylar",
+    "C": "klientlar",
+    "D": "patritsiylar"
+   },
+   "correct": "D",
+   "flags": [],
+   "verified": false,
+   "src_page": 8,
+   "topic": "jahon_qadimgi"
+  },
+  {
+   "no": 24,
+   "type": "single",
+   "points": 1.3,
+   "stem": "Quyidagilardan qaysi biri 2008-yilda YUNESKOning insoniyat nomoddiy madaniy merosi roʻyxatiga kiritilgan?",
+   "items": null,
+   "options": {
+    "A": "Askiya",
+    "B": "Katta ashula",
+    "C": "Navroʻz",
+    "D": "Shashmaqom"
+   },
+   "correct": "D",
+   "flags": [],
+   "verified": false,
+   "src_page": 8,
+   "topic": "vatan_xx"
+  },
+  {
+   "no": 25,
+   "type": "single",
+   "points": 1.3,
+   "stem": "Oʻzbekiston Respublikasi Qurolli Kuchlarining Shimoli-gʻarbiy harbiy okrugi qaysi hududlarni oʻz ichiga olgan?",
+   "items": null,
+   "options": {
+    "A": "Qoraqalpogʻiston Respublikasi va Xorazm viloyati",
+    "B": "Andijon, Namangan va Fargʻona viloyatlari",
+    "C": "Samarqand, Jizzax va Sirdaryo viloyatlari",
+    "D": "Buxoro, Navoiy, Qashqadaryo va Surxondaryo viloyatlari"
+   },
+   "correct": "A",
+   "flags": [],
+   "verified": false,
+   "src_page": 8,
+   "topic": "vatan_xx"
+  },
+  {
+   "no": 26,
+   "type": "single",
+   "points": 2.2,
+   "stem": "Buxoro xonligida bevosita xonning oʻziga tegishli boʻlgan mulki xos yerlaridan olingan daromad nimaga sarflangan?",
+   "items": null,
+   "options": {
+    "A": "sugʻorish inshootlarini qurish va taʼmirlash uchun",
+    "B": "xonning xarajatlariga hamda vaqflarga xayr-ehson uchun",
+    "C": "amaldorlar va sipohiylarga maosh toʻlash uchun",
+    "D": "qoʻshinni saqlash va qalʼalarni taʼmirlash uchun"
+   },
+   "correct": "B",
+   "flags": [],
+   "verified": false,
+   "src_page": 8,
+   "topic": "vatan_xonlik"
+  },
+  {
+   "no": 27,
+   "type": "single",
+   "points": 2.2,
+   "stem": "Uchli arkalar, xochsimon tarhli binolar qurish va derazalariga vitraj qoʻyish imkonini bergan meʼmoriy uslub nima deb atalgan?",
+   "items": null,
+   "options": {
+    "A": "gotika uslubi",
+    "B": "roman uslubi",
+    "C": "barokko uslubi",
+    "D": "vizantiya uslubi"
+   },
+   "correct": "A",
+   "flags": [],
+   "verified": false,
+   "src_page": 8,
+   "topic": "jahon_orta"
+  },
+  {
+   "no": 28,
+   "type": "matching",
+   "points": 1.3,
+   "stem": "Quyida berilgan mualliflar va ularning asarlari toʻgʻri moslashtirilgan javobni toping.",
+   "items": null,
+   "options": {
+    "A": "1-d, 2-e, 3-f, 4-b",
+    "B": "1-a, 2-e, 3-d, 4-b",
+    "C": "1-a, 2-c, 3-d, 4-e",
+    "D": "1-d, 2-c, 3-f, 4-e"
+   },
+   "correct": "B",
+   "flags": [],
+   "verified": false,
+   "src_page": 9,
+   "left": {
+    "1": "Muhammad Husayniy Buxoriy",
+    "2": "Muhammad Sharif Buxoriy",
+    "3": "Hofiz Tanish al-Buxoriy",
+    "4": "Muhammad Amin Buxoriy"
+   },
+   "right": {
+    "a": "«Qibla topish maʼrifati»",
+    "b": "«Ubaydullanoma»",
+    "c": "«Tarixi Muqimxoniy»",
+    "d": "«Sharafnomayi shohiy»",
+    "e": "«Xoqonga foydali maslahatlar»",
+    "f": "«Abulfayzxon tarixi»"
+   },
+   "topic": "vatan_xonlik"
+  },
+  {
+   "no": 29,
+   "type": "single",
+   "points": 1.3,
+   "stem": "Turkiston ASSR MIK raisi, Oʻlka musulmonlar byurosi raisi T. Risqulov 1920-yilda MIK oldiga qoʻygan talablar koʻrsatilgan javobni aniqlang.\n1) Turkiston ASSR konstitutsiyasini qayta koʻrib chiqish; 2) Turkistonni milliy belgilar asosida bir necha respublikaga boʻlish; 3) Turkkomissiyaning oʻlkadagi vakolatlarini kengaytirish; 4) musulmonlarning alohida armiyasini tuzish, Qizil Armiyaning musulmon boʻlmagan qismlarini Turkistondan olib chiqish; 5) Turkkomissiya va Turkfrontni tugatish; 6) Turkiston Kompartiyasini RKP(b)ning tarkibiy qismi deb belgilash; 7) oʻlkada oziq-ovqat razvyorstkasini kuchaytirish; 8) respublikani Turk Respublikasi deb atash, yagona Turk kommunistik partiyasini tuzish.",
+   "items": null,
+   "options": {
+    "A": "1, 3, 6, 8",
+    "B": "1, 4, 5, 8",
+    "C": "2, 3, 4, 7",
+    "D": "2, 5, 6, 7"
+   },
+   "correct": "B",
+   "flags": [],
+   "verified": false,
+   "src_page": 9,
+   "topic": "vatan_xx"
+  },
+  {
+   "no": 30,
+   "type": "single",
+   "points": 2.2,
+   "stem": "Qadimgi sivilizatsiyalar, ularning xudolari va xudolarning vazifasi oʻrtasida oʻzaro muvofiqlik SAQLANMAGAN javobni toping.\n1) Misr; 2) Mesopotamiya; 3) Yunoniston; 4) Rim.\na) Osiris; b) Shamash; c) Poseydon; d) Vulqon; e) Ea; f) Yupiter; g) Neptun; h) Amon-Ra.\nI. olov va temirchilik xudosi; II. suv xudosi; III. yer osti saltanati xudosi; IV. momaqaldiroq va yashin xudosi; V. dengiz xudosi; VI. Quyosh xudosi.",
+   "items": null,
+   "options": {
+    "A": "1-h-VI; 3-d-I; 4-f-IV",
+    "B": "2-b-VI; 3-c-V; 4-g-V",
+    "C": "1-a-III; 2-e-II; 4-f-IV",
+    "D": "1-h-VI; 2-e-II; 3-c-V"
+   },
+   "correct": "A",
+   "flags": [],
+   "verified": false,
+   "src_page": 9,
+   "topic": "jahon_qadimgi"
+  },
+  {
+   "no": 31,
+   "type": "chronology",
+   "points": 2.2,
+   "stem": "Quyidagi tarixiy voqealar toʻgʻri xronologik ketma-ketlikda koʻrsatilgan javobni toping.",
+   "items": [
+    "Rossiya elchisi Florio Beneveni Buxoroga yuborilishi;",
+    "Nodirshohning Xivani bosib olishi;",
+    "Balx hokimi Mahmudbiyning oʻzini xon deb eʼlon qilishi;",
+    "Shergʻoziyxonning Xiva taxtiga oʻtirishi;",
+    "Abdulkarimbiyning Qoʻqon taxtini egallashi;",
+    "Fargʻona vodiysining Buxoro xonligidan ajralib chiqishi."
+   ],
+   "options": {
+    "A": "3, 6, 1, 4, 2, 5",
+    "B": "3, 6, 4, 1, 5, 2",
+    "C": "6, 3, 1, 4, 5, 2",
+    "D": "6, 3, 4, 1, 2, 5"
+   },
+   "correct": "B",
+   "flags": [],
+   "verified": false,
+   "src_page": 10,
+   "topic": "vatan_xonlik"
+  },
+  {
+   "no": 32,
+   "type": "single",
+   "points": 1.3,
+   "stem": "Tarixiy shaxsni aniqlang.\nU XX asrning birinchi yarmida iqtisodiy nazariyada yangi yoʻnalish – makroiqtisodiyotni yaratgan ingliz iqtisodchisi boʻlib, iqtisodiy inqirozlardan chiqish uchun davlatning iqtisodiyotga faol aralashuvi zarurligini asoslab bergan.",
+   "items": null,
+   "options": {
+    "A": "Adam Smit",
+    "B": "Devid Rikardo",
+    "C": "Milton Fridmen",
+    "D": "Jon Keyns"
+   },
+   "correct": "D",
+   "flags": [],
+   "verified": false,
+   "src_page": 10,
+   "topic": "jahon_eng_yangi"
+  },
+  {
+   "no": "33-35",
+   "type": "block_matching",
+   "stem": "33–35-test topshiriqlariga mos keluvchi javoblarni (A–F) javob variantlaridan tanlang.",
+   "shared_options": {
+    "A": {
+     "text": "1898-yilgi Parij shartnomasi",
+     "year": 1898
+    },
+    "B": {
+     "text": "Versal tinchlik shartnomasi",
+     "year": 1919
+    },
+    "C": {
+     "text": "fashistik harbiy blokning tor-mor etilishi",
+     "year": 1945
+    },
+    "D": {
+     "text": "Myunxen kelishuvi",
+     "year": 1938
+    },
+    "E": {
+     "text": "1991-yilgi avgust inqirozi",
+     "year": 1991
+    },
+    "F": {
+     "text": "Karib inqirozi",
+     "year": 1962
+    }
+   },
+   "questions": [
+    {
+     "no": 33,
+     "points": 2.2,
+     "stem": "Qaysi hujjat imzolanishi ortidan Kuba Ispaniya hukmronligidan ozod boʻlib, AQSHga qaram mamlakatga aylandi?",
+     "correct": "A"
+    },
+    {
+     "no": 34,
+     "points": 2.2,
+     "stem": "1940-yilda tuzilgan Uchlar paktining tarqalib ketishi qaysi tarixiy jarayon ortidan yuz bergan?",
+     "correct": "C"
+    },
+    {
+     "no": 35,
+     "points": 2.2,
+     "stem": "SSSR va KPSSning tarqalib ketishi qaysi voqea natijasida yuz bergan?",
+     "correct": "E"
+    }
+   ],
+   "flags": [],
+   "verified": false,
+   "src_page": 10,
+   "topic": "jahon_eng_yangi"
+  },
+  {
+   "no": 36,
+   "type": "open",
+   "stem": "Yuz yillik urush yillarida Fransiyada dehqonlarning ahvoli keskin ogʻirlashdi.",
+   "parts": [
+    {
+     "label": "a",
+     "prompt": "Qaysi voqea natijasida feodallar dehqonlarni toʻlov evaziga shaxsiy qaramlikdan ozod etishni tezlatgan? Voqeaning nomini yozing.",
+     "points": 1.1,
+     "kind": "text",
+     "accepted": [
+      "Jakeriya qoʻzgʻoloni",
+      "Jakeriya"
+     ]
+    },
+    {
+     "label": "b",
+     "prompt": "Ushbu voqea yuz bergan paytda Fransiyada qaysi sulola hukmron boʻlgan?",
+     "points": 1.1,
+     "kind": "text",
+     "accepted": [
+      "valualar",
+      "Valua",
+      "Valualar sulolasi"
+     ]
+    }
+   ],
+   "flags": [],
+   "verified": false,
+   "src_page": 10,
+   "topic": "jahon_orta"
+  },
+  {
+   "no": 37,
+   "type": "open",
+   "stem": "XIX asrning 60-yillarida Prussiya Germaniya yerlarini oʻz atrofida birlashtirishga kirishdi.",
+   "parts": [
+    {
+     "label": "a",
+     "prompt": "Prussiya 1866-yilda qaysi davlat ustidan qozongan gʻalabasi natijasida Shimoliy Germaniya ittifoqi tuzilgan?",
+     "points": 1.5,
+     "kind": "text",
+     "accepted": [
+      "Avstriya"
+     ]
+    },
+    {
+     "label": "b",
+     "prompt": "Shimoliy Germaniya ittifoqi tuzilganda Prussiya hukumatini kim boshqargan?",
+     "points": 1.7,
+     "kind": "text",
+     "accepted": [
+      "Otto fon Bismark",
+      "Bismark"
+     ]
+    }
+   ],
+   "flags": [],
+   "verified": false,
+   "src_page": 11,
+   "topic": "jahon_yangi"
+  },
+  {
+   "no": 38,
+   "type": "open",
+   "stem": "XX asrning ikkinchi yarmida Lotin Amerikasi mamlakatlarida turli modernizatsiya yoʻllari sinab koʻrildi.",
+   "parts": [
+    {
+     "label": "a",
+     "prompt": "1958-yilda sanoat mahsulotlarining umumiy hajmi boʻyicha qaysi mamlakat Lotin Amerikasida birinchi oʻringa chiqqan?",
+     "points": 1.5,
+     "kind": "text",
+     "accepted": [
+      "Meksika"
+     ]
+    },
+    {
+     "label": "b",
+     "prompt": "1990-yillardagi neoliberal islohotlarning salbiy oqibatlarini bartaraf qilish jarayonida bir qator mamlakatlarda saylov yoʻli bilan hukumatlar almashdi. Bu jarayon qanday nom bilan butun dunyoning eʼtiborini tortgan?",
+     "points": 1.7,
+     "kind": "text",
+     "accepted": [
+      "Soʻl burilish",
+      "Chapga burilish"
+     ]
+    }
+   ],
+   "flags": [],
+   "verified": false,
+   "src_page": 11,
+   "topic": "jahon_eng_yangi"
+  },
+  {
+   "no": 39,
+   "type": "open",
+   "stem": "Shayboniylar davrida Buxoro xonligi qoʻshini tuzilishiga koʻra bir necha qismlarga boʻlingan.",
+   "parts": [
+    {
+     "label": "a",
+     "prompt": "Harbiy yurish vaqtida bir qism qoʻshin oldida borib, yoʻlning xavfsizligini va pistirma qoʻyilgan-qoʻyilmaganligini aniqlagan. Bu qism qanday atalgan?",
+     "points": 1.5,
+     "kind": "text",
+     "accepted": [
+      "ilgʻor"
+     ]
+    },
+    {
+     "label": "b",
+     "prompt": "Qalbni dushmanning bexosdan qilinadigan hujumidan saqlash vazifasi qaysi qismga yuklatilgan?",
+     "points": 1.7,
+     "kind": "text",
+     "accepted": [
+      "manglay"
+     ]
+    }
+   ],
+   "flags": [],
+   "verified": false,
+   "src_page": 11,
+   "topic": "vatan_xonlik"
+  },
+  {
+   "no": 40,
+   "type": "open",
+   "stem": "Jaloliddin Manguberdi Shimoliy Hindistonda uch yil hukmronlik qildi.",
+   "parts": [
+    {
+     "label": "a",
+     "prompt": "Jaloliddinning qaysi lashkarboshilari xiyonat qilib, Shamsiddin Eltutmish tomoniga oʻtgan?",
+     "points": 1.1,
+     "kind": "text",
+     "accepted": [
+      "Yazidak pahlavon va Sunqurjiq",
+      "Yazidak va Sunqurjiq",
+      "Yazidak pahlavon, Sunqurjiq",
+      "Sunqurjiq va Yazidak pahlavon"
+     ]
+    },
+    {
+     "label": "b",
+     "prompt": "1224-yilda Jaloliddin Hindistonda oʻz noiblarini tayinlab, oʻzi qayerga yoʻl olgan?",
+     "points": 1.1,
+     "kind": "text",
+     "accepted": [
+      "Iroq"
+     ]
+    }
+   ],
+   "flags": [],
+   "verified": false,
+   "src_page": 11,
+   "topic": "vatan_orta"
+  },
+  {
+   "no": 41,
+   "type": "open",
+   "stem": "Mirzo Ulugʻbek Movarounnahr hokimi deb eʼlon qilingan boʻlsa-da, uning tasarrufidagi hudud dastlab ancha tor boʻlgan.",
+   "parts": [
+    {
+     "label": "a",
+     "prompt": "Ulugʻbek hokimiyati dastlab qaysi shahar va viloyatlar bilan cheklangan?",
+     "points": 1.1,
+     "kind": "text",
+     "accepted": [
+      "Samarqand, Buxoro va Nasaf",
+      "Samarqand, Buxoro, Nasaf"
+     ]
+    },
+    {
+     "label": "b",
+     "prompt": "Shohrux tomonidan Fargʻonadan Oʻzgangacha boʻlgan hudud kimga berilgan?",
+     "points": 1.1,
+     "kind": "text",
+     "accepted": [
+      "Amirak Ahmad"
+     ]
+    }
+   ],
+   "flags": [],
+   "verified": false,
+   "src_page": 12,
+   "topic": "vatan_orta"
+  },
+  {
+   "no": 42,
+   "type": "open",
+   "stem": "1867-yilda Rossiya imperiyasi tomonidan Turkiston general-gubernatorligi tashkil qilindi.",
+   "parts": [
+    {
+     "label": "a",
+     "prompt": "Turkiston general-gubernatorligining oxirgi general-gubernatori kim boʻlgan?",
+     "points": 1.1,
+     "kind": "text",
+     "accepted": [
+      "A. N. Kuropatkin",
+      "Kuropatkin",
+      "Aleksey Kuropatkin"
+     ]
+    },
+    {
+     "label": "b",
+     "prompt": "General-gubernatorlik dastlab maʼmuriy jihatdan qaysi ikki viloyatga boʻlingan?",
+     "points": 1.1,
+     "kind": "text",
+     "accepted": [
+      "Sirdaryo va Yettisuv viloyatlari",
+      "Sirdaryo va Yettisuv",
+      "Sirdaryo, Yettisuv"
+     ]
+    }
+   ],
+   "flags": [],
+   "verified": false,
+   "src_page": 12,
+   "topic": "vatan_xonlik"
+  },
+  {
+   "no": 43,
+   "type": "open",
+   "stem": "Ikkinchi jahon urushidan keyin Janubi-gʻarbiy Osiyo mamlakatlarida chet el qoʻshinlari olib chiqilgan boʻlsa-da, chet el taʼsiri saqlanib qoldi.",
+   "parts": [
+    {
+     "label": "a",
+     "prompt": "1948-yilda qaysi davlat «erkin mamlakat» deb eʼlon qilingan?",
+     "points": 1.1,
+     "kind": "text",
+     "accepted": [
+      "Livan"
+     ]
+    },
+    {
+     "label": "b",
+     "prompt": "1988-yilda Iordaniya Gʻarbiy qirgʻoq bilan aloqalarini uzgan. Bu hudud 1967-yilgi urushda qaysi davlat tomonidan bosib olingan edi?",
+     "points": 1.1,
+     "kind": "text",
+     "accepted": [
+      "Isroil"
+     ]
+    }
+   ],
+   "flags": [],
+   "verified": false,
+   "src_page": 12,
+   "topic": "jahon_eng_yangi"
+  },
+  {
+   "no": 44,
+   "type": "open",
+   "stem": "1925-yilda Oʻzbekiston SSR Sovetlarining I qurultoyida respublikaning oliy davlat organlari tuzildi.",
+   "parts": [
+    {
+     "label": "a",
+     "prompt": "OʻzSSR Xalq Komissarlari Sovetining birinchi raisi kim boʻlgan?",
+     "points": 1.1,
+     "kind": "text",
+     "accepted": [
+      "Fayzulla Xoʻjayev",
+      "F. Xoʻjayev"
+     ]
+    },
+    {
+     "label": "b",
+     "prompt": "OʻzSSR Markaziy Ijroiya Qoʻmitasining birinchi raisi kim boʻlgan?",
+     "points": 1.1,
+     "kind": "text",
+     "accepted": [
+      "Yoʻldosh Oxunboboyev",
+      "Oxunboboyev",
+      "Y. Oxunboboyev"
+     ]
+    }
+   ],
+   "flags": [],
+   "verified": false,
+   "src_page": 12,
+   "topic": "vatan_xx"
+  },
+  {
+   "no": 45,
+   "type": "open",
+   "stem": "Arablar istilosidan keyin Movarounnahrda yer egaligi va soliq tizimi xalifalik manfaatlariga boʻysundirildi.",
+   "parts": [
+    {
+     "label": "a",
+     "prompt": "Arablar istilosidan soʻng dehqonlar kimga boʻysungan?",
+     "points": 1.1,
+     "kind": "text",
+     "accepted": [
+      "amirga",
+      "amir"
+     ]
+    },
+    {
+     "label": "b",
+     "prompt": "Soliqlarning xalifa xazinasiga tushishida kimlar vositachilik qilgan?",
+     "points": 1.1,
+     "kind": "text",
+     "accepted": [
+      "amirlar va dehqonlar",
+      "dehqonlar va amirlar"
+     ]
+    }
+   ],
+   "flags": [],
+   "verified": false,
+   "src_page": 12,
+   "topic": "vatan_orta"
+  }
+ ]
+}
