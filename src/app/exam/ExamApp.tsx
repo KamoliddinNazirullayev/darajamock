@@ -16,6 +16,7 @@ import { LoginView, ProfileFormView, ProfileView } from "@/components/Account";
 import { GroupsView } from "@/components/Groups";
 import { FounderView } from "@/components/Founder";
 import { AnnounceAdminView } from "@/components/Announce";
+import { BroadcastAdminView } from "@/components/Broadcast";
 import { MockAdminView, MockDoneView, MockResultView, MockResultsSection } from "@/components/Mock";
 import type { MockSubmitDto } from "@/lib/api-client";
 import { GuidesView } from "@/components/Guides";
@@ -31,7 +32,7 @@ import { TeacherPanel } from "@/components/TeacherPanel";
 import { Shell, type NavId } from "@/components/Shell";
 import { IconBookmark, IconChevronLeft, IconChevronRight, IconGrid, IconLock, IconTimer, IconInfo } from "@/components/icons";
 
-type Phase = "loading" | "welcome" | "login" | "register" | "home" | "profile" | "editProfile" | "admin" | "daily" | "blits" | "notebook" | "cards" | "saved" | "reports" | "stats" | "results" | "badges" | "rating" | "tilla" | "teacher" | "groups" | "founder" | "announce" | "mockAdmin" | "mockDone" | "mockResult" | "guides" | "exam" | "result" | "practice" | "error" | "closed";
+type Phase = "loading" | "welcome" | "login" | "register" | "home" | "profile" | "editProfile" | "admin" | "daily" | "blits" | "notebook" | "cards" | "saved" | "reports" | "stats" | "results" | "badges" | "rating" | "tilla" | "teacher" | "groups" | "founder" | "announce" | "broadcast" | "mockAdmin" | "mockDone" | "mockResult" | "guides" | "exam" | "result" | "practice" | "error" | "closed";
 type SaveStatus = "idle" | "saving" | "saved" | "failed";
 
 function fmt(sec: number) {
@@ -379,6 +380,8 @@ export default function ExamApp() {
     return wrap(<MockDoneView r={mockDone} onHome={() => { setMockDone(null); setState(null); mockMode.current = false; nav("home"); }} />);
   if (phase === "announce")
     return wrap(<AnnounceAdminView onBack={() => nav("profile")} />);
+  if (phase === "broadcast")
+    return wrap(<BroadcastAdminView onBack={() => nav("profile")} />);
   if (phase === "groups")
     return wrap(<GroupsView onBack={() => nav("profile")} onResults={(code) => { setGroupResults(code); nav("teacher"); }} />);
 
@@ -399,6 +402,7 @@ export default function ExamApp() {
           onOpenFounder={isAdmin ? () => { setPhase("founder"); window.scrollTo(0, 0); } : undefined}
           onOpenAnnounce={isAdmin ? () => { setPhase("announce"); window.scrollTo(0, 0); } : undefined}
           onOpenMock={isAdmin ? () => { setPhase("mockAdmin"); window.scrollTo(0, 0); } : undefined}
+          onOpenBroadcast={isAdmin ? () => { setPhase("broadcast"); window.scrollTo(0, 0); } : undefined}
           daily={daily}
           nav={{
             onSaved: () => nav("saved"),

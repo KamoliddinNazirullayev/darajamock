@@ -36,7 +36,7 @@ async function main() {
   if (!appUrl?.startsWith("https://")) throw new Error("APP_URL https:// manzil bo'lishi kerak");
 
   const me = await api.getMe();
-  await api.setWebhook(`${appUrl}/api/bot`, { secret_token: secret, allowed_updates: ["message"] });
+  await api.setWebhook(`${appUrl}/api/bot`, { secret_token: secret, allowed_updates: ["message", "my_chat_member"] });
   await api.setChatMenuButton({ menu_button: { type: "web_app", text: "Imtihon", web_app: { url: `${appUrl}/exam` } } });
   await api.setMyCommands([
     { command: "start", description: "Imtihonni boshlash" },

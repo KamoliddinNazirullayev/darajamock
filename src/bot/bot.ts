@@ -55,6 +55,8 @@ export type BotConfig = {
   langOf?: (user: TgUser) => Promise<Lang | null>;
   /** Trafik manbai: /start src_NOM (birinchi manba yoziladi) */
   sources?: { set: (user: TgUser, source: string) => Promise<void> };
+  /** Botga yozganlar ro'yxati (ommaviy xabar uchun) va bloklash holati */
+  chats?: { seen: (user: TgUser) => Promise<void>; blocked: (telegramId: number, blocked: boolean) => Promise<void> };
   /** Testlar uchun: berilsa, getMe so'rovi yuborilmaydi */
   botInfo?: BotFullInfo;
 };
@@ -92,7 +94,7 @@ export const TEXTS = {
 /** Oddiy xabar taklif kodiga o'xshaydimi (oddiy so'zlarni kod deb hisoblamaslik uchun raqam yoki "-" shart). */
 const looksLikeCode = (s: string) => /^(?=.*[0-9-])[A-Za-z0-9-]{4,32}$/.test(s.trim());
 
-export function createBot({ token, webAppUrl, access, reports, parents, langOf, sources, botInfo }: BotConfig) {
+export function createBot({ token, webAppUrl, access, reports, parents, langOf, sources, chats, botInfo }: BotConfig) {
   if (!/^https:\/\//.test(webAppUrl)) throw new Error("Mini App manzili https:// bilan boshlanishi kerak");
 
   const bot = new Bot(token, botInfo ? { botInfo } : undefined);
@@ -119,6 +121,23 @@ export function createBot({ token, webAppUrl, access, reports, parents, langOf, 
 
   // Webhook rejimida bot.catch ishlamaydi: xato tashqariga chiqsa route 500 qaytaradi va Telegram
   // o'sha update'ni qayta-qayta yuboradi. errorBoundary xatoni shu yerda yozib, 200 qaytarishga imkon beradi.
+  if (chats) {
+    // har bir shaxsiy xabar: chatni eslab qolamiz (ilovani ochmagan bo'lsa ham — ommaviy xabar yetib borishi uchun)
+    bot.use(async (ctx, next) => {
+      // xato javobni to'xtatmasin (baza ishlamasa ham bot javob beradi)
+      if (ctx.chat?.type === "private" && ctx.from && ctx.message) {
+        try { await chats.seen(ctx.from); } catch (e) { console.error("BOT CHAT:", e); }
+      }
+      await next();
+    });
+    // botni bloklash / qayta ochish
+    bot.on("my_chat_member", async (ctx) => {
+      if (ctx.chat.type !== "private") return;
+      const status = ctx.myChatMember.new_chat_member.status;
+      try { await chats.blocked(ctx.from.id, status === "kicked"); } catch (e) { console.error("BOT CHAT:", e); }
+    });
+  }
+
   const pm = bot.errorBoundary((err) => console.error("Bot xatosi:", err.error)).chatType("private");
 
   pm.command("start", async (ctx) => {
