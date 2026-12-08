@@ -9,7 +9,8 @@ export async function importExam(db: PgDatabase<PgQueryResultHKT>, prepared: Pre
     const values = {
       variantId: prepared.variantId,
       title: prepared.title,
-      status,
+      // haftalik mock varianti har deploy'da ham yashirin qoladi
+      status: prepared.hidden ? "draft" : status,
       source: prepared.source,
       maxRaw: prepared.maxRaw.toFixed(2),
     };

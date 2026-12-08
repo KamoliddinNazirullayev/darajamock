@@ -1177,3 +1177,33 @@ button.row:active { background: color-mix(in srgb, var(--tint) 10%, transparent)
 .ann-tone[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--tint); }
 .ann-dates { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 textarea.field { resize: vertical; font: inherit; }
+
+/* ---------- Haftalik Rasch Mock: bosh sahifa kartasi ---------- */
+.mock-card { position: relative; overflow: hidden; margin-top: 14px; padding: 18px; border-radius: var(--r-card); color: #fff;
+  background:
+    radial-gradient(80% 90% at 100% 0%, rgba(255,196,77,.38), transparent 60%),
+    radial-gradient(70% 70% at 0% 100%, rgba(124,58,237,.45), transparent 70%),
+    linear-gradient(150deg, #2A1B5E 0%, #1A1240 55%, #0C0A24 100%);
+  box-shadow: inset 0 0 0 1px rgba(255,214,120,.22), inset 0 1px 0 rgba(255,255,255,.18), 0 22px 50px -26px rgba(124,58,237,.8); }
+.mock-card::after { content: ""; position: absolute; right: -70px; top: -80px; width: 220px; height: 220px; border-radius: 50%; background: radial-gradient(circle, rgba(255,214,120,.22), transparent 70%); pointer-events: none; }
+.mock-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.mock-card .eyebrow { font-size: 12px; font-weight: 700; letter-spacing: .7px; text-transform: uppercase; color: #FFD27A; }
+.mock-price { flex: none; padding: 4px 10px; border-radius: 10px; background: rgba(255,210,122,.16); color: #FFD27A; font-weight: 700; font-size: 14px; box-shadow: inset 0 0 0 1px rgba(255,210,122,.28); }
+.mock-when { margin: 6px 0 0; font-size: 22px; line-height: 27px; font-weight: 800; letter-spacing: -.2px; }
+.mock-sub { margin: 4px 0 0; font-size: 14px; line-height: 19px; opacity: .82; }
+.mock-status { display: flex; align-items: center; gap: 6px; margin: 14px 0 0; font-size: 15px; font-weight: 600; }
+.mock-status.live { color: #FFD27A; }
+.mock-note { margin: 8px 0 0; font-size: 14px; line-height: 19px; opacity: .85; }
+.mock-actions { display: grid; gap: 8px; margin-top: 12px; position: relative; z-index: 1; }
+.mock-card .hero-btn { margin-top: 12px; position: relative; z-index: 1; color: #2A1B5E; }
+.mock-actions .hero-btn { margin-top: 0; }
+.mock-ghost { width: 100%; min-height: 44px; border: 0; border-radius: 14px; background: rgba(255,255,255,.1); color: #fff; font-weight: 600; font-size: 16px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.16); cursor: pointer; }
+@media (min-width: 600px) { .mock-actions:has(.hero-btn) { grid-template-columns: 2fr 1fr; } }
+.mock-steps { margin: 0; padding-left: 20px; display: grid; gap: 8px; font-size: 15px; line-height: 20px; }
+.mock-key-input { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 22px; letter-spacing: 3px; text-align: center; text-transform: uppercase; }
+.mock-code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 16px; font-weight: 700; letter-spacing: 1.5px; }
+.mock-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 12px; }
+.mock-stats div { padding: 10px 6px; border-radius: 12px; background: var(--fill); text-align: center; }
+.mock-stats b { display: block; font-size: 20px; }
+.mock-stats span { font-size: 12px; opacity: .7; }
+.mock-fresh { margin-top: 10px; padding: 6px 10px; border-radius: 12px; background: color-mix(in srgb, var(--green) 12%, transparent); }

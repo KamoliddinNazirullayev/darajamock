@@ -76,6 +76,8 @@ export const examFileSchema = z
     variant_id: z.string().regex(/^v\d{2,}$/),
     source: z.record(z.string(), z.unknown()),
     scoring_note: z.string().optional(),
+    /** haftalik mock varianti: natija e'lon qilinguncha barcha hovuzlardan yashirin (status "draft") */
+    hidden: z.boolean().optional(),
     questions: z.array(z.union([closedQuestion, blockQuestion, openQuestion])),
   })
   .superRefine((exam, ctx) => {

@@ -16,6 +16,8 @@ import { LoginView, ProfileFormView, ProfileView } from "@/components/Account";
 import { GroupsView } from "@/components/Groups";
 import { FounderView } from "@/components/Founder";
 import { AnnounceAdminView } from "@/components/Announce";
+import { MockAdminView, MockDoneView } from "@/components/Mock";
+import type { MockSubmitDto } from "@/lib/api-client";
 import { GuidesView } from "@/components/Guides";
 import { AdminPanel } from "@/components/AdminPanel";
 import { DailyView, NotebookView } from "@/components/Daily";
@@ -29,7 +31,7 @@ import { TeacherPanel } from "@/components/TeacherPanel";
 import { Shell, type NavId } from "@/components/Shell";
 import { IconBookmark, IconChevronLeft, IconChevronRight, IconGrid, IconLock, IconTimer, IconInfo } from "@/components/icons";
 
-type Phase = "loading" | "welcome" | "login" | "register" | "home" | "profile" | "editProfile" | "admin" | "daily" | "blits" | "notebook" | "cards" | "saved" | "reports" | "stats" | "results" | "badges" | "rating" | "tilla" | "teacher" | "groups" | "founder" | "announce" | "guides" | "exam" | "result" | "practice" | "error" | "closed";
+type Phase = "loading" | "welcome" | "login" | "register" | "home" | "profile" | "editProfile" | "admin" | "daily" | "blits" | "notebook" | "cards" | "saved" | "reports" | "stats" | "results" | "badges" | "rating" | "tilla" | "teacher" | "groups" | "founder" | "announce" | "mockAdmin" | "mockDone" | "guides" | "exam" | "result" | "practice" | "error" | "closed";
 type SaveStatus = "idle" | "saving" | "saved" | "failed";
 
 function fmt(sec: number) {
@@ -78,6 +80,12 @@ export default function ExamApp() {
   const deadline = useRef(0);
   const pending = useRef(new Map<string, string>()); // yuborilmagan javoblar (qayta urinish uchun)
   const submitting = useRef(false);
+  /** haftalik mock rejimi: imtihon ekrani bir xil, API boshqa (natija darhol ko'rsatilmaydi) */
+  const mockMode = useRef(false);
+  const [mockDone, setMockDone] = useState<MockSubmitDto | null>(null);
+  const ex = () => (mockMode.current
+    ? { state: api.mockState, save: api.mockSave, mark: api.mockMark }
+    : { state: api.state, save: api.save, mark: api.mark });
 
   useEffect(() => {
     const app = tg();
@@ -101,13 +109,15 @@ export default function ExamApp() {
     return off;
   }, []);
 
-  const begin = useCallback(async (variantId: string) => {
+  const begin = useCallback(async (variantId: string | null, mockId?: number) => {
     setBusy(true);
     haptic.tap("medium");
+    mockMode.current = mockId !== undefined;
     try {
-      const { attemptId } = await api.start(variantId);
-      const s = await api.state(attemptId);
+      const { attemptId } = mockId !== undefined ? await api.mockStart(mockId) : await api.start(variantId!);
+      const s = await ex().state(attemptId);
       if (s.status !== "in_progress") {
+        if (mockId !== undefined) { setMockDone(await api.mockSubmit(attemptId)); setPhase("mockDone"); return; }
         setResult(await api.result(attemptId));
         setPhase("result");
         return;
@@ -140,6 +150,13 @@ export default function ExamApp() {
       } catch (e: any) {
         if (e?.status !== 409) throw e; // 409: vaqt tugagan, baribir yakunlaymiz
       }
+      if (mockMode.current) {
+        setMockDone(await api.mockSubmit(state.attemptId));
+        haptic.success();
+        setPhase("mockDone");
+        window.scrollTo(0, 0);
+        return;
+      }
       setResult(await api.submit(state.attemptId));
       haptic.success();
       setPhase("result");
@@ -168,7 +185,7 @@ export default function ExamApp() {
   async function flush() {
     if (!state) return;
     for (const [key, value] of [...pending.current]) {
-      await api.save(state.attemptId, key, value);
+      await ex().save(state.attemptId, key, value);
       if (pending.current.get(key) === value) pending.current.delete(key);
     }
   }
@@ -221,7 +238,7 @@ export default function ExamApp() {
     haptic.tap();
     setMarkedState((m) => (on ? [...m, label] : m.filter((x) => x !== label)));
     try {
-      const r = await api.mark(state.attemptId, label, on);
+      const r = await ex().mark(state.attemptId, label, on);
       setMarkedState(r.marked);
     } catch {
       setMarkedState((m) => (on ? m.filter((x) => x !== label) : [...m, label]));
@@ -352,6 +369,10 @@ export default function ExamApp() {
     return wrap(<GuidesView onBack={() => nav(backTo)} />);
   if (phase === "founder")
     return wrap(<FounderView onBack={() => nav("profile")} />);
+  if (phase === "mockAdmin")
+    return wrap(<MockAdminView onBack={() => nav("profile")} />);
+  if (phase === "mockDone" && mockDone)
+    return wrap(<MockDoneView r={mockDone} onHome={() => { setMockDone(null); setState(null); mockMode.current = false; nav("home"); }} />);
   if (phase === "announce")
     return wrap(<AnnounceAdminView onBack={() => nav("profile")} />);
   if (phase === "groups")
@@ -373,6 +394,7 @@ export default function ExamApp() {
           onOpenGroups={isAdmin ? () => { setPhase("groups"); window.scrollTo(0, 0); } : undefined}
           onOpenFounder={isAdmin ? () => { setPhase("founder"); window.scrollTo(0, 0); } : undefined}
           onOpenAnnounce={isAdmin ? () => { setPhase("announce"); window.scrollTo(0, 0); } : undefined}
+          onOpenMock={isAdmin ? () => { setPhase("mockAdmin"); window.scrollTo(0, 0); } : undefined}
           daily={daily}
           nav={{
             onSaved: () => nav("saved"),
@@ -445,6 +467,7 @@ export default function ExamApp() {
         onBlits={(id) => { setBlitsResultId(id ?? null); nav("blits"); }}
         onGoalChanged={(level) => setProfile((p) => (p ? { ...p, targetLevel: level } : p))}
         onRating={() => { setBackTo("home"); nav("rating"); }}
+        onMockStart={(id) => begin(null, id)}
         onAnnounce={(t) => {
           if (t === "blits") { setBlitsResultId(null); nav("blits"); }
           else if (t === "practice") { setPracticeTopic(null); nav("practice"); }

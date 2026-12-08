@@ -12,6 +12,7 @@ import { migrationDbUrl, describeDbUrl } from "../src/db/url";
 export const TABLES = [
   "exams", "questions", "invites", "users", "attempts", "answers", "reports", "question_edits",
   "notebook", "daily_tests", "practice_log", "assignments", "error_log", "events", "meta",
+  "announcements", "mocks", "mock_keys", "mock_attempts", "mock_answers",
 ];
 
 async function main() {

@@ -57,6 +57,8 @@ export function splitQuestion(q: ExamQuestion): { label: string; type: string; p
 export type PreparedExam = {
   variantId: string;
   title: string;
+  /** JSON'da "hidden": true — haftalik mock varianti (draft sifatida import qilinadi) */
+  hidden: boolean;
   maxRaw: number;
   source: Record<string, unknown>;
   questions: Array<ReturnType<typeof splitQuestion> & { position: number; flags: string[]; verified: boolean }>;
@@ -91,6 +93,7 @@ export function prepareExam(json: unknown, ruJson?: unknown): PreparedExam {
   const label = typeof exam.source.label === "string" ? exam.source.label : exam.variant_id;
   return {
     variantId: exam.variant_id,
+    hidden: exam.hidden === true,
     title: `Tarix — milliy sertifikat mock (${label})`,
     maxRaw: maxRawScore(exam),
     source: exam.source,

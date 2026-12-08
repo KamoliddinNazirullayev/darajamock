@@ -4,6 +4,10 @@ import { getLang, T } from "./i18n";
 import type { FeedbackDto } from "./feedback";
 import type { AdminAnnouncementDto, AnnouncementDto } from "./announce";
 export type { AdminAnnouncementDto, AnnouncementDto };
+import type { MockCardDto } from "./mock";
+export type { MockCardDto };
+export type AdminMockDto = import("@/server/mock").AdminMockPayload;
+export type MockSubmitDto = { mockId: number; title: string; answered: number; endsAt: string };
 
 
 export type QuestionDto = { position: number; label: string; type: string; payload: any; variantId?: string; explanation?: string | null };
@@ -202,6 +206,20 @@ export const api = {
   admin: () => call<{ role: "admin" | "teacher"; exams: AdminExam[] }>("/api/admin"),
   founder: (days: number) => call<FounderDto>(`/api/admin/founder?days=${days}`),
   groups: () => call<{ groups: AdminGroup[] }>("/api/admin/groups"),
+  mock: () => call<{ mock: MockCardDto | null }>("/api/mock"),
+  mockRedeem: (key: string) => call<{ mock: MockCardDto }>("/api/mock", { method: "POST", body: JSON.stringify({ key }) }),
+  mockStart: (id: number) => call<{ attemptId: number }>(`/api/mock/${id}/start`, { method: "POST" }),
+  mockState: (id: number) => call<AttemptState>(`/api/mock/attempts/${id}`),
+  mockSave: (id: number, key: string, value: string) => call<{ ok: true }>(`/api/mock/attempts/${id}/answer`, { method: "PUT", body: JSON.stringify({ key, value }) }),
+  mockMark: (id: number, label: string, on: boolean) => call<{ marked: string[] }>(`/api/mock/attempts/${id}/mark`, { method: "PUT", body: JSON.stringify({ label, on }) }),
+  mockSubmit: (id: number) => call<MockSubmitDto>(`/api/mock/attempts/${id}/submit`, { method: "POST" }),
+  adminMock: () => call<AdminMockDto>("/api/admin/mock"),
+  adminMockAccess: (body: { mode?: string; ids?: number[] }) => call<AdminMockDto>("/api/admin/mock/access", { method: "PUT", body: JSON.stringify(body) }),
+  createMock: (body: Record<string, unknown>) => call<AdminMockDto & { id: number }>("/api/admin/mock", { method: "POST", body: JSON.stringify(body) }),
+  updateMock: (id: number, body: Record<string, unknown>) => call<AdminMockDto>(`/api/admin/mock/${id}`, { method: "PATCH", body: JSON.stringify(body) }),
+  deleteMock: (id: number) => call<AdminMockDto>(`/api/admin/mock/${id}`, { method: "DELETE" }),
+  mockKeys: (id: number, count: number, note: string) => call<AdminMockDto & { codes: string[] }>(`/api/admin/mock/${id}/keys`, { method: "POST", body: JSON.stringify({ count, note }) }),
+  revokeMockKey: (keyId: number) => call<AdminMockDto>(`/api/admin/mock/keys/${keyId}`, { method: "DELETE" }),
   announcements: () => call<{ items: AnnouncementDto[] }>("/api/announcements"),
   announceClick: (id: number) => call<{ ok: true }>(`/api/announcements/${id}/click`, { method: "POST" }),
   adminAnnouncements: () => call<{ items: AdminAnnouncementDto[] }>("/api/admin/announcements"),

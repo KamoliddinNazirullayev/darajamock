@@ -134,7 +134,7 @@ export async function setMarked(db: Db, userId: number, attemptId: number, label
   return { marked };
 }
 
-function validateValue(unit: Unit, value: string): string {
+export function validateValue(unit: Unit, value: string): string {
   if (unit.kind === "choice") {
     const v = value.trim().toUpperCase();
     if (v && !unit.choices.includes(v)) throw new ApiError(400, "Noto'g'ri variant");

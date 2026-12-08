@@ -175,3 +175,7 @@ export const NavTilla = (p: P) => (
 export const NavAnnounce = (p: P) => (
   <svg {...nav(p)}><rect {...accent} x="3.5" y="4.5" width="17" height="11" rx="2.5" /><rect x="3.5" y="4.5" width="17" height="11" rx="2.5" /><path d="m12 7.3.9 1.8 2 .3-1.45 1.4.35 2-1.8-.95-1.8.95.35-2L9.1 9.4l2-.3Z" /><path d="M8 19.5h8M12 15.5v4" /></svg>
 );
+/** Haftalik Mock: soatli kalendar */
+export const NavMock = (p: P) => (
+  <svg {...nav(p)}><rect {...accent} x="3.5" y="5" width="17" height="15.5" rx="3" /><rect x="3.5" y="5" width="17" height="15.5" rx="3" /><path d="M8 3v4M16 3v4M3.5 10h17" /><circle cx="12" cy="15" r="2.6" /><path d="M12 13.9V15l.8.6" /></svg>
+);

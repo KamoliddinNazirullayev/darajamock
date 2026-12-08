@@ -7,6 +7,7 @@ import { NewBadgesBanner } from "./Badges";
 import { Countdown, GoalCard } from "./Goal";
 import { TillaCard } from "./Rating";
 import { AnnounceStrip } from "./Announce";
+import { MockCard } from "./Mock";
 import type { AppTarget } from "@/lib/announce";
 import { EmptyState } from "./Empty";
 import { useEffect, useState } from "react";
@@ -54,6 +55,8 @@ type Props = {
   onRating: () => void;
   /** e'lon tugmasi ilova bo'limiga olib borsa */
   onAnnounce: (t: AppTarget) => void;
+  /** haftalik Rasch mock: boshlash/davom ettirish */
+  onMockStart: (mockId: number) => void;
 };
 
 const fmtDate = (iso: string | null) =>
@@ -82,7 +85,7 @@ export function Chart({ items }: { items: HistoryItem[] }) {
   );
 }
 
-export function Home({ busy, me, profile, daily, tasks, onTask, onDaily, onNotebook, onCards, onGuides, onOpenProfile, onStats, onBadges, exams, variant, onSelectVariant, onStart, onOpenResult, onPractice, onBlits, onGoalChanged, onRating, onAnnounce }: Props) {
+export function Home({ busy, me, profile, daily, tasks, onTask, onDaily, onNotebook, onCards, onGuides, onOpenProfile, onStats, onBadges, exams, variant, onSelectVariant, onStart, onOpenResult, onPractice, onBlits, onGoalChanged, onRating, onAnnounce, onMockStart }: Props) {
   const [rules, setRules] = useState(false);
   const [blits, setBlits] = useState<BlitsOverview | null>(null);
   useEffect(() => { api.blits().then(setBlits).catch(() => {}); }, []);
@@ -127,6 +130,7 @@ export function Home({ busy, me, profile, daily, tasks, onTask, onDaily, onNoteb
         </div>
 
         <AnnounceStrip onAction={onAnnounce} />
+        <MockCard onStart={onMockStart} />
 
         <Countdown g={goal} />
 

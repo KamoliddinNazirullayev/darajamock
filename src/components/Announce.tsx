@@ -30,7 +30,7 @@ export function AnnounceCard({ a, onAction, preview = false }: { a: Announcement
     if (link.type === "app") onAction?.(link.target);
     else openUrl(link.url);
   };
-  const draft = a.draft && <span className="ann-draft">{T("Qoralama")}</span>;
+  const draft = (a.draft || a.beta) && <span className="ann-draft">{a.draft ? T("Qoralama") : T("Sinov")}</span>;
 
   const img = a.imageUrl && <img src={a.imageUrl} alt={title} draggable={false} />;
   // oldindan ko'rishda (admin ro'yxati tugma ichida) — ichma-ich <button> bo'lmasin
@@ -108,6 +108,7 @@ const STATUS: Record<AdminAnnouncementDto["status"], { label: string; cls: strin
   live: { label: "Faol", cls: "st-live" },
   scheduled: { label: "Rejalashtirilgan", cls: "st-sched" },
   draft: { label: "Qoralama · faqat siz", cls: "st-draft" },
+  beta: { label: "Sinov guruhi", cls: "st-sched" },
   ended: { label: "Muddati o'tgan", cls: "st-ended" },
 };
 const TONE_LABEL: Record<AnnounceTone, string> = { blue: "Ko'k", purple: "Binafsha", green: "Yashil", gold: "Oltin", red: "Qizil" };
@@ -199,7 +200,7 @@ function EditSheet({ a, onClose, onSaved }: { a: AdminAnnouncementDto | null; on
   const [bodyRu, setBodyRu] = useState(a?.bodyRu ?? "");
   const [btnRu, setBtnRu] = useState(a?.buttonTextRu ?? "");
   const [image, setImage] = useState<string | null>(null); // yangi yuklangan (data URL)
-  const [audience, setAudience] = useState<"admin" | "all">(a?.audience ?? "admin");
+  const [audience, setAudience] = useState<"admin" | "beta" | "all">(a?.audience ?? "admin");
   const [startsAt, setStartsAt] = useState(toLocal(a?.startsAt ?? null));
   const [endsAt, setEndsAt] = useState(toLocal(a?.endsAt ?? null));
   const [busy, setBusy] = useState(false);
@@ -209,7 +210,7 @@ function EditSheet({ a, onClose, onSaved }: { a: AdminAnnouncementDto | null; on
   const buttonUrl = lk === "none" ? null : lk === "channel" ? LINKS.channel : lk === "support" ? LINKS.support : lk === "app" ? `app:${target}` : url.trim();
   const preview: AnnouncementDto = {
     id: a?.id ?? 0, kind, tone, title: title.trim(), body: body.trim() || null, titleRu: null, bodyRu: null,
-    buttonText: kind === "text" ? (btn.trim() || null) : null, buttonTextRu: null, buttonUrl, imageUrl: image ?? a?.imageUrl ?? null, draft: audience === "admin",
+    buttonText: kind === "text" ? (btn.trim() || null) : null, buttonTextRu: null, buttonUrl, imageUrl: image ?? a?.imageUrl ?? null, draft: audience === "admin", beta: audience === "beta",
   };
 
   const pick = async (f: File | undefined) => {
@@ -315,9 +316,11 @@ function EditSheet({ a, onClose, onSaved }: { a: AdminAnnouncementDto | null; on
 
       {label("Kimga ko'rinadi")}
       <div className="segmented" role="radiogroup" style={{ marginTop: 6 }}>
-        <button type="button" role="radio" aria-checked={audience === "admin"} onClick={() => setAudience("admin")}>Faqat men (qoralama)</button>
+        <button type="button" role="radio" aria-checked={audience === "admin"} onClick={() => setAudience("admin")}>Faqat men</button>
+        <button type="button" role="radio" aria-checked={audience === "beta"} onClick={() => setAudience("beta")}>Sinov guruhi</button>
         <button type="button" role="radio" aria-checked={audience === "all"} onClick={() => setAudience("all")}>Hammaga</button>
       </div>
+      <p className="t-foot muted" style={{ margin: "6px 0 0" }}>Sinov guruhi — "Haftalik Mock" sahifasidagi Telegram ID'lar.</p>
 
       <div className="ann-dates">
         <div>{label("Boshlanish (ixtiyoriy)", "an-start")}<input id="an-start" type="datetime-local" className="field solid" style={{ marginTop: 6 }} value={startsAt} onChange={(e) => setStartsAt(e.target.value)} /></div>
