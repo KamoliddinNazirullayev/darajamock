@@ -210,6 +210,7 @@ export const api = {
   notebookQuestions: (topic?: string) => call<Array<QuestionDto & { streak: number }>>(`/api/notebook/questions${topic ? `?topic=${encodeURIComponent(topic)}` : ""}`),
   notebookCheck: (variantId: string, label: string, answers: Record<string, string>) => call<NotebookCheck>("/api/notebook/check", { method: "POST", body: JSON.stringify({ variantId, label, answers }) }),
   admin: () => call<{ role: "admin" | "teacher"; exams: AdminExam[] }>("/api/admin"),
+  resetMe: () => call<Record<string, number>>("/api/admin/reset-me", { method: "POST" }),
   founder: (days: number) => call<FounderDto>(`/api/admin/founder?days=${days}`),
   groups: () => call<{ groups: AdminGroup[] }>("/api/admin/groups"),
   mock: () => call<{ mock: MockCardDto | null }>("/api/mock"),
