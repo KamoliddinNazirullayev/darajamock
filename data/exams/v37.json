@@ -1,0 +1,1029 @@
+{
+ "variant_id": "v37",
+ "hidden": true,
+ "source": {
+  "file": "Milliy sertifikat - 2026-yil 31-oktyabr, 1-smena (javobli).pdf",
+  "label": "Milliy sertifikat · 2026-yil 31-oktyabr, 1-smena",
+  "authors": [
+   "Jalol Boltayev (TESTLIDER) — to'plovchi"
+  ],
+  "obtained_from": "foydalanuvchi",
+  "note": "Haqiqiy imtihonda tushgan savollar to'plami (javobli)"
+ },
+ "scoring_note": "Manbada ballar ko'rsatilmagan — standart milliy sertifikat ballari.",
+ "questions": [
+  {
+   "no": 1,
+   "type": "single",
+   "points": 1.3,
+   "stem": "Quyidagilardan Puni urushlariga oid maʼlumotni aniqlang.",
+   "items": null,
+   "options": {
+    "A": "mil. avv. 490-yilda Marafon tekisligidagi jangda yunonlar forslarni yenggan",
+    "B": "mil. avv. 73-yilda Italiyada Spartak boshchiligida qullar qoʻzgʻoloni boshlangan",
+    "C": "mil. avv. 216-yilda Kann yaqinidagi jangda Gannibal Rim qoʻshinini tor-mor etgan",
+    "D": "mil. avv. 480-yilda Salamin boʻgʻozidagi dengiz jangida yunonlar forslarni yenggan"
+   },
+   "correct": "C",
+   "flags": [],
+   "verified": false,
+   "src_page": 1,
+   "topic": "jahon_qadimgi"
+  },
+  {
+   "no": 2,
+   "type": "single",
+   "points": 2.2,
+   "stem": "VII asrda Koreyadagi Koguryo qirolligini bosib olgan Xitoy sulolasini aniqlang.",
+   "items": null,
+   "options": {
+    "A": "Xan sulolasi",
+    "B": "Suy sulolasi",
+    "C": "Sun sulolasi",
+    "D": "Tan sulolasi"
+   },
+   "correct": "D",
+   "flags": [],
+   "verified": false,
+   "src_page": 1,
+   "topic": "jahon_orta"
+  },
+  {
+   "no": 3,
+   "type": "single",
+   "points": 1.3,
+   "stem": "Ashras ibn Abdulloh Xuroson noibi boʻlgan davrda arab xalifaligini boshqargan xalifani aniqlang.",
+   "items": null,
+   "options": {
+    "A": "Valid ibn Abdulmalik",
+    "B": "Umar ibn Abdulaziz",
+    "C": "Hishom ibn Abdulmalik",
+    "D": "Yazid ibn Abdulmalik"
+   },
+   "correct": "C",
+   "flags": [],
+   "verified": false,
+   "src_page": 1,
+   "topic": "vatan_orta"
+  },
+  {
+   "no": 4,
+   "type": "single",
+   "points": 3.2,
+   "stem": "Tarixiy shaxsni aniqlang.\nBu vatandoshimiz avval Bagʻdoddagi rasadxonada ish olib borgan, soʻngra xalifa Maʼmun topshirigʻiga binoan Damashqdagi rasadxonada osmon jismlari harakati va oʻrnini aniqlash, yangicha zij (astronomik jadval) yaratish ishlariga rahbarlik qilgan. Yer meridiani uzunligini oʻlchash ishlarida ham faol qatnashgan.",
+   "items": null,
+   "options": {
+    "A": "Muhammad ibn Muso al-Xorazmiy",
+    "B": "Ahmad al-Fargʻoniy",
+    "C": "Abu Bakr ar-Roziy",
+    "D": "Abu Nasr Forobiy"
+   },
+   "correct": "B",
+   "flags": [],
+   "verified": false,
+   "src_page": 1,
+   "topic": "vatan_orta"
+  },
+  {
+   "no": 5,
+   "type": "single",
+   "points": 3.2,
+   "stem": "Nuqtalar oʻrniga mantiqan mos keladigan javobni aniqlang.\nOʻrta asrlar: 1) Sharqiy Frank qirolligining tashkil topishi; 2) Xitoyda kitob bosish dastgohining yaratilishi; 3) Marokash sultoni Abu Bakrning Ganani bosib olishi; 4) … .",
+   "items": null,
+   "options": {
+    "A": "chex knyaziga qirollik tojining berilishi",
+    "B": "Buyuk Karlning imperator deb eʼlon qilinishi",
+    "C": "arablarning Pireney yarimorolini bosib olishi",
+    "D": "Xlodvigning xristianlikni qabul qilishi"
+   },
+   "correct": "A",
+   "flags": [],
+   "verified": false,
+   "src_page": 1,
+   "topic": "jahon_orta"
+  },
+  {
+   "no": 6,
+   "type": "single",
+   "points": 3.2,
+   "stem": "Toʻgʻri maʼlumot berilgan javobni aniqlang.",
+   "items": null,
+   "options": {
+    "A": "Ispaniyaning Granada shahridagi Al-Hamro saroyi karolinglar meʼmorchiligi namunasi hisoblanadi",
+    "B": "Yevropadagi dastlabki universitet Neapol universiteti boʻlgan",
+    "C": "«Grek olovi» IX asrda ixtiro qilingan",
+    "D": "Yevropada birinchi universitetlar XI–XII asrlarda paydo boʻlgan"
+   },
+   "correct": "D",
+   "flags": [],
+   "verified": false,
+   "src_page": 1,
+   "topic": "jahon_orta"
+  },
+  {
+   "no": 7,
+   "type": "single",
+   "points": 2.2,
+   "stem": "Moʻgʻullar hukmronligi davrida Oʻrta Osiyoda mulki inju deb ataluvchi yerlar kimlarga qarashli boʻlgan?",
+   "items": null,
+   "options": {
+    "A": "harbiy maʼmurlarga",
+    "B": "hukmdor va noiblarga",
+    "C": "masjid va madrasalarga",
+    "D": "sayyid va xoʻjalarga"
+   },
+   "correct": "B",
+   "flags": [],
+   "verified": false,
+   "src_page": 1,
+   "topic": "vatan_orta"
+  },
+  {
+   "no": 8,
+   "type": "chronology",
+   "points": 2.2,
+   "stem": "Quyidagi tarixiy voqealar toʻgʻri xronologik ketma-ketlikda koʻrsatilgan javobni toping.",
+   "items": [
+    "Samarqandda Bogʻi Dilkushoning bunyod etilishi;",
+    "Keshda Oqsaroy qurilishining boshlanishi;",
+    "Alisher Navoiy mablagʻi hisobidan Hirotda «Ixlosiya» madrasasi va «Xalosiya» xonaqohining qurilishi;",
+    "Samarqandning gʻarbida Bogʻi Behishtning bunyod etilishi;",
+    "Mirzo Boysungʻurning oʻz saroyida 40 xattotdan iborat guruhni toʻplashi;",
+    "Samarqandning janubida Bogʻi Navning bunyod etilishi."
+   ],
+   "options": {
+    "A": "4, 1, 2, 6, 5, 3",
+    "B": "2, 4, 1, 6, 3, 5",
+    "C": "4, 2, 1, 6, 5, 3",
+    "D": "4, 2, 6, 1, 5, 3"
+   },
+   "correct": "C",
+   "flags": [],
+   "verified": false,
+   "src_page": 2,
+   "topic": "vatan_orta"
+  },
+  {
+   "no": 9,
+   "type": "single",
+   "points": 2.2,
+   "stem": "Tarixiy shaharni aniqlang.\nXIII–XIV asrlarda bu Italiya shahar-respublikasining oliy organi sinyoriya boʻlib, unga katta korxonalardan yettita, kichik korxonalardan ikkita vakil saylangan. Sinyoriya boshligʻi «adolat bayroqdori» hisoblanib, qoʻshinning ham bosh qoʻmondoni boʻlgan. Shahar Italiyaning savdo, sudxoʻrlik va bank ishi markazi boʻlib, Rim papalari ham oʻz boyliklarini uning banklarida saqlashgan. XV asrda bu shahardagi Medichilar oilasi keng koʻlamli bank faoliyati bilan mashhur boʻlgan.",
+   "items": null,
+   "options": {
+    "A": "Venetsiya",
+    "B": "Florensiya",
+    "C": "Genuya",
+    "D": "Milan"
+   },
+   "correct": "B",
+   "flags": [],
+   "verified": false,
+   "src_page": 2,
+   "topic": "jahon_orta"
+  },
+  {
+   "no": 10,
+   "type": "matching",
+   "points": 2.2,
+   "stem": "Quyida berilgan olimlar va ularning asarlari (faoliyat sohasi) toʻgʻri moslashtirilgan javobni toping.",
+   "items": null,
+   "options": {
+    "A": "I-d, II-e, III-b, IV-c",
+    "B": "I-c, II-a, III-b, IV-d",
+    "C": "I-d, II-a, III-f, IV-c",
+    "D": "I-c, II-e, III-f, IV-d"
+   },
+   "correct": "C",
+   "flags": [],
+   "verified": false,
+   "src_page": 2,
+   "left": {
+    "I": "Sulton Ali Samarqandiy",
+    "II": "Ubaydulloh Kahhol",
+    "III": "Zayniddin Vosifiy",
+    "IV": "Tursun Faroiziy"
+   },
+   "right": {
+    "a": "Koʻz kasalliklarini davolash bilan shugʻullangan tabib",
+    "b": "Mir Arab madrasasining mudarrisi, «Xoqonga foydali maslahatlar» asari muallifi",
+    "c": "XVII asrda matematika, astronomiya va geometriya sohalarida ijod qilgan olim",
+    "d": "«Dastur al-iloj», «Muqaddimayi dastur al-iloj» risolalarini yozgan tabib",
+    "e": "«Qibla tomonini topish maʼrifati» asari muallifi",
+    "f": "«Badoyeʼ ul-vaqoyeʼ» asari muallifi, tarixchi va shoir"
+   },
+   "topic": "vatan_xonlik"
+  },
+  {
+   "no": 11,
+   "type": "single",
+   "points": 3.2,
+   "stem": "Quyidagilardan Buxoro amiri Shohmurod (1785–1800) davriga oid maʼlumotlarni toping.\n1) Buxoro aholisiga turli soliqlardan ozod etuvchi tarxon yorligʻi berilgan;\n2) Qoʻqon xonligi boʻysundirilib, u yerga Ibrohim parvonachi hokim etib tayinlangan;\n3) Samarqand qayta qurilib, shaharda 24 ta mavze barpo etilgan;\n4) usmoniylar sultonining elchisi Olamgir Mehmed Sayidogʻa qabul qilingan;\n5) Rossiya imperiyasi bilan amirlikni protektoratga aylantirgan shartnoma imzolangan;\n6) Xalifa Xudoydod Buxoroda xonaqoh, madrasa va sardobadan iborat majmua qurdirgan.",
+   "items": null,
+   "options": {
+    "A": "1, 2, 4, 5",
+    "B": "2, 4, 5, 6",
+    "C": "1, 3, 4, 6",
+    "D": "1, 2, 3, 5"
+   },
+   "correct": "C",
+   "flags": [],
+   "verified": false,
+   "src_page": 3,
+   "topic": "vatan_xonlik"
+  },
+  {
+   "no": 12,
+   "type": "single",
+   "points": 1.3,
+   "stem": "Buxoro amirligida boquvchisini yoʻqotganlar, beva-bechoralarning haq-huquqlari qanchalik himoya qilinayotgani ustidan nazorat olib borgan lavozim egasini aniqlang.",
+   "items": null,
+   "options": {
+    "A": "muhtasib",
+    "B": "qozikalon",
+    "C": "muftiy",
+    "D": "dodxoh"
+   },
+   "correct": "B",
+   "flags": [],
+   "verified": false,
+   "src_page": 3,
+   "topic": "vatan_xonlik"
+  },
+  {
+   "no": 13,
+   "type": "single",
+   "points": 3.2,
+   "stem": "Quyidagilardan Eron shohi Rizoxon (Rizo shoh Pahlaviy) davrida amalga oshirilgan islohotlarni toping.\n1) yevropacha libos joriy qilinib, feodal unvon va murojaat shakllari bekor qilingan, nasab joriy etilgan;\n2) referendum oʻtkazilib, «Oq inqilob» deb atalgan islohotlar boshlangan;\n3) mamlakatning nomi oʻzgartirilib, ilgarigi Fors oʻrniga Eron deb atala boshlangan;\n4) mamlakat neft sanoatini natsionalizatsiya qilishga qaratilgan siyosat yuritilgan;\n5) chodra oʻrab yurishni bekor qilish toʻgʻrisida qonun qabul qilingan;\n6) qabila boshliqlari va yer egalaridan yer-mulklar, jumladan, vaqf yerlari tortib olinib, mulozimlar va zobitlarga boʻlib berilgan;\n7) dehqonlarning ijara haqi keskin kamaytirilib, ularning ahvoli yaxshilangan.",
+   "items": null,
+   "options": {
+    "A": "1, 2, 4, 5",
+    "B": "1, 3, 5, 6",
+    "C": "2, 3, 5, 7",
+    "D": "1, 2, 3, 4"
+   },
+   "correct": "B",
+   "flags": [],
+   "verified": false,
+   "src_page": 3,
+   "topic": "jahon_eng_yangi"
+  },
+  {
+   "no": 14,
+   "type": "single",
+   "points": 1.3,
+   "stem": "Tarixiy shaxsni aniqlang.\nU kambagʻal fermer oilasida oʻsgan, oilasining moddiy ahvoli ogʻir boʻlgani uchun maktabda bir yilcha oʻqigan. Respublikachilar partiyasi uni prezidentlikka nomzod qilib koʻrsatgan va u 1860-yilgi saylovda gʻalaba qozonib, AQSHning 16-prezidenti boʻlgan. Fuqarolar urushi davrida, 1862-yilda AQSH hududida qullikni bekor qilish toʻgʻrisidagi farmonni imzolagan, 1863-yilda «Qullarni ozod qilish toʻgʻrisida proklamatsiya»ni eʼlon qilgan. 1865-yilda Vashingtondagi teatrda otib oʻldirilgan.",
+   "items": null,
+   "options": {
+    "A": "Uilyam Makkinli",
+    "B": "Teodor Ruzvelt",
+    "C": "Avraam Linkoln",
+    "D": "Jon Kennedi"
+   },
+   "correct": "C",
+   "flags": [],
+   "verified": false,
+   "src_page": 3,
+   "topic": "jahon_yangi"
+  },
+  {
+   "no": 15,
+   "type": "single",
+   "points": 2.2,
+   "stem": "Quyidagilardan shayboniylar davrida Buxoro xonligida mavjud boʻlgan yer egaligi shakllarini toping.\n1) tumori;\n2) vaqf;\n3) suyurgʻol;\n4) jogir;\n5) tanho.",
+   "items": null,
+   "options": {
+    "A": "1, 2, 4",
+    "B": "2, 3, 5",
+    "C": "2, 3, 4",
+    "D": "1, 3, 5"
+   },
+   "correct": "B",
+   "flags": [],
+   "verified": false,
+   "src_page": 4,
+   "topic": "vatan_xonlik"
+  },
+  {
+   "no": 16,
+   "type": "matching",
+   "points": 2.2,
+   "stem": "Quyida berilgan atamalar va ularning izohi toʻgʻri moslashtirilgan javobni toping.",
+   "items": null,
+   "options": {
+    "A": "I-c, II-f, III-a, IV-e, V-g",
+    "B": "I-e, II-a, III-d, IV-c, V-g",
+    "C": "I-e, II-f, III-a, IV-c, V-b",
+    "D": "I-c, II-a, III-d, IV-e, V-b"
+   },
+   "correct": "D",
+   "flags": [],
+   "verified": false,
+   "src_page": 4,
+   "left": {
+    "I": "Yunker xoʻjaligi",
+    "II": "Kurfyurst",
+    "III": "Sinyoriya",
+    "IV": "Kardinal",
+    "V": "Doj"
+   },
+   "right": {
+    "a": "Germaniyada qirolni saylash vakolatiga ega boʻlgan 7 nafar imperiya knyazlari",
+    "b": "VIII–XVIII asrlarda Venetsiya respublikasining saylangan rahbari",
+    "c": "Yirik yer egalari boʻlgan nemis zodagonlari xususiy xoʻjaligining kapitalistik tarzda isloh qilingan shakli",
+    "d": "XIII–XIV asrlarda Italiya shahar-davlatlarida hokimiyat boshqaruvi tizimi va idorasi",
+    "e": "Katolik cherkovining Rim papasidan keyingi eng oliy ruhoniysi",
+    "f": "XV–XVII asrlarda Yevropada keng tarqalgan yelkanli kema",
+    "g": "Fransiyada qirol hokimiyati qoshidagi tabaqaviy-vakillik organi"
+   },
+   "topic": "atamalar"
+  },
+  {
+   "no": 17,
+   "type": "single",
+   "points": 2.2,
+   "stem": "Quyidagilardan qaysi shahar 1842-yilgi Nankin shartnomasiga koʻra xorijiy savdo uchun ochilgan portlar qatoriga kirgan?",
+   "items": null,
+   "options": {
+    "A": "Pekin",
+    "B": "Nankin",
+    "C": "Syan",
+    "D": "Fuchjou"
+   },
+   "correct": "D",
+   "flags": [],
+   "verified": false,
+   "src_page": 4,
+   "topic": "jahon_yangi"
+  },
+  {
+   "no": 18,
+   "type": "single",
+   "points": 3.2,
+   "stem": "Quyida keltirilgan tarixiy voqealar orasidan ENG KEYIN sodir boʻlgan voqeaning natijasi keltirilgan javobni toping.\n1) Hindistondagi sipohiylar qoʻzgʻoloni;\n2) Birinchi afyun urushi;\n3) Birinchi ingliz-afgʻon urushi;\n4) AQSHdagi fuqarolar urushi.",
+   "items": null,
+   "options": {
+    "A": "Xitoy Gonkong orolini Britaniyaga berdi",
+    "B": "Hindiston Britaniya toji mulkiga aylandi",
+    "C": "AQSHda yagona ichki bozor shakllandi",
+    "D": "Britaniya qoʻshinlari Afgʻonistondan chekindi"
+   },
+   "correct": "C",
+   "flags": [],
+   "verified": false,
+   "src_page": 5,
+   "topic": "jahon_yangi"
+  },
+  {
+   "no": 19,
+   "type": "matching",
+   "points": 3.2,
+   "stem": "Quyida berilgan olimlar va ularning ixtirolari toʻgʻri moslashtirilgan javobni toping.",
+   "items": null,
+   "options": {
+    "A": "I-b, II-c, III-a, IV-d",
+    "B": "I-b, II-c, III-f, IV-e",
+    "C": "I-c, II-b, III-f, IV-d",
+    "D": "I-c, II-b, III-a, IV-e"
+   },
+   "correct": "A",
+   "flags": [],
+   "verified": false,
+   "src_page": 5,
+   "left": {
+    "I": "Ch. Bebbij",
+    "II": "G. Markoni",
+    "III": "D. Mendeleyev",
+    "IV": "A. Vilm"
+   },
+   "right": {
+    "a": "Fransuz olimlaridan mustaqil ravishda tutunsiz poroxning sirini topgan",
+    "b": "Dasturlanadigan analitik hisoblash mashinasi loyihasini yaratgan",
+    "c": "Radiosignallarni uzoq masofalarga uzatishga qodir qurilmaga patent olgan (1897)",
+    "d": "Yengil va mustahkam alyuminiy qotishmasi – duralyuminni ixtiro qilgan",
+    "e": "Dunyoda birinchi marta radiotelegramma uzatgan (1896)",
+    "f": "Yangi portlovchi modda – dinamitni yaratgan"
+   },
+   "topic": "jahon_yangi"
+  },
+  {
+   "no": 20,
+   "type": "matching",
+   "points": 3.2,
+   "stem": "Quyida berilgan atamalar va ularning izohi toʻgʻri moslashtirilgan javobni toping.",
+   "items": null,
+   "options": {
+    "A": "I-c, II-d, III-b, IV-e, V-a",
+    "B": "I-c, II-b, III-d, IV-a, V-e",
+    "C": "I-g, II-b, III-d, IV-e, V-a",
+    "D": "I-g, II-d, III-b, IV-a, V-e"
+   },
+   "correct": "B",
+   "flags": [],
+   "verified": false,
+   "src_page": 6,
+   "left": {
+    "I": "Integratsiya",
+    "II": "Logistika",
+    "III": "Globallashuv",
+    "IV": "Subsidiya",
+    "V": "Restrukturizatsiya"
+   },
+   "right": {
+    "a": "Davlat yoki boshqa biron-bir muassasa tomonidan boshqa davlat, muassasa, alohida shaxsga koʻrsatiladigan moliyaviy yoki moddiy yordam",
+    "b": "Tovarlar, yuklar va shu kabilarni bir hududdan boshqasiga yetkazib berish tizimini tashkil qilish",
+    "c": "Suveren davlatlar oʻrtasida tovarlar, xizmatlar, moliya, investitsiya va ishchi kuchi erkin harakatlanadigan iqtisodiy kenglikni tashkil qilish maqsadida birlashish jarayoni",
+    "d": "Jahon mamlakatlarining iqtisodiy, siyosiy, madaniy va diniy jihatdan birlashishi yoki yaqinlashishi jarayoni",
+    "e": "Qarz yoki kreditni toʻlash shartlarini qayta koʻrib chiqish va oʻzgartirish",
+    "f": "Korxona (birlashma)larning faoliyat sohalari va ishlab chiqaradigan mahsulotlari turining kengayishi, yangilanib turishi",
+    "g": "Milliy valyutaning chet el valyutalariga nisbatan rasmiy qadrsizlantirilishi"
+   },
+   "topic": "atamalar"
+  },
+  {
+   "no": 21,
+   "type": "venn",
+   "points": 1.3,
+   "stem": "Quyida berilgan maʼlumotlarni tahlil qilib, Eyler-Venn diagrammasiga mos keladigan javobni aniqlang.\nXX asrning ikkinchi yarmi – XXI asr boshlari. I — Saudiya Arabistoni; II — Quvayt; III — ikkalasiga ham tegishli.\na) 1961-yilda toʻliq mustaqillikka erishgan;\nb) podshoh Abdulloh davrida Jahon savdo tashkilotiga aʼzo boʻlgan;\nc) 1960-yilda tuzilgan OPEK tashkilotining asoschilaridan biri boʻlgan;\nd) pul birligi – dinor;\ne) 1971-yilda mustaqillikka erishgan;\nf) 1990-yillarda mamlakat tarixidagi birinchi konstitutsiya qabul qilingan;\ng) Janubi-gʻarbiy Osiyoda joylashgan;\nh) pul birligi – rial;\ni) 1990-yilda Iroq tomonidan bosib olinib, 1991-yilda xalqaro koalitsiya tomonidan ozod qilingan.",
+   "items": null,
+   "options": {
+    "A": "I – c, f, i; II – d, e, g; III – b, h",
+    "B": "I – b, f, h; II – a, d, i; III – c, g",
+    "C": "I – b, d, e; II – a, f, i; III – c, g",
+    "D": "I – c, d, i; II – f, g, h; III – b, e"
+   },
+   "correct": "B",
+   "flags": [],
+   "verified": false,
+   "src_page": 7,
+   "topic": "jahon_eng_yangi"
+  },
+  {
+   "no": 22,
+   "type": "image",
+   "points": 2.2,
+   "stem": "1960-yil tarixga «Afrika yili» sifatida kirgan. Xaritada shu yili mustaqillikka erishgan davlatlar qaysi raqamlar bilan belgilangan?\nAfrika, XX asrning ikkinchi yarmi.",
+   "items": null,
+   "options": {
+    "A": "1, 3, 5",
+    "B": "2, 3, 4",
+    "C": "1, 2, 5",
+    "D": "3, 4, 5"
+   },
+   "correct": "A",
+   "flags": [],
+   "verified": false,
+   "src_page": 8,
+   "image": "/exam-img/v37_q22_img.png",
+   "topic": "jahon_eng_yangi"
+  },
+  {
+   "no": 23,
+   "type": "single",
+   "points": 2.2,
+   "stem": "1999-yilda Yevropa Ittifoqiga nechta davlat aʼzo boʻlgan?",
+   "items": null,
+   "options": {
+    "A": "9 ta",
+    "B": "12 ta",
+    "C": "15 ta",
+    "D": "25 ta"
+   },
+   "correct": "C",
+   "flags": [],
+   "verified": false,
+   "src_page": 8,
+   "topic": "jahon_eng_yangi"
+  },
+  {
+   "no": 24,
+   "type": "single",
+   "points": 1.3,
+   "stem": "1875-yilgi shartnomaga koʻra Qoʻqon xonligining Sirdaryo oʻng sohilidagi yerlarida tashkil qilingan Namangan boʻlimiga kim boshliq etib tayinlangan?",
+   "items": null,
+   "options": {
+    "A": "K. P. Kaufman",
+    "B": "M. G. Chernyayev",
+    "C": "G. A. Kolpakovskiy",
+    "D": "M. D. Skobelev"
+   },
+   "correct": "D",
+   "flags": [],
+   "verified": false,
+   "src_page": 8,
+   "topic": "vatan_xonlik"
+  },
+  {
+   "no": 25,
+   "type": "single",
+   "points": 1.3,
+   "stem": "Quyidagi qaysi qadriyat 2009-yilda YUNESKOning insoniyat nomoddiy madaniy merosi roʻyxatiga kiritilgan?",
+   "items": null,
+   "options": {
+    "A": "Shashmaqom",
+    "B": "Navroʻz",
+    "C": "Askiya",
+    "D": "Lazgi"
+   },
+   "correct": "B",
+   "flags": [],
+   "verified": false,
+   "src_page": 8,
+   "topic": "vatan_xx"
+  },
+  {
+   "no": 26,
+   "type": "single",
+   "points": 2.2,
+   "stem": "Oʻzbekiston Respublikasi Prezidenti Shavkat Mirziyoyev Yevropa davlatlariga ilk tashrifini qaysi davlatdan boshlagan?",
+   "items": null,
+   "options": {
+    "A": "Fransiya",
+    "B": "Germaniya",
+    "C": "Italiya",
+    "D": "Vengriya"
+   },
+   "correct": "A",
+   "flags": [],
+   "verified": false,
+   "src_page": 8,
+   "topic": "vatan_xx"
+  },
+  {
+   "no": 27,
+   "type": "single",
+   "points": 2.2,
+   "stem": "Oʻzbekiston Respublikasi Qurolli Kuchlarining Sharqiy harbiy okrugi qaysi hududlarni qamrab olgan?",
+   "items": null,
+   "options": {
+    "A": "Andijon, Namangan, Fargʻona viloyatlari",
+    "B": "Samarqand, Jizzax, Sirdaryo viloyatlari",
+    "C": "Buxoro, Navoiy, Qashqadaryo, Surxondaryo viloyatlari",
+    "D": "Qoraqalpogʻiston Respublikasi, Xorazm viloyati"
+   },
+   "correct": "A",
+   "flags": [],
+   "verified": false,
+   "src_page": 9,
+   "topic": "vatan_xx"
+  },
+  {
+   "no": 28,
+   "type": "single",
+   "points": 1.3,
+   "stem": "Movarounnahrda Muqanna boshchiligidagi qoʻzgʻolon davom etgan yillarda sodir boʻlgan voqeani aniqlang.",
+   "items": null,
+   "options": {
+    "A": "Puate yaqinidagi jangda franklarning arablar yurishini toʻxtatishi",
+    "B": "Ronseval darasidagi jangda graf Rolandning halok boʻlishi",
+    "C": "Buyuk Karlning Rimda imperator deb eʼlon qilinishi",
+    "D": "Rofe ibn Lays boshchiligida xalifalikka qarshi qoʻzgʻolon koʻtarilishi"
+   },
+   "correct": "B",
+   "flags": [],
+   "verified": false,
+   "src_page": 9,
+   "topic": "aralash"
+  },
+  {
+   "no": 29,
+   "type": "single",
+   "points": 1.3,
+   "stem": "Quyida berilgan maʼlumotga mos yakuniy xulosa (toʻgʻri/notoʻgʻri) keltirilgan javobni toping.",
+   "items": null,
+   "options": {
+    "A": "1873-yilgi Gandimiyon shartnomasiga koʻra Xiva xonligi Rossiya imperiyasining protektoratiga aylantirilgan – NOTOʻGʻRI",
+    "B": "Qoʻqon xonligi tugatilgach, uning hududida Turkiston general-gubernatorligi tarkibidagi Sirdaryo viloyati tashkil qilingan – TOʻGʻRI",
+    "C": "Aleksandr II tasdiqlagan «Turkiston viloyatini idora qilish toʻgʻrisidagi Muvaqqat Nizom»ga koʻra viloyat boshqaruvi harbiy gubernatorga topshirilgan – NOTOʻGʻRI",
+    "D": "Poʻlatxon qoʻzgʻolonini bostirish uchun Andijonga general M. Skobelev boshchiligidagi qoʻshin yuborilgan – TOʻGʻRI"
+   },
+   "correct": "D",
+   "flags": [],
+   "verified": false,
+   "src_page": 9,
+   "topic": "vatan_xonlik"
+  },
+  {
+   "no": 30,
+   "type": "single",
+   "points": 2.2,
+   "stem": "Abu Ali Hasan at-Tusiyga «Nizomulmulk» («davlat tartibi») unvonini bergan saljuqiy sultonni aniqlang.",
+   "items": null,
+   "options": {
+    "A": "Tugʻrulbek",
+    "B": "Alp Arslon",
+    "C": "Barkiyoruq",
+    "D": "Sulton Sanjar"
+   },
+   "correct": "B",
+   "flags": [],
+   "verified": false,
+   "src_page": 9,
+   "topic": "jahon_orta"
+  },
+  {
+   "no": 31,
+   "type": "single",
+   "points": 2.2,
+   "stem": "681-yilda Bolqon yarimorolida tashkil topgan Bulgʻor (Birinchi Bolgar) podsholigiga asos solgan hukmdorni aniqlang.",
+   "items": null,
+   "options": {
+    "A": "Simeon",
+    "B": "Asparux",
+    "C": "Asen",
+    "D": "Stefan Dushan"
+   },
+   "correct": "B",
+   "flags": [],
+   "verified": false,
+   "src_page": 9,
+   "topic": "jahon_orta"
+  },
+  {
+   "no": 32,
+   "type": "chronology",
+   "points": 1.3,
+   "stem": "Quyidagi tarixiy voqealar toʻgʻri xronologik ketma-ketlikda koʻrsatilgan javobni toping.",
+   "items": [
+    "Ikkinchi afyun urushi;",
+    "Toshkentda Koʻkaldosh madrasasining qurilishi;",
+    "Janubiy Afrikada ingliz-bur urushi;",
+    "Toshkentda Baroqxon madrasasining qurilishi;",
+    "Birinchi afyun urushi;",
+    "Yaponiyada Meydzi islohotlarining boshlanishi."
+   ],
+   "options": {
+    "A": "4, 2, 5, 1, 6, 3",
+    "B": "2, 4, 5, 1, 3, 6",
+    "C": "4, 2, 1, 5, 6, 3",
+    "D": "2, 4, 5, 6, 1, 3"
+   },
+   "correct": "A",
+   "flags": [],
+   "verified": false,
+   "src_page": 9,
+   "topic": "aralash"
+  },
+  {
+   "no": "33-35",
+   "type": "block_matching",
+   "stem": "33‒35-test topshiriqlariga mos keluvchi javoblarni (A-F) javob variantlaridan tanlang.",
+   "shared_options": {
+    "A": {
+     "text": "Rossiya"
+    },
+    "B": {
+     "text": "Argentina"
+    },
+    "C": {
+     "text": "Xitoy"
+    },
+    "D": {
+     "text": "Germaniya"
+    },
+    "E": {
+     "text": "Braziliya"
+    },
+    "F": {
+     "text": "Yaponiya"
+    }
+   },
+   "questions": [
+    {
+     "no": 33,
+     "points": 2.2,
+     "stem": "Birinchi jahon urushi davrida, 1917-yilda qaysi davlatda monarxiya agʻdarilgan?",
+     "correct": "A"
+    },
+    {
+     "no": 34,
+     "points": 2.2,
+     "stem": "Qaysi davlatda 1876-yilda immigratsiya va kolonizatsiya toʻgʻrisida qonun qabul qilingan?",
+     "correct": "B"
+    },
+    {
+     "no": 35,
+     "points": 2.2,
+     "stem": "Rossiya 1689-yilda qaysi davlat bilan Nerchinsk shartnomasini tuzgan?",
+     "correct": "C"
+    }
+   ],
+   "flags": [],
+   "verified": false,
+   "src_page": 10,
+   "topic": "aralash"
+  },
+  {
+   "no": 36,
+   "type": "open",
+   "stem": "Mil. avv. VIII–VII asrlarda Ossuriya podsholigi Old Osiyodagi eng qudratli davlatga aylandi: uning qoʻshinlari har yili yangi yerlarni zabt etishga otlangan, boʻysundirilgan xalqlar Ossuriya hukmdoriga katta oʻlpon toʻlagan.",
+   "parts": [
+    {
+     "label": "a",
+     "prompt": "qaysi Ossuriya podshosi hukmronligi yillarida Nineviyada sopol taxtachalardan iborat yirik kutubxona jamlangan?",
+     "points": 1.1,
+     "kind": "text",
+     "accepted": [
+      "Ashshurbanipal",
+      "Ashurbanipal"
+     ]
+    },
+    {
+     "label": "b",
+     "prompt": "mil. avv. VIII asrning ikkinchi yarmida kim harbiy islohot oʻtkazib, Ossuriyada doimiy qoʻshin tuzgan?",
+     "points": 1.1,
+     "kind": "text",
+     "accepted": [
+      "Tiglatpalasar III",
+      "Tiglatpalasar"
+     ]
+    }
+   ],
+   "flags": [],
+   "verified": false,
+   "src_page": 10,
+   "topic": "jahon_qadimgi"
+  },
+  {
+   "no": 37,
+   "type": "open",
+   "stem": "XIX asr oxiri – XX asr boshlarida Hindiston madaniyati koʻp ming yillik anʼanalarini davom ettirdi, ayni paytda adabiyot, tasviriy sanʼat kabi sohalar tez zamonaviylashib bordi.",
+   "parts": [
+    {
+     "label": "a",
+     "prompt": "hind adabiyotining qaysi yirik namoyandasi 1913-yilda adabiyot sohasida Nobel mukofotiga sazovor boʻlgan?",
+     "points": 1.5,
+     "kind": "text",
+     "accepted": [
+      "Rabindranat Thakur",
+      "Rabindranat Tagor",
+      "Thakur",
+      "Tagor"
+     ]
+    },
+    {
+     "label": "b",
+     "prompt": "ushbu shoir qaysi turkum sheʼrlari uchun Nobel mukofotini olgan?",
+     "points": 1.7,
+     "kind": "text",
+     "accepted": [
+      "«Gitanjali»",
+      "Gitanjali"
+     ]
+    }
+   ],
+   "flags": [],
+   "verified": false,
+   "src_page": 10,
+   "topic": "jahon_yangi"
+  },
+  {
+   "no": 38,
+   "type": "open",
+   "stem": "Qadim zamonlardan boshlab Apennin yarimorolida turli qabilalar yashagan. Ularning koʻpchiligi – lotinlar, samniylar, sabinlar – italiklar deb atalgan.",
+   "parts": [
+    {
+     "label": "a",
+     "prompt": "etrusklar Apennin yarimorolining qaysi qismida yashagan?",
+     "points": 1.5,
+     "kind": "text",
+     "accepted": [
+      "shimoli-gʻarbiy qismida",
+      "shimoli-gʻarbiy"
+     ]
+    },
+    {
+     "label": "b",
+     "prompt": "mil. avv. 390-yilda qaysi qabilalar shimoldan bostirib kirib, Rim shahrini egallagan va talagan?",
+     "points": 1.7,
+     "kind": "text",
+     "accepted": [
+      "gallar"
+     ]
+    }
+   ],
+   "flags": [],
+   "verified": false,
+   "src_page": 10,
+   "topic": "jahon_qadimgi"
+  },
+  {
+   "no": 39,
+   "type": "open",
+   "stem": "1932-yilda mustaqillikka erishgan Iroq koʻp jihatdan Buyuk Britaniyaga bogʻliq boʻlib qolaverdi. 1958-yilda davlat toʻntarishi natijasida qirol Feysal II, valiahd Abdulilloh, qirol oilasi aʼzolari va koʻp yillik bosh vazir Nuri as-Said oʻldirildi.",
+   "parts": [
+    {
+     "label": "a",
+     "prompt": "1958-yilda kimlar boshchiligida Iroqda davlat toʻntarishi uyushtirilgan?",
+     "points": 1.5,
+     "kind": "text",
+     "accepted": [
+      "Abdul Karim Qosim, Abdul Salim Aref",
+      "Qosim, Aref"
+     ]
+    },
+    {
+     "label": "b",
+     "prompt": "1968-yilgi navbatdagi davlat toʻntarishidan soʻng Iroqda kim prezident boʻlgan?",
+     "points": 1.7,
+     "kind": "text",
+     "accepted": [
+      "Ahmad Hasan al-Bakr",
+      "al-Bakr"
+     ]
+    }
+   ],
+   "flags": [],
+   "verified": false,
+   "src_page": 11,
+   "topic": "jahon_eng_yangi"
+  },
+  {
+   "no": 40,
+   "type": "open",
+   "stem": "720-yilda Sugʻd ixshidi Gʻurak va Panjikent hokimi Divashtich boshchiligida arablarga qarshi qoʻzgʻolon boshlandi. Sugʻdliklarga yordam berish uchun Yettisuvdan turk lashkarlari ham yetib kelgan.",
+   "parts": [
+    {
+     "label": "a",
+     "prompt": "qoʻzgʻolon boshlangan paytda Xurosonda kim noiblik qilgan?",
+     "points": 1.1,
+     "kind": "text",
+     "accepted": [
+      "Said ibn Abdulaziz",
+      "Said"
+     ]
+    },
+    {
+     "label": "b",
+     "prompt": "ushbu noib qaysi umaviy xalifa davrida Xurosonga tayinlangan?",
+     "points": 1.1,
+     "kind": "text",
+     "accepted": [
+      "Yazid II"
+     ]
+    }
+   ],
+   "flags": [],
+   "verified": false,
+   "src_page": 11,
+   "topic": "vatan_orta"
+  },
+  {
+   "no": 41,
+   "type": "open",
+   "stem": "1973-yil 1-yanvarda uzoq muzokaralardan soʻng Buyuk Britaniya Yevropa iqtisodiy hamjamiyatiga (YIH) aʼzo boʻldi.",
+   "parts": [
+    {
+     "label": "a",
+     "prompt": "Buyuk Britaniya Hamjamiyatga qoʻshilgan paytda mamlakatda kim bosh vazir boʻlgan?",
+     "points": 1.1,
+     "kind": "text",
+     "accepted": [
+      "Edvard Xit",
+      "Xit"
+     ]
+    },
+    {
+     "label": "b",
+     "prompt": "Buyuk Britaniya bilan bir kunda Hamjamiyatga yana qaysi ikki davlat qoʻshilgan?",
+     "points": 1.1,
+     "kind": "text",
+     "accepted": [
+      "Daniya, Irlandiya"
+     ]
+    }
+   ],
+   "flags": [],
+   "verified": false,
+   "src_page": 11,
+   "topic": "jahon_eng_yangi"
+  },
+  {
+   "no": 42,
+   "type": "open",
+   "stem": "XVIII asr boshida Buxoro xonligida Abulfayzxon hokimiyati zaiflashdi. Kenagas qabilasidan chiqqan Ibrohimbiy Urgut va Miyonqol hokimlari bilan til biriktirib, poytaxti Samarqand boʻlgan davlat tuzdi va XVIII asrning 20-yillari boshida kuyovi Rajab Sultonni Samarqandda xon deb eʼlon qildi.",
+   "parts": [
+    {
+     "label": "a",
+     "prompt": "Ibrohimbiy qaysi viloyatning hokimi boʻlgan?",
+     "points": 1.1,
+     "kind": "text",
+     "accepted": [
+      "Shahrisabz"
+     ]
+    },
+    {
+     "label": "b",
+     "prompt": "1725-yilda Rajab Sulton va Abulfayzxon qoʻshinlari oʻrtasidagi hal qiluvchi jang qayerda boʻlib oʻtgan?",
+     "points": 1.1,
+     "kind": "text",
+     "accepted": [
+      "Vobkent"
+     ]
+    }
+   ],
+   "flags": [],
+   "verified": false,
+   "src_page": 11,
+   "topic": "vatan_xonlik"
+  },
+  {
+   "no": 43,
+   "type": "open",
+   "stem": "1917-yil noyabrda Toshkentda boʻlib oʻtgan Turkiston oʻlka Sovetlarining III syezdida sovet hukumati – Turkiston oʻlkasi Xalq Komissarlari Soveti tuzildi. 1918-yil aprelda esa RSFSR tarkibida Turkiston ASSR tashkil etildi.",
+   "parts": [
+    {
+     "label": "a",
+     "prompt": "Turkiston oʻlkasi Xalq Komissarlari Sovetining raisi lavozimini kim egallagan?",
+     "points": 1.1,
+     "kind": "text",
+     "accepted": [
+      "Fyodor Kolesov",
+      "Kolesov"
+     ]
+    },
+    {
+     "label": "b",
+     "prompt": "Turkiston ASSR tarkibiga qaysi viloyatlar kirgan? (ikkitasini yozing)",
+     "points": 1.1,
+     "kind": "text",
+     "accepted": [
+      "Sirdaryo, Fargʻona",
+      "Sirdaryo, Samarqand",
+      "Sirdaryo, Yettisuv",
+      "Sirdaryo, Kaspiyorti",
+      "Fargʻona, Samarqand",
+      "Fargʻona, Yettisuv",
+      "Fargʻona, Kaspiyorti",
+      "Samarqand, Yettisuv",
+      "Samarqand, Kaspiyorti",
+      "Yettisuv, Kaspiyorti"
+     ]
+    }
+   ],
+   "flags": [],
+   "verified": false,
+   "src_page": 12,
+   "topic": "vatan_xx"
+  },
+  {
+   "no": 44,
+   "type": "open",
+   "stem": "XVII asrda Angliya Shimoliy Amerikaning sharqiy qirgʻoqlarida mustamlaka manzilgohlari tashkil qila boshladi. 1616–1619-yillarda hindular orasida tarqalgan yuqumli kasallik (epidemiya) tufayli bu yerlardagi ayrim joylar butunlay boʻshab qolgan.",
+   "parts": [
+    {
+     "label": "a",
+     "prompt": "1620-yilda epidemiya tufayli boʻshab qolgan joyda qaysi manzilgoh paydo boʻlgan?",
+     "points": 1.1,
+     "kind": "text",
+     "accepted": [
+      "Plimut"
+     ]
+    },
+    {
+     "label": "b",
+     "prompt": "ushbu manzilgoh paydo boʻlgan paytda Angliyada qaysi qirol hukmronlik qilgan?",
+     "points": 1.1,
+     "kind": "text",
+     "accepted": [
+      "Yakov I Styuart",
+      "Yakov I"
+     ]
+    }
+   ],
+   "flags": [],
+   "verified": false,
+   "src_page": 12,
+   "topic": "jahon_yangi"
+  },
+  {
+   "no": 45,
+   "type": "open",
+   "stem": "2002-yil 28-fevralda Markaziy Osiyo davlatlari rahbarlari mintaqaviy hamkorlikni chuqurlashtirish maqsadida yangi tashkilot – Markaziy Osiyo Hamkorligi (MOH) tashkilotini tuzishga kelishdilar. 2005-yilda bu tashkilot Yevrosiyo iqtisodiy hamjamiyati (YevrOIH) bilan birlashtirildi.",
+   "parts": [
+    {
+     "label": "a",
+     "prompt": "MOH tashkilotini taʼsis etish toʻgʻrisidagi shartnoma qaysi shaharda imzolangan?",
+     "points": 1.1,
+     "kind": "text",
+     "accepted": [
+      "Almati"
+     ]
+    },
+    {
+     "label": "b",
+     "prompt": "MOH va YevrOIHni birlashtirish kimning tashabbusi bilan amalga oshirilgan?",
+     "points": 1.1,
+     "kind": "text",
+     "accepted": [
+      "Islom Karimov",
+      "Karimov"
+     ]
+    }
+   ],
+   "flags": [],
+   "verified": false,
+   "src_page": 12,
+   "topic": "vatan_xx"
+  }
+ ]
+}
