@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """v18 — «Milliy sertifikat» (tarix), 2024-yil 7-aprel imtihonida tushgan savollar (to'plovchi: J. Boltayev, TESTLIDER).
 scripts/testlider.py bilan matnli PDF'dan avtomatik olingan va qo'lda tekshirilgan qoralama; kalit — manbadagi
-sariq marker (33–35: rangli juftlar), ochiq savollar — manbadagi "Javob" lar. Haftalik mock varianti (hidden=True).
+sariq marker (33–35: rangli juftlar), ochiq savollar — manbadagi "Javob" lar. Hamma uchun ochiq variant.
 Manbada ballar ko'rsatilmagan: standart milliy sertifikat ballari (STD_POINTS). Mavzular taxminiy.
 Ishga tushirish: python3 scripts/build_v18.py [PDF yo'li]  (PDF berilsa rasmlar qayta qirqiladi)"""
 import sys
@@ -115,4 +115,4 @@ Q.append(op(45, 'Ikkinchi jahon urushi yillarida oʻzbekistonliklar Yevropani fa
 
 TOPICS = {'1': 'jahon_qadimgi', '2': 'jahon_qadimgi', '3': 'jahon_orta', '4': 'jahon_yangi', '5': 'atamalar', '6': 'atamalar', '7': 'vatan_xx', '8': 'vatan_orta', '9': 'jahon_yangi', '10': 'vatan_xonlik', '11': 'vatan_xonlik', '12': 'vatan_xx', '13': 'vatan_xx', '14': 'vatan_xx', '15': 'jahon_yangi', '16': 'vatan_xx', '17': 'vatan_xx', '18': 'aralash', '19': 'aralash', '20': 'jahon_eng_yangi', '21': 'jahon_orta', '22': 'jahon_qadimgi', '23': 'jahon_yangi', '24': 'jahon_qadimgi', '25': 'vatan_xonlik', '26': 'jahon_eng_yangi', '27': 'vatan_orta', '28': 'vatan_orta', '29': 'jahon_yangi', '30': 'jahon_eng_yangi', '31': 'jahon_yangi', '32': 'vatan_xx', '33-35': 'aralash', '36': 'jahon_orta', '37': 'jahon_yangi', '38': 'vatan_xonlik', '39': 'vatan_xonlik', '40': 'vatan_orta', '41': 'jahon_eng_yangi', '42': 'jahon_eng_yangi', '43': 'vatan_xonlik', '44': 'vatan_orta', '45': 'vatan_xx'}
 
-write('v18', SOURCE, Q, TOPICS, "Manbada ballar ko'rsatilmagan — standart milliy sertifikat ballari.", hidden=True)
+write('v18', SOURCE, Q, TOPICS, "Manbada ballar ko'rsatilmagan — standart milliy sertifikat ballari.")

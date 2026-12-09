@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """v39 — «Milliy sertifikat» (tarix), 2026-yil 31-oktyabr, 3-smena imtihonida tushgan savollar (to'plovchi: J. Boltayev, TESTLIDER).
 scripts/testlider.py bilan matnli PDF'dan avtomatik olingan va qo'lda tekshirilgan qoralama; kalit — manbadagi
-sariq marker (33–35: rangli juftlar), ochiq savollar — manbadagi "Javob" lar. Haftalik mock varianti (hidden=True).
+sariq marker (33–35: rangli juftlar), ochiq savollar — manbadagi "Javob" lar. Hamma uchun ochiq variant.
 Manbada ballar ko'rsatilmagan: standart milliy sertifikat ballari (STD_POINTS). Mavzular taxminiy.
 Ishga tushirish: python3 scripts/build_v39.py [PDF yo'li]  (PDF berilsa rasmlar qayta qirqiladi)"""
 import sys
@@ -93,4 +93,4 @@ Q.append(op(45, 'Oʻzbekistondagi Maydanak baland togʻ observatoriyasi noyob as
 
 TOPICS = {'1': 'jahon_qadimgi', '2': 'jahon_qadimgi', '3': 'vatan_orta', '4': 'vatan_xonlik', '5': 'jahon_qadimgi', '6': 'vatan_orta', '7': 'vatan_orta', '8': 'jahon_yangi', '9': 'jahon_orta', '10': 'vatan_orta', '11': 'vatan_orta', '12': 'vatan_xonlik', '13': 'vatan_xonlik', '14': 'vatan_xonlik', '15': 'jahon_orta', '16': 'jahon_orta', '17': 'vatan_orta', '18': 'jahon_eng_yangi', '19': 'jahon_yangi', '20': 'vatan_xonlik', '21': 'vatan_xonlik', '22': 'atamalar', '23': 'jahon_yangi', '24': 'jahon_eng_yangi', '25': 'jahon_yangi', '26': 'vatan_xx', '27': 'vatan_xx', '28': 'jahon_eng_yangi', '29': 'vatan_xx', '30': 'jahon_eng_yangi', '31': 'vatan_xx', '32': 'jahon_eng_yangi', '33-35': 'aralash', '36': 'jahon_orta', '37': 'vatan_orta', '38': 'jahon_eng_yangi', '39': 'vatan_orta', '40': 'vatan_xx', '41': 'jahon_yangi', '42': 'vatan_xx', '43': 'jahon_eng_yangi', '44': 'vatan_orta', '45': 'vatan_xx'}
 
-write('v39', SOURCE, Q, TOPICS, "Manbada ballar ko'rsatilmagan — standart milliy sertifikat ballari.", hidden=True)
+write('v39', SOURCE, Q, TOPICS, "Manbada ballar ko'rsatilmagan — standart milliy sertifikat ballari.")

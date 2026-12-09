@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """v31 — «Milliy sertifikat» (tarix), 2026-yil 17-yanvar imtihonida tushgan savollar (to'plovchi: J. Boltayev, TESTLIDER).
 scripts/testlider.py bilan matnli PDF'dan avtomatik olingan va qo'lda tekshirilgan qoralama; kalit — manbadagi
-sariq marker (33–35: rangli juftlar), ochiq savollar — manbadagi "Javob" lar. Haftalik mock varianti (hidden=True).
+sariq marker (33–35: rangli juftlar), ochiq savollar — manbadagi "Javob" lar. Hamma uchun ochiq variant.
 Manbada ballar ko'rsatilmagan: standart milliy sertifikat ballari (STD_POINTS). Mavzular taxminiy.
 Ishga tushirish: python3 scripts/build_v31.py [PDF yo'li]  (PDF berilsa rasmlar qayta qirqiladi)"""
 import sys
@@ -118,4 +118,4 @@ Q.append(op(45, 'Abdullaxon II hukmronligi davrida Buxoro xonligida sugʻorish i
 
 TOPICS = {'1': 'jahon_qadimgi', '2': 'jahon_qadimgi', '3': 'jahon_orta', '4': 'jahon_yangi', '5': 'atamalar', '6': 'atamalar', '7': 'jahon_eng_yangi', '8': 'vatan_orta', '9': 'vatan_orta', '10': 'jahon_orta', '11': 'vatan_xonlik', '12': 'vatan_xx', '13': 'jahon_yangi', '14': 'vatan_xx', '15': 'jahon_orta', '16': 'vatan_xx', '17': 'vatan_orta', '18': 'vatan_xonlik', '19': 'vatan_xonlik', '20': 'vatan_orta', '21': 'jahon_eng_yangi', '22': 'jahon_eng_yangi', '23': 'aralash', '24': 'aralash', '25': 'aralash', '26': 'jahon_orta', '27': 'jahon_yangi', '28': 'jahon_eng_yangi', '29': 'vatan_xx', '30': 'vatan_xonlik', '31': 'vatan_xonlik', '32': 'jahon_orta', '33-35': 'jahon_yangi', '36': 'jahon_orta', '37': 'jahon_yangi', '38': 'jahon_eng_yangi', '39': 'vatan_orta', '40': 'vatan_orta', '41': 'vatan_xonlik', '42': 'vatan_xx', '43': 'vatan_xonlik', '44': 'jahon_eng_yangi', '45': 'vatan_xonlik'}
 
-write('v31', SOURCE, Q, TOPICS, "Manbada ballar ko'rsatilmagan — standart milliy sertifikat ballari.", hidden=True)
+write('v31', SOURCE, Q, TOPICS, "Manbada ballar ko'rsatilmagan — standart milliy sertifikat ballari.")

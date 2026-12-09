@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """v32 — «Milliy sertifikat» (tarix), 2026-yil 18-yanvar imtihonida tushgan savollar (to'plovchi: J. Boltayev, TESTLIDER).
 scripts/testlider.py bilan matnli PDF'dan avtomatik olingan va qo'lda tekshirilgan qoralama; kalit — manbadagi
-sariq marker (33–35: rangli juftlar), ochiq savollar — manbadagi "Javob" lar. Haftalik mock varianti (hidden=True).
+sariq marker (33–35: rangli juftlar), ochiq savollar — manbadagi "Javob" lar. Hamma uchun ochiq variant.
 Manbada ballar ko'rsatilmagan: standart milliy sertifikat ballari (STD_POINTS). Mavzular taxminiy.
 Ishga tushirish: python3 scripts/build_v32.py [PDF yo'li]  (PDF berilsa rasmlar qayta qirqiladi)"""
 import sys
@@ -117,4 +117,4 @@ Q.append(op(45, 'Shayboniylar davrida Movarounnahrda pul muomalasida oltin, kumu
 
 TOPICS = {'1': 'jahon_qadimgi', '2': 'jahon_qadimgi', '3': 'jahon_orta', '4': 'jahon_eng_yangi', '5': 'atamalar', '6': 'atamalar', '7': 'vatan_orta', '8': 'jahon_qadimgi', '9': 'vatan_orta', '10': 'jahon_orta', '11': 'vatan_orta', '12': 'vatan_xx', '13': 'jahon_orta', '14': 'vatan_xx', '15': 'jahon_orta', '16': 'vatan_xonlik', '17': 'vatan_orta', '18': 'vatan_xonlik', '19': 'jahon_eng_yangi', '20': 'vatan_orta', '21': 'vatan_xx', '22': 'jahon_orta', '23': 'aralash', '24': 'aralash', '25': 'aralash', '26': 'jahon_eng_yangi', '27': 'jahon_yangi', '28': 'jahon_eng_yangi', '29': 'vatan_xx', '30': 'vatan_xonlik', '31': 'jahon_eng_yangi', '32': 'vatan_xonlik', '33-35': 'jahon_yangi', '36': 'jahon_orta', '37': 'jahon_yangi', '38': 'vatan_orta', '39': 'jahon_eng_yangi', '40': 'vatan_xx', '41': 'jahon_eng_yangi', '42': 'vatan_xonlik', '43': 'vatan_orta', '44': 'vatan_xonlik', '45': 'vatan_xonlik'}
 
-write('v32', SOURCE, Q, TOPICS, "Manbada ballar ko'rsatilmagan — standart milliy sertifikat ballari.", hidden=True)
+write('v32', SOURCE, Q, TOPICS, "Manbada ballar ko'rsatilmagan — standart milliy sertifikat ballari.")
