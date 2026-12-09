@@ -2,14 +2,14 @@
 import { useEffect, useState } from "react";
 import { api, type ParentsDto } from "@/lib/api-client";
 import { haptic, tg } from "@/lib/tg";
-import { IconChevronRight, IconShare } from "./icons";
+import { IconChevronRight, IconShare, NavFamily } from "./icons";
 import { Sheet } from "./Sheet";
 import { T } from "@/lib/i18n";
 
 const fmt = (d: string) => new Date(d).toLocaleDateString("ru-RU", { day: "2-digit", month: "2-digit", year: "numeric" });
 
 /** Profil: ota-onani bot hisobotiga ulash (havola), ulanganlar ro'yxati va uzish. */
-export function ParentsSection() {
+export function ParentsSection({ row = false }: { /** faqat qator (Profil ro'yxati ichida) */ row?: boolean } = {}) {
   const [d, setD] = useState<ParentsDto | null>(null);
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -34,6 +34,16 @@ export function ParentsSection() {
 
   return (
     <>
+      {row ? (
+        <button className="row with-icon" onClick={() => { haptic.tap(); setOpen(true); }}>
+          <span className="tile bg-green"><NavFamily /></span>
+          <span className="grow">
+            <span style={{ display: "block" }}>{T("Ota-ona hisoboti")}</span>
+            <span className="t-foot muted">{d?.parents.length ? T("Ulangan: {list}", { list: d.parents.map((p) => p.name).join(", ") }) : T("Har yakshanba botga haftalik hisobot")}</span>
+          </span>
+          <IconChevronRight className="chev" size={18} />
+        </button>
+      ) : (
       <section className="section">
         <h2 className="section-h">{T("Ota-ona hisoboti")}</h2>
         <div className="group">
@@ -47,6 +57,7 @@ export function ParentsSection() {
           </button>
         </div>
       </section>
+      )}
 
       {open && (
         <Sheet title={T("Ota-ona hisoboti")} onClose={() => { setOpen(false); setConfirm(null); setCopied(false); }}>
