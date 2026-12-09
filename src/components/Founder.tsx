@@ -184,6 +184,7 @@ export function FounderView({ onBack }: { onBack: () => void }) {
           {tab === "audience" && (
             <div className="cols">
               <div className="col">
+                <CustdevCard />
                 <Section title={T("Viloyat")}><Dist items={d.audience.region} limit={8} /></Section>
                 <Section title={T("Sinf")}><Dist items={d.audience.grade} /></Section>
               </div>
@@ -355,5 +356,26 @@ function Sources({ d }: { d: FounderDto }) {
         </Section>
       </div>
     </div>
+  );
+}
+
+/** CustDev: segmentlangan mijozlar bazasi + suhbat savollari Excel'i botga yuboriladi. */
+function CustdevCard() {
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState("");
+  const send = async () => {
+    haptic.tap(); setBusy(true); setMsg("");
+    try {
+      const r = await api.custdev();
+      haptic.success();
+      setMsg(T("Botga yuborildi: {n} kishi", { n: r.total }));
+    } catch (e) { setMsg(e instanceof Error ? T(e.message) : T("Xatolik")); haptic.warn(); }
+    finally { setBusy(false); }
+  };
+  return (
+    <Section title={T("CustDev ro'yxati")} hint={T("Foydalanuvchilar 4 segmentga ajratiladi (faol, bir marta sinagan, faqat start, ustozlar), suhbat savollari va jurnal bilan bitta Excel faylda.")}>
+      <button className="btn filled block" disabled={busy} onClick={send}>{busy ? T("Tayyorlanmoqda…") : T("Excel'ni botga yuborish")}</button>
+      {msg && <p className="t-foot muted" style={{ marginTop: 8 }}>{msg}</p>}
+    </Section>
   );
 }
