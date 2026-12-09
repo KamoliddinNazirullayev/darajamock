@@ -1,112 +1,131 @@
 "use client";
-import { useEffect, useState } from "react";
-import { api, type GoalDto, type GoalPlanItem } from "@/lib/api-client";
+import { useState } from "react";
+import { api, type BlitsOverview, type GoalDto, type GoalPlanItem } from "@/lib/api-client";
 import { TARGET_LEVELS } from "@/lib/profile";
 import { haptic } from "@/lib/tg";
 import { T } from "@/lib/i18n";
 import { Sheet } from "./Sheet";
-import { IconCheck, IconChevronRight } from "./icons";
+import { IconBolt, IconChevronRight } from "./icons";
 
 const fmtDay = (d: string) => d.split("-").reverse().join(".");
 const todayIso = () => new Date(Date.now() + 5 * 3600_000).toISOString().slice(0, 10);
 /** Reja bandi nomi: server o'zbekcha matni o'rniga id bo'yicha (tarjima uchun). */
-const planTitle = (p: GoalPlanItem, weak?: string) =>
-  p.id === "daily" ? T("Kunlik test") : p.id === "exam" ? T("To'liq mock imtihon") : weak ? `${T("Mashq")}: ${T(weak)}` : T("Mavzular bo'yicha mashq");
-const EMOJI: Record<GoalPlanItem["id"], string> = { daily: "🔥", exam: "📝", practice: "🎯" };
+export const planTitle = (p: GoalPlanItem, weak?: string) =>
+  p.id === "daily" ? T("Kunlik test") : p.id === "exam" ? T("To'liq imtihon") : weak ? `${T("Mashq")}: ${T(weak)}` : T("Mavzular bo'yicha mashq");
+export const PLAN_EMOJI: Record<GoalPlanItem["id"], string> = { daily: "🔥", exam: "📝", practice: "🎯" };
+
+/** Daraja nomi: "—" (C dan past) o'quvchiga tushunarli matn bilan. */
+export const levelName = (l: string | null | undefined) => (!l || l === "—" ? T("C dan past") : l);
 
 /**
- * Bosh sahifa: Maqsadim — maqsad daraja, imtihongacha kunlar, joriy (taxminiy) daraja va haftalik reja.
- * Maqsad yo'q bo'lsa — qo'yishga taklif.
+ * Bosh sahifa: "Darajam" — diagnostika, maqsad va imtihongacha sanoq bitta ixcham kartada.
+ * Batafsil (raqamlar, zaif mavzular, diagnostika, maqsadni o'zgartirish) — pastdan ochiladigan oynada.
  */
-export function GoalCard({ g: given, onGoal, onDaily, onPractice, onStart, onChanged }: {
-  /** Bosh sahifa ma'lumotni o'zi yuklasa (sanoq bilan umumiy) */ g?: GoalDto | null; onGoal?: (g: GoalDto) => void;
-  onDaily: () => void; onPractice: (topic: string | null) => void; onStart: () => void; onChanged?: (level: string | null) => void;
+export function LevelCard({ g, blits, onGoal, onBlits, onPractice, onChanged }: {
+  g: GoalDto | null; blits: BlitsOverview | null; onGoal: (g: GoalDto) => void;
+  onBlits: (resultId?: number) => void; onPractice: (topic: string | null) => void; onChanged?: (level: string | null) => void;
 }) {
-  const [own, setOwn] = useState<GoalDto | null>(null);
-  const [edit, setEdit] = useState(false);
-  useEffect(() => { if (given === undefined) api.goal().then(setOwn).catch(() => {}); }, [given]);
-  const g = given === undefined ? own : given;
-  const setG = (n: GoalDto) => { setOwn(n); onGoal?.(n); };
+  const [sheet, setSheet] = useState<"detail" | "edit" | null>(null);
   if (!g) return null;
-
-  const open = () => { haptic.tap(); setEdit(true); };
-  const sheet = edit && (
-    <GoalSheet g={g} onClose={() => setEdit(false)} onSaved={(n) => { setG(n); setEdit(false); onChanged?.(n.level); }} />
+  const tap = (f: () => void) => () => { haptic.tap(); f(); };
+  const edit = sheet === "edit" && (
+    <GoalSheet g={g} onClose={() => setSheet(null)} onSaved={(n) => { onGoal(n); setSheet(null); onChanged?.(n.level); }} />
   );
 
-  if (!g.level) {
+  // daraja hali noma'lum: diagnostikaga taklif
+  if (g.current === null || blits?.inProgress) {
+    const cont = !!blits?.inProgress;
     return (
       <>
-        <button className="goal goal-empty" onClick={open}>
-          <span className="goal-emoji">🎯</span>
+        <button className="lvl-card lvl-invite" onClick={tap(() => onBlits())}>
+          <span className="bc-icon"><IconBolt /></span>
           <span className="grow">
-            <b>{T("Maqsad qo'ying")}</b>
-            <span className="t-foot muted">{T("Daraja va imtihon kunini tanlang — haftalik reja tuzib beramiz")}</span>
+            <span className="lvl-eyebrow">{cont ? T("Davom etmoqda") : T("5 daqiqalik diagnostika")}</span>
+            <b className="lvl-invite-t">{cont ? T("Diagnostikani davom ettiring") : T("Darajangizni bilib oling")}</b>
+            <span className="t-foot muted">{g.level ? T("Maqsad: {level} · 10 savol", { level: g.level }) : T("10 savol · har mavzudan bittadan")}</span>
           </span>
           <IconChevronRight className="chev" size={18} />
         </button>
-        {sheet}
+        {edit}
       </>
     );
   }
 
-  // taraqqiyot: joriy ball / maqsad chegarasi
-  const pct = g.current !== null && g.min ? Math.min(100, Math.round((g.current / g.min) * 100)) : 0;
-  const act = (p: GoalPlanItem) => { haptic.tap(); if (p.id === "daily") onDaily(); else if (p.id === "exam") onStart(); else onPractice(p.topic ?? null); };
-
+  const pct = g.min ? Math.max(3, Math.min(100, Math.round((g.current / g.min) * 100))) : 0;
+  const basis = g.source === "blits" ? T("diagnostika bo'yicha") : T("oxirgi imtihonlar bo'yicha");
   return (
     <>
-      <section className="goal" id="goal">
-        <div className="goal-head">
-          <div>
-            <div className="eyebrow">{T("Maqsadim")}</div>
-            <div className="goal-title">
-              <span className="goal-lvl">{g.level}</span>
-              <span>{T("{n}+ ball", { n: g.min })}</span>
-            </div>
+      <button className="lvl-card" onClick={tap(() => setSheet("detail"))} aria-label={T("Darajam")}>
+        <span className="lvl-top">
+          <span className="lvl-eyebrow">{T("Darajam")}</span>
+          {g.daysLeft !== null && <span className="lvl-days"><b>{g.daysLeft}</b> {T("kun qoldi")}</span>}
+        </span>
+        <span className="lvl-row">
+          <span className="lvl-cur">{levelName(g.currentLevel)}</span>
+          {g.level && <><span className="lvl-arrow">→</span><span className="lvl-goal">{g.level}</span></>}
+        </span>
+        {g.level && <span className="goal-bar"><i style={{ width: `${pct}%` }} /></span>}
+        <span className="t-foot muted lvl-note">
+          {!g.level ? T("Maqsad qo'ysangiz, haftalik reja tuzamiz.")
+            : g.reached ? T("Maqsadga erishdingiz. Barqaror ushlab turing!")
+            : T("Maqsadgacha {n} ball", { n: g.gap ?? 0 })}
+          {" · "}{T("taxminiy, {basis}", { basis })}
+        </span>
+        <span className="lvl-more">{T("Batafsil")} <IconChevronRight size={14} /></span>
+      </button>
+
+      {sheet === "detail" && (
+        <Sheet title={T("Darajam")} onClose={() => setSheet(null)}>
+          <div className="goal-nums" style={{ marginTop: 0 }}>
+            <div><b>{g.current}</b><span>{T("joriy ball")}</span></div>
+            <div><b className={g.reached ? "good-t" : ""}>{g.gap === null ? "—" : g.reached ? "✓" : g.gap}</b><span>{g.gap === null ? T("maqsad yo'q") : g.reached ? T("erishdingiz") : T("ball qoldi")}</span></div>
+            <div><b>{g.daysLeft ?? "—"}</b><span>{g.examDate ? `${T("kun")} · ${fmtDay(g.examDate)}` : T("sana yo'q")}</span></div>
           </div>
-          <button className="btn plain small" onClick={open}>{T("O'zgartirish")}</button>
-        </div>
+          <p className="t-foot muted goal-note">
+            {g.perWeek && !g.reached ? <>{T("Har hafta o'rtacha +{n} ball qo'shish kerak.", { n: g.perWeek })}{" "}</> : null}
+            {!g.examDate && g.level ? <>{T("Imtihon kunini qo'shsangiz, haftalik sur'atni hisoblaymiz.")}{" "}</> : null}
+            {g.source === "blits" ? T("Taxminiy: diagnostika (10 savol) bo'yicha — to'liq imtihon aniqroq.") : T("Taxminiy: oxirgi 3 imtihon o'rtachasi.")}
+            {g.intensity === "high" && <>{" "}{T("Vaqt kam — reja zichlashtirildi.")}</>}
+          </p>
 
-        <div className="goal-nums">
-          <div><b>{g.current ?? "—"}</b><span>{T("joriy daraja")}</span></div>
-          <div><b className={g.reached ? "good-t" : ""}>{g.gap === null ? "—" : g.reached ? "✓" : g.gap}</b><span>{g.reached ? T("erishdingiz") : T("ball qoldi")}</span></div>
-          <div><b>{g.daysLeft ?? "—"}</b><span>{g.examDate ? `${T("kun")} · ${fmtDay(g.examDate)}` : T("kun qoldi")}</span></div>
-        </div>
-        <div className="goal-bar" aria-label={`${pct}%`}><i style={{ width: `${pct}%` }} /><s style={{ left: "100%" }} /></div>
-        <p className="t-foot muted goal-note">
-          {g.current === null ? T("Diagnostikadan o'ting yoki imtihon topshiring — joriy darajangiz va rejangiz shundan hisoblanadi.")
-            : g.reached ? T("Joriy darajangiz maqsaddan yuqori. Barqaror ushlab turing!")
-            : g.perWeek ? T("Har hafta o'rtacha +{n} ball qo'shish kerak.", { n: g.perWeek })
-            : !g.examDate ? T("Imtihon kunini qo'shsangiz, haftalik sur'atni hisoblaymiz.") : ""}
-          {g.current !== null && <>{" "}{g.source === "blits" ? T("Taxminiy: diagnostika (10 savol) bo'yicha — to'liq imtihon aniqroq.") : T("Taxminiy: oxirgi 3 imtihon o'rtachasi.")}</>}
-          {g.intensity === "high" && <>{" "}{T("Vaqt kam — reja zichlashtirildi.")}</>}
-        </p>
+          {g.weak.length > 0 && (
+            <section className="section">
+              <h2 className="section-h">{T("Zaif mavzular")}</h2>
+              <div className="group">
+                {g.weak.map((w) => (
+                  <button key={w.id} className="row" onClick={tap(() => { setSheet(null); onPractice(w.id); })}>
+                    <span className="grow">{T(w.label)}</span>
+                    {g.source === "exam" && <span className="t-foot muted">{w.percent}%</span>}
+                    <span className="t-foot" style={{ color: "var(--tint)" }}>{T("Mashq")}</span>
+                    <IconChevronRight className="chev" size={16} />
+                  </button>
+                ))}
+              </div>
+            </section>
+          )}
 
-        <div className="goal-week-h">
-          <span className="t-foot" style={{ fontWeight: 600 }}>{T("Shu hafta")} · {fmtDay(g.week.start).slice(0, 5)}–{fmtDay(g.week.end).slice(0, 5)}</span>
-          <span className={`pill${g.week.done === g.week.plan.length ? " ok" : ""}`}>{g.week.done}/{g.week.plan.length}</span>
-        </div>
-        <div className="goal-plan">
-          {g.week.plan.map((p) => {
-            const ok = p.done >= p.target;
-            return (
-              <button key={p.id} className={`gp${ok ? " done" : ""}`} onClick={() => act(p)}>
-                <span className="gp-icon">{ok ? <IconCheck size={16} strokeWidth={3} /> : EMOJI[p.id]}</span>
-                <span className="grow">
-                  <span className="gp-title">{planTitle(p, g.weak[0]?.label)}</span>
-                  <span className="gp-bar"><i style={{ width: `${(p.done / p.target) * 100}%` }} /></span>
-                </span>
-                <span className="gp-n">{p.done}/{p.target} {T(p.unit)}</span>
+          <section className="section">
+            <h2 className="section-h">{T("Diagnostika")}</h2>
+            <div className="group">
+              {blits?.last && (
+                <button className="row" onClick={tap(() => { setSheet(null); onBlits(blits.last!.id); })}>
+                  <span className="grow">{T("Oxirgi natija")}: {levelName(blits.last.level)} · {blits.last.correct}/{blits.last.total}</span>
+                  <IconChevronRight className="chev" size={16} />
+                </button>
+              )}
+              <button className="row" onClick={tap(() => { setSheet(null); onBlits(); })}>
+                <span className="grow" style={{ color: "var(--tint)" }}>{blits?.last ? T("Qayta topshirish") : T("Diagnostikadan o'tish")}</span>
+                <IconChevronRight className="chev" size={16} />
               </button>
-            );
-          })}
-        </div>
-        {g.weak.length > 1 && (
-          <p className="t-foot muted goal-note">{T("Zaif mavzular: {list}", { list: g.weak.map((w) => `${T(w.label)} (${w.percent}%)`).join(", ") })}</p>
-        )}
-      </section>
-      {sheet}
+            </div>
+          </section>
+
+          <button className="btn filled block" style={{ marginTop: 16 }} onClick={tap(() => setSheet("edit"))}>
+            {g.level ? T("Maqsadni o'zgartirish") : T("Maqsad qo'yish")}
+          </button>
+        </Sheet>
+      )}
+      {edit}
     </>
   );
 }
@@ -141,30 +160,5 @@ function GoalSheet({ g, onClose, onSaved }: { g: GoalDto; onClose: () => void; o
       <button className="btn filled block" style={{ marginTop: 16 }} disabled={busy || !level} onClick={() => save()}>{T("Saqlash")}</button>
       {g.level && <button className="btn plain block" style={{ marginTop: 6, color: "var(--red)" }} disabled={busy} onClick={() => save(true)}>{T("Maqsadni o'chirish")}</button>}
     </Sheet>
-  );
-}
-
-/**
- * Bosh sahifa tepasidagi sanoq: imtihongacha kunlar va joriy → maqsad daraja (taxminiy). Bosilsa — Maqsadim kartasiga.
- * Imtihon kuni bo'lmasa ko'rinmaydi (Maqsadim kartasi sana so'raydi).
- */
-export function Countdown({ g }: { g: GoalDto | null }) {
-  if (!g?.examDate || g.daysLeft === null) return null;
-  const go = () => { haptic.tap(); document.getElementById("goal")?.scrollIntoView({ behavior: "smooth", block: "start" }); };
-  const weeks = Math.floor(g.daysLeft / 7);
-  return (
-    <button className="countdown" onClick={go} aria-label={T("Imtihongacha {n} kun", { n: g.daysLeft })}>
-      <span className="cd-num"><b>{g.daysLeft}</b><span>{T("kun")}</span></span>
-      <span className="grow">
-        <span className="cd-title">{g.daysLeft === 0 ? T("Imtihon bugun! Omad!") : T("Imtihongacha")}</span>
-        <span className="t-foot muted">{fmtDay(g.examDate)}{weeks >= 1 ? ` · ${T("{n} hafta", { n: weeks })}` : ""}</span>
-      </span>
-      {g.level && (
-        <span className="cd-lvl">
-          {g.currentLevel ? <><span className="cd-cur">{g.currentLevel === "—" ? T("C dan past") : g.currentLevel}</span><span className="muted">→</span></> : null}
-          <span className="cd-goal">{g.level}</span>
-        </span>
-      )}
-    </button>
   );
 }

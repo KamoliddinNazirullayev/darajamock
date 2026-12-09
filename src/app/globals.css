@@ -1226,3 +1226,59 @@ textarea.field { resize: vertical; font: inherit; }
 .bc-bar { height: 6px; border-radius: 3px; background: var(--fill); overflow: hidden; }
 .bc-bar i { display: block; height: 100%; background: var(--tint); transition: width .4s; }
 .bc-confirm { margin-top: 14px; padding: 14px; border-radius: 14px; background: color-mix(in srgb, var(--orange) 12%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--orange) 35%, transparent); }
+
+/* ---------- Bosh sahifa (soddalashtirilgan): Darajam, Bugungi reja, variant tanlash, ixcham bo'limlar ---------- */
+.lvl-card {
+  display: flex; flex-direction: column; align-items: stretch; gap: 6px; width: 100%; margin-top: 14px; padding: 16px;
+  border: 0; border-radius: 20px; color: inherit; font: inherit; text-align: left; cursor: pointer;
+  background: linear-gradient(180deg, var(--sheen), transparent 40%), var(--glass); box-shadow: inset 0 0 0 1px var(--glass-hi);
+  transition: transform .15s var(--ease);
+}
+.lvl-card:active { transform: scale(.98); }
+.lvl-card.lvl-invite { flex-direction: row; align-items: center; gap: 14px; }
+.lvl-invite-t { display: block; margin-top: 2px; font-size: 17px; font-weight: 700; letter-spacing: -.3px; }
+.lvl-card .grow { flex: 1; min-width: 0; }
+.lvl-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.lvl-eyebrow { display: block; font-size: 12px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; color: var(--label-2); }
+.lvl-invite .lvl-eyebrow { color: var(--orange); }
+.lvl-days { font-size: 13px; color: var(--label-2); white-space: nowrap; }
+.lvl-days b { color: var(--label); font-size: 15px; }
+.lvl-row { display: flex; align-items: baseline; gap: 10px; margin-top: 2px; }
+.lvl-cur { font-size: 26px; font-weight: 750; letter-spacing: -.5px; }
+.lvl-arrow { font-size: 20px; color: var(--label-3, var(--label-2)); }
+.lvl-goal { font-size: 26px; font-weight: 750; color: var(--tint); }
+.lvl-card .goal-bar { display: block; margin-top: 6px; }
+.lvl-note { display: block; }
+.lvl-more { display: inline-flex; align-items: center; gap: 2px; font-size: 14px; font-weight: 600; color: var(--tint); }
+
+.today-item.next { background: color-mix(in srgb, var(--tint) 13%, var(--bg)); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--tint) 45%, transparent); }
+.today-item.next .ti-icon { background: color-mix(in srgb, var(--tint) 18%, transparent); }
+.ti-next { display: block; font-size: 11px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; color: var(--tint); margin-bottom: 1px; }
+
+.vsel {
+  position: relative; z-index: 1; display: flex; align-items: center; gap: 10px; width: 100%; margin-top: 16px; padding: 11px 14px;
+  border: 0; border-radius: 14px; background: rgba(255,255,255,.16); box-shadow: inset 0 0 0 1px rgba(255,255,255,.18);
+  color: #fff; font: inherit; text-align: left; cursor: pointer;
+}
+.vsel:active { transform: scale(.98); }
+.vsel .grow { flex: 1; min-width: 0; }
+.vsel b { display: block; font-size: 16px; }
+.vsel .grow > span { display: block; font-size: 13px; opacity: .85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vsel-ch { display: inline-flex; align-items: center; gap: 2px; font-size: 13px; font-weight: 600; white-space: nowrap; }
+.vpick.in-sheet { margin-top: 0; }
+.vpick.in-sheet .vpick-row { grid-template-columns: repeat(auto-fill, minmax(48px, 1fr)); gap: 8px; margin-top: 0; }
+.vpick.in-sheet .vtile { height: 48px; background: var(--fill); color: var(--label); box-shadow: none; }
+.vpick.in-sheet .vtile[aria-checked="true"] { background: var(--tint); color: #fff; }
+.vpick.in-sheet .vtile.tried::after { box-shadow: none; }
+.vpick-legend { display: flex; gap: 16px; margin-top: 12px; }
+.vpick-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.vpick-legend .dot.tried { background: #34C759; }
+.vpick-legend .dot.live { background: #FF9F0A; }
+
+.prep-card.compact { flex-direction: row; align-items: center; gap: 10px; min-height: 0; padding: 12px; }
+.prep-card.compact .grow { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.prep-card.compact b { margin-top: 0; font-size: 15px; }
+.prep-card.compact .grow > span { font-size: 12px; line-height: 16px; color: var(--label-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.prep-card.compact .prep-icon { flex: none; width: 34px; height: 34px; }
+.prep-card.compact .prep-badge { top: -6px; right: -4px; }
+.today .today-list { margin-top: 12px; }
