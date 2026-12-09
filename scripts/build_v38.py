@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """v38 — «Milliy sertifikat» (tarix), 2026-yil 31-oktyabr, 2-smena imtihonida tushgan savollar (to'plovchi: J. Boltayev, TESTLIDER).
 scripts/testlider.py bilan matnli PDF'dan avtomatik olingan va qo'lda tekshirilgan qoralama; kalit — manbadagi
-sariq marker (33–35: rangli juftlar), ochiq savollar — manbadagi "Javob" lar. Haftalik mock varianti (hidden=True).
+sariq marker (33–35: rangli juftlar), ochiq savollar — manbadagi "Javob" lar. Hamma uchun ochiq variant.
 Manbada ballar ko'rsatilmagan: standart milliy sertifikat ballari (STD_POINTS). Mavzular taxminiy.
 Ishga tushirish: python3 scripts/build_v38.py [PDF yo'li]  (PDF berilsa rasmlar qayta qirqiladi)"""
 import sys
@@ -95,4 +95,4 @@ Q.append(op(45, 'Oʻzbekiston Respublikasining Birinchi Prezidenti Islom Karimov
 
 TOPICS = {'1': 'jahon_qadimgi', '2': 'jahon_qadimgi', '3': 'jahon_qadimgi', '4': 'vatan_orta', '5': 'jahon_orta', '6': 'jahon_orta', '7': 'vatan_orta', '8': 'vatan_orta', '9': 'jahon_orta', '10': 'vatan_xonlik', '11': 'vatan_xonlik', '12': 'jahon_yangi', '13': 'vatan_xonlik', '14': 'vatan_xonlik', '15': 'jahon_yangi', '16': 'jahon_yangi', '17': 'vatan_xx', '18': 'vatan_xx', '19': 'jahon_eng_yangi', '20': 'jahon_eng_yangi', '21': 'atamalar', '22': 'jahon_eng_yangi', '23': 'jahon_eng_yangi', '24': 'jahon_eng_yangi', '25': 'vatan_xx', '26': 'vatan_xx', '27': 'jahon_yangi', '28': 'vatan_orta', '29': 'vatan_orta', '30': 'vatan_orta', '31': 'vatan_orta', '32': 'jahon_orta', '33-35': 'aralash', '36': 'jahon_orta', '37': 'jahon_yangi', '38': 'jahon_orta', '39': 'vatan_xonlik', '40': 'vatan_xonlik', '41': 'vatan_orta', '42': 'vatan_xx', '43': 'jahon_eng_yangi', '44': 'jahon_eng_yangi', '45': 'vatan_xx'}
 
-write('v38', SOURCE, Q, TOPICS, "Manbada ballar ko'rsatilmagan — standart milliy sertifikat ballari.", hidden=True)
+write('v38', SOURCE, Q, TOPICS, "Manbada ballar ko'rsatilmagan — standart milliy sertifikat ballari.")

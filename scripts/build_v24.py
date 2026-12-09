@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """v24 — «Milliy sertifikat» (tarix), 2025-yil 23-may, 1-smena imtihonida tushgan savollar (to'plovchi: J. Boltayev, TESTLIDER).
 scripts/testlider.py bilan matnli PDF'dan avtomatik olingan va qo'lda tekshirilgan qoralama; kalit — manbadagi
-sariq marker (33–35: rangli juftlar), ochiq savollar — manbadagi "Javob" lar. Haftalik mock varianti (hidden=True).
+sariq marker (33–35: rangli juftlar), ochiq savollar — manbadagi "Javob" lar. Hamma uchun ochiq variant.
 Manbada ballar ko'rsatilmagan: standart milliy sertifikat ballari (STD_POINTS). Mavzular taxminiy.
 Ishga tushirish: python3 scripts/build_v24.py [PDF yo'li]  (PDF berilsa rasmlar qayta qirqiladi)"""
 import sys
@@ -111,4 +111,4 @@ Q.append(op(45, 'Orol dengizining qurishi va Markaziy Osiyoda suv resurslaridan 
 
 TOPICS = {'1': 'vatan_orta', '2': 'jahon_qadimgi', '3': 'jahon_orta', '4': 'jahon_eng_yangi', '5': 'atamalar', '6': 'atamalar', '7': 'jahon_yangi', '8': 'vatan_xx', '9': 'jahon_orta', '10': 'jahon_yangi', '11': 'jahon_yangi', '12': 'vatan_xx', '13': 'vatan_xonlik', '14': 'vatan_orta', '15': 'jahon_eng_yangi', '16': 'vatan_orta', '17': 'aralash', '18': 'vatan_orta', '19': 'vatan_orta', '20': 'jahon_eng_yangi', '21': 'jahon_orta', '22': 'jahon_qadimgi', '23': 'aralash', '24': 'aralash', '25': 'vatan_orta', '26': 'jahon_eng_yangi', '27': 'vatan_orta', '28': 'jahon_qadimgi', '29': 'vatan_xx', '30': 'vatan_xonlik', '31': 'vatan_xx', '32': 'jahon_yangi', '33-35': 'jahon_eng_yangi', '36': 'jahon_orta', '37': 'jahon_eng_yangi', '38': 'vatan_orta', '39': 'jahon_eng_yangi', '40': 'vatan_orta', '41': 'jahon_eng_yangi', '42': 'vatan_xonlik', '43': 'vatan_xx', '44': 'vatan_xonlik', '45': 'vatan_xx'}
 
-write('v24', SOURCE, Q, TOPICS, "Manbada ballar ko'rsatilmagan — standart milliy sertifikat ballari.", hidden=True)
+write('v24', SOURCE, Q, TOPICS, "Manbada ballar ko'rsatilmagan — standart milliy sertifikat ballari.")

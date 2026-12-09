@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """v35 — «Milliy sertifikat» (tarix), 2026-yil 5-aprel, 2-smena imtihonida tushgan savollar (to'plovchi: J. Boltayev, TESTLIDER).
 scripts/testlider.py bilan matnli PDF'dan avtomatik olingan va qo'lda tekshirilgan qoralama; kalit — manbadagi
-sariq marker (33–35: rangli juftlar), ochiq savollar — manbadagi "Javob" lar. Haftalik mock varianti (hidden=True).
+sariq marker (33–35: rangli juftlar), ochiq savollar — manbadagi "Javob" lar. Hamma uchun ochiq variant.
 Manbada ballar ko'rsatilmagan: standart milliy sertifikat ballari (STD_POINTS). Mavzular taxminiy.
 Ishga tushirish: python3 scripts/build_v35.py [PDF yo'li]  (PDF berilsa rasmlar qayta qirqiladi)"""
 import sys
@@ -113,4 +113,4 @@ Q.append(op(45, 'Buxoro xonligida asosiy soliq sugʻoriladigan yerdan olinadigan
 
 TOPICS = {'1': 'jahon_qadimgi', '2': 'jahon_qadimgi', '3': 'jahon_orta', '4': 'jahon_yangi', '5': 'atamalar', '6': 'atamalar', '7': 'vatan_xx', '8': 'jahon_orta', '9': 'vatan_orta', '10': 'jahon_eng_yangi', '11': 'vatan_xx', '12': 'vatan_xx', '13': 'vatan_xx', '14': 'vatan_xx', '15': 'vatan_xonlik', '16': 'vatan_orta', '17': 'vatan_orta', '18': 'jahon_orta', '19': 'jahon_orta', '20': 'jahon_yangi', '21': 'jahon_orta', '22': 'jahon_orta', '23': 'jahon_yangi', '24': 'aralash', '25': 'jahon_qadimgi', '26': 'jahon_eng_yangi', '27': 'jahon_yangi', '28': 'jahon_eng_yangi', '29': 'vatan_xx', '30': 'vatan_orta', '31': 'jahon_eng_yangi', '32': 'vatan_xx', '33-35': 'jahon_yangi', '36': 'jahon_orta', '37': 'jahon_eng_yangi', '38': 'jahon_eng_yangi', '39': 'jahon_eng_yangi', '40': 'vatan_orta', '41': 'vatan_orta', '42': 'vatan_xonlik', '43': 'vatan_xonlik', '44': 'vatan_xx', '45': 'vatan_xonlik'}
 
-write('v35', SOURCE, Q, TOPICS, "Manbada ballar ko'rsatilmagan — standart milliy sertifikat ballari.", hidden=True)
+write('v35', SOURCE, Q, TOPICS, "Manbada ballar ko'rsatilmagan — standart milliy sertifikat ballari.")
