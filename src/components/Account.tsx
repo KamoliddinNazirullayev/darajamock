@@ -8,7 +8,7 @@ import { districtName, districtsOf } from "@/lib/districts";
 import { chooseLang, useLang } from "@/lib/lang";
 import { ParentsSection } from "./Parents";
 import { IconCheck, IconChevronLeft, IconChevronRight, IconDoc, IconLock } from "./icons";
-import { NavBadges, NavCards, NavContent, NavFounder, NavGroups, NavGuides, NavNotebook, NavRating, NavReports, NavResults, NavSaved, NavStats, NavTeacher, NavChannel, NavSupport, NavTilla, NavAnnounce, NavBroadcast, NavMock } from "./icons";
+import { NavBadges, NavCards, NavContent, NavFounder, NavGroups, NavGuides, NavNotebook, NavRating, NavReports, NavResults, NavSaved, NavStats, NavTeacher, NavChannel, NavSupport, NavTilla, NavAnnounce, NavBroadcast, NavMock, NavSettings, NavShield } from "./icons";
 import { LINKS, openTg } from "./Brand";
 import { Sheet } from "./Sheet";
 
@@ -237,6 +237,23 @@ export function ProfileView({ p, history, onEdit, onBack, onOpenAdmin, onOpenTea
   const region = p.district ? districtName(p.region, p.district, getLang()) : p.region ? T(REGIONS[p.region as keyof typeof REGIONS] ?? p.region) : null;
   const grade = p.grade ? T(GRADES[p.grade as keyof typeof GRADES] ?? p.grade) : null;
   const c = completion(p);
+  const [sheet, setSheet] = useState<"settings" | "help" | "admin" | null>(null);
+  const close = () => setSheet(null);
+  const go = (f?: () => void) => () => { close(); f?.(); };
+  const isStaff = !!(onOpenTeacher || onOpenAdmin || onOpenGroups || onOpenFounder || onOpenAnnounce || onOpenMock || onOpenBroadcast);
+
+  // O'qishim to'ri: pastki tab panelidagi bo'limlar (Natijalar, Xatolar, Mashq) takrorlanmaydi
+  const tiles: Array<{ key: string; icon: React.ReactNode; color: string; label: string; onClick?: () => void; dot?: number }> = [
+    { key: "stats", icon: <NavStats />, color: "indigo", label: "Statistika", onClick: nav.onStats },
+    { key: "rating", icon: <NavRating />, color: "yellow", label: "Reyting", onClick: nav.onRating },
+    { key: "tilla", icon: <NavTilla />, color: "orange", label: "Tillalar", onClick: nav.onTilla },
+    { key: "badges", icon: <NavBadges />, color: "purple", label: "Yutuqlar", onClick: nav.onBadges },
+    { key: "saved", icon: <NavSaved />, color: "orange", label: "Saqlangan", onClick: nav.onSaved },
+    { key: "cards", icon: <NavCards />, color: "teal", label: "Kartochkalar", onClick: nav.onCards },
+    { key: "guides", icon: <NavGuides />, color: "red", label: "Qo'llanmalar", onClick: nav.onGuides },
+    { key: "reports", icon: <NavReports />, color: "blue", label: "Xabarlarim", onClick: nav.onReports, dot: reports?.fresh },
+  ];
+
   return (
     <main className="screen wide enter">
       <button className="btn plain back-btn" style={{ marginLeft: -8 }} onClick={onBack}><IconChevronLeft size={20} />{T("Bosh sahifa")}</button>
@@ -244,139 +261,141 @@ export function ProfileView({ p, history, onEdit, onBack, onOpenAdmin, onOpenTea
 
       <div className="cols">
       <div className="col">
-      <section className="section">
-        <div className="group">
-          <button className="row profile-card" onClick={() => { haptic.tap(); onEdit(); }}>
-            <Avatar p={p} size={56} />
-            <span className="grow">
-              <span className="t-headline" style={{ display: "block" }}>{p.displayName}</span>
-              <span className="t-foot muted">{[grade, region].filter(Boolean).join(" · ") || (p.username ? `@${p.username}` : `ID ${p.telegramId}`)}</span>
-            </span>
-            <IconChevronRight className="chev" size={18} />
-          </button>
-        </div>
+      <section className="pf-card">
+        <button className="pf-head" onClick={() => { haptic.tap(); onEdit(); }}>
+          <Avatar p={p} size={56} />
+          <span className="grow">
+            <span className="t-headline" style={{ display: "block" }}>{p.displayName}</span>
+            <span className="t-foot muted">{[grade, region].filter(Boolean).join(" · ") || (p.username ? `@${p.username}` : `ID ${p.telegramId}`)}</span>
+          </span>
+          <span className="pf-edit">{T("Tahrirlash")}</span>
+        </button>
         {c.percent < 100 && (
-          <button className="complete-card" onClick={() => { haptic.tap(); onEdit(); }}>
-            <span className="grow">
-              <b>{T("Profilingizni to'ldiring")} · {c.percent}%</b>
-              <span className="t-foot muted">{T("Qolgani: {list}", { list: c.missing.join(", ") })}</span>
-              <span className="bar"><i className="hi" style={{ width: `${c.percent}%` }} /></span>
-            </span>
-            <IconChevronRight className="chev" size={18} />
+          <button className="pf-complete" onClick={() => { haptic.tap(); onEdit(); }}>
+            <span className="t-foot">{T("Profil {n}% to'ldirilgan", { n: c.percent })}</span>
+            <span className="bar"><i className="hi" style={{ width: `${c.percent}%` }} /></span>
           </button>
         )}
+        <div className="pf-stats">
+          <div><b>{done.length}</b><span>{T("imtihon")}</span></div>
+          <div><b>{best ?? "—"}</b><span>{T("eng yaxshi")}</span></div>
+          <div><b>{p.targetLevel ?? "—"}</b><span>{T("maqsad")}</span></div>
+        </div>
       </section>
-
-      <div className="mini-stats">
-        <div className="mini"><b>{done.length}</b><span>{T("imtihon")}</span></div>
-        <div className="mini good"><b>{best ?? "—"}</b><span>{T("eng yaxshi")}</span></div>
-        <div className="mini"><b>{p.targetLevel ?? "—"}</b><span>{T("maqsad")}</span></div>
-      </div>
 
       <section className="section">
         <h2 className="section-h">{T("O'qishim")}</h2>
-        <div className="group">
-          <MenuRow tile="bg-blue" icon={<NavResults />} label="Natijalarim" value={done.length || undefined} onClick={nav.onResults} />
-          <MenuRow tile="bg-orange" icon={<NavSaved />} label="Saqlanganlar" onClick={nav.onSaved} />
-          <MenuRow tile="bg-indigo" icon={<NavStats />} label="Statistika" sub="Bo'limlar, mavzular, o'sish" onClick={nav.onStats} />
-          {nav.onRating && <MenuRow tile="bg-yellow" icon={<NavRating />} label="Reyting" sub="O'zbekiston, viloyat, tuman, sinf" onClick={nav.onRating} />}
-          {nav.onTilla && <MenuRow tile="bg-orange" icon={<NavTilla />} label="Tillalarim" sub="Balans, tarix, qanday olinadi" onClick={nav.onTilla} />}
-          <MenuRow tile="bg-purple" icon={<NavBadges />} label="Yutuqlar" value={badges ? `${badges.earned} / ${badges.total}` : undefined} onClick={nav.onBadges} />
-          <MenuRow tile="bg-red" icon={<NavNotebook />} label="Xatolar daftari" value={daily?.notebook || undefined} onClick={nav.onNotebook} />
-          <MenuRow tile="bg-teal" icon={<NavCards />} label="Sana kartochkalari" value={daily?.cards ? `${daily.cards.learned} / ${daily.cards.total}` : undefined} onClick={nav.onCards} />
-          <MenuRow tile="bg-red" icon={<NavGuides />} label="Qo'llanmalar" sub="PDF: yilnomalar, shaxslar" onClick={nav.onGuides} />
+        <div className="pf-grid">
+          {tiles.filter((t) => t.onClick).map((t) => (
+            <button key={t.key} className="pf-tile" onClick={() => { haptic.tap(); t.onClick!(); }}>
+              <span className={`pf-ic ${t.color}`}>{t.icon}{!!t.dot && <i className="pf-dot" />}</span>
+              <span>{T(t.label)}</span>
+            </button>
+          ))}
         </div>
       </section>
-
-      {daily && (
-        <section className="section">
-          <h2 className="section-h">{T("Kunlik odat")}</h2>
-          <div className="group">
-            <div className="row"><span className="grow">🔥 {T("Kunlik test seriyasi")}</span><span className="value">{T("{n} kun · eng uzuni {best}", { n: daily.streak.current, best: daily.streak.best })}</span></div>
-            <div className="row">
-              <span className="grow">
-                <span style={{ display: "block" }}>{T("Bot eslatmasi")}</span>
-                <span className="t-foot muted">{T("Har kuni 09:00 da")}</span>
-              </span>
-              <button type="button" role="switch" className="switch" aria-checked={daily.reminder} aria-label={T("Bot eslatmasi")} onClick={() => { haptic.select(); onToggleReminder?.(!daily.reminder); }} />
-            </div>
-          </div>
-        </section>
-      )}
       </div>
 
       <div className="col">
       <section className="section">
         <div className="group">
-          <MenuRow tile="bg-red" icon={<NavReports />} label="Mening xabarlarim" sub="Savollardagi xatolar haqida"
-            value={reports?.fresh ? <span className="count-dot">{reports.fresh}</span> : reports?.total || undefined} onClick={nav.onReports} />
+          <MenuRow tile="bg-gray" icon={<NavSettings />} label="Sozlamalar"
+            sub={`${LANG_LABEL[lang]} · ${T(THEMES.find(([v]) => v === theme)?.[1] ?? "Avtomatik")}`} onClick={() => setSheet("settings")} />
+          <ParentsSection row />
+          <MenuRow tile="bg-teal" icon={<NavSupport />} label="Yordam va kanal" onClick={() => setSheet("help")} />
         </div>
       </section>
 
-      <ParentsSection />
-
-      <section className="section">
-        <h2 className="section-h">{T("Sozlamalar")}</h2>
-        <div className="group">
-          <div className="row" style={{ display: "block" }}>
-            <div style={{ marginBottom: 8 }}>{lang === "ru" ? "Язык · Til" : "Til · Язык"}</div>
-            <div className="segmented" role="radiogroup" aria-label="Til / Язык">
-              {LANGS.map((l) => (
-                <button key={l} type="button" role="radio" aria-checked={lang === l} onClick={() => { haptic.select(); chooseLang(l); api.setLanguage(l).catch(() => {}); }}>{LANG_LABEL[l]}</button>
-              ))}
-            </div>
-          </div>
-          <div className="row" style={{ display: "block" }}>
-            <div style={{ marginBottom: 8 }}>{T("Mavzu")}</div>
-            <div className="segmented" role="radiogroup" aria-label={T("Mavzu")}>
-              {THEMES.map(([v, l]) => (
-                <button key={v} type="button" role="radio" aria-checked={theme === v} onClick={() => { haptic.select(); setTheme(v); setThemePref(v); }}>{T(l)}</button>
-              ))}
-            </div>
-          </div>
-          <div className="row">
-            <span className="grow">
-              <span style={{ display: "block" }}>{T("Reytingda ismim va rasmim")}</span>
-              <span className="t-foot muted">{T("O'chiq bo'lsa, boshqalar sizni \"Ishtirokchi\" deb ko'radi.")}</span>
-            </span>
-            <button type="button" role="switch" className="switch" aria-checked={showName} aria-label={T("Reytingda ismim va rasmim")} onClick={() => toggleName(!showName)} />
-          </div>
-          {p.group && <div className="row"><span className="grow">{T("Guruh kodi")}</span><span className="value">{p.group}</span></div>}
-          <div className="row"><span className="grow">{T("A'zo bo'lgan")}</span><span className="value">{fmtDate(p.registeredAt ?? p.memberSince)}</span></div>
-        </div>
-      </section>
-
-      <section className="section">
-        <h2 className="section-h">{T("Biz bilan aloqa")}</h2>
-        <div className="group">
-          <MenuRow tile="bg-blue" icon={<NavChannel />} label="Telegram kanal" sub="Yangiliklar va foydali materiallar" onClick={() => openTg(LINKS.channel)} />
-          <MenuRow tile="bg-teal" icon={<NavSupport />} label="Yordam" sub="Savol yoki muammo bo'lsa, yozing" onClick={() => openTg(LINKS.support)} />
-        </div>
-      </section>
-
-      {(onOpenTeacher || onOpenAdmin || onOpenGroups || onOpenFounder || onOpenAnnounce || onOpenMock || onOpenBroadcast) && (
+      {isStaff && (
         <section className="section">
-          <h2 className="section-h">{T("Boshqaruv")}</h2>
           <div className="group">
-            {onOpenTeacher && <MenuRow tile="bg-indigo" icon={<NavTeacher />} label="O'qituvchi paneli" onClick={onOpenTeacher} />}
-            {onOpenFounder && <MenuRow tile="bg-purple" icon={<NavFounder />} label="Asoschi paneli" onClick={onOpenFounder} />}
-            {onOpenMock && <MenuRow tile="bg-purple" icon={<NavMock />} label="Haftalik Mock" onClick={onOpenMock} />}
-            {onOpenAnnounce && <MenuRow tile="bg-red" icon={<NavAnnounce />} label="E'lonlar" onClick={onOpenAnnounce} />}
-            {onOpenBroadcast && <MenuRow tile="bg-blue" icon={<NavBroadcast />} label="Xabar yuborish" onClick={onOpenBroadcast} />}
-            {onOpenGroups && <MenuRow tile="bg-teal" icon={<NavGroups />} label="Guruhlar" onClick={onOpenGroups} />}
-            {onOpenAdmin && <MenuRow tile="bg-orange" icon={<NavContent />} label="Kontent paneli" onClick={onOpenAdmin} />}
-            {onOpenFounder && <MenuRow tile="bg-red" icon={<NavResults />} label="Natijalarimni tozalash" sub="Faqat sizning akkauntingiz" onClick={() => setResetOpen(true)} />}
+            <MenuRow tile="bg-indigo" icon={<NavShield />} label={onOpenFounder ? "Boshqaruv paneli" : "O'qituvchi va kontent"}
+              onClick={() => setSheet("admin")} />
           </div>
         </section>
       )}
-
-      {resetOpen && <ResetMineSheet onClose={() => setResetOpen(false)} />}
 
       <p className="section-f" style={{ marginTop: 24, textAlign: "center" }}>
         Daraja Mock · {T("tarix mock imtihoni")}<br />{T("Ball va daraja taxminiy (rasmiy Rasch hisobi emas). Ism va rasm Telegram'dan yangilanadi.")}
       </p>
       </div>
       </div>
+
+      {sheet === "settings" && (
+        <Sheet title={T("Sozlamalar")} onClose={close}>
+          <div className="group">
+            <div className="row" style={{ display: "block" }}>
+              <div style={{ marginBottom: 8 }}>{lang === "ru" ? "Язык · Til" : "Til · Язык"}</div>
+              <div className="segmented" role="radiogroup" aria-label="Til / Язык">
+                {LANGS.map((l) => (
+                  <button key={l} type="button" role="radio" aria-checked={lang === l} onClick={() => { haptic.select(); chooseLang(l); api.setLanguage(l).catch(() => {}); }}>{LANG_LABEL[l]}</button>
+                ))}
+              </div>
+            </div>
+            <div className="row" style={{ display: "block" }}>
+              <div style={{ marginBottom: 8 }}>{T("Mavzu")}</div>
+              <div className="segmented" role="radiogroup" aria-label={T("Mavzu")}>
+                {THEMES.map(([v, l]) => (
+                  <button key={v} type="button" role="radio" aria-checked={theme === v} onClick={() => { haptic.select(); setTheme(v); setThemePref(v); }}>{T(l)}</button>
+                ))}
+              </div>
+            </div>
+          </div>
+          <div className="group" style={{ marginTop: 12 }}>
+            {daily && (
+              <div className="row">
+                <span className="grow">
+                  <span style={{ display: "block" }}>{T("Bot eslatmasi")}</span>
+                  <span className="t-foot muted">{T("Har kuni 09:00 da")}{daily.streak.current ? ` · ${T("seriya {n}", { n: daily.streak.current })}` : ""}</span>
+                </span>
+                <button type="button" role="switch" className="switch" aria-checked={daily.reminder} aria-label={T("Bot eslatmasi")} onClick={() => { haptic.select(); onToggleReminder?.(!daily.reminder); }} />
+              </div>
+            )}
+            <div className="row">
+              <span className="grow">
+                <span style={{ display: "block" }}>{T("Reytingda ismim va rasmim")}</span>
+                <span className="t-foot muted">{T("O'chiq bo'lsa, boshqalar sizni \"Ishtirokchi\" deb ko'radi.")}</span>
+              </span>
+              <button type="button" role="switch" className="switch" aria-checked={showName} aria-label={T("Reytingda ismim va rasmim")} onClick={() => toggleName(!showName)} />
+            </div>
+          </div>
+          <div className="group" style={{ marginTop: 12 }}>
+            <button className="row" onClick={go(onEdit)}><span className="grow">{T("Profil ma'lumotlari")}</span><IconChevronRight className="chev" size={16} /></button>
+            {p.group && <div className="row"><span className="grow">{T("Guruh kodi")}</span><span className="value">{p.group}</span></div>}
+            <div className="row"><span className="grow">{T("A'zo bo'lgan")}</span><span className="value">{fmtDate(p.registeredAt ?? p.memberSince)}</span></div>
+          </div>
+        </Sheet>
+      )}
+
+      {sheet === "help" && (
+        <Sheet title={T("Yordam va kanal")} onClose={close}>
+          <div className="group">
+            <MenuRow tile="bg-blue" icon={<NavChannel />} label="Telegram kanal" sub="Yangiliklar va foydali materiallar" onClick={() => openTg(LINKS.channel)} />
+            <MenuRow tile="bg-teal" icon={<NavSupport />} label="Yordam" sub="Savol yoki muammo bo'lsa, yozing" onClick={() => openTg(LINKS.support)} />
+          </div>
+        </Sheet>
+      )}
+
+      {sheet === "admin" && (
+        <Sheet title={T(onOpenFounder ? "Boshqaruv paneli" : "O'qituvchi va kontent")} onClose={close}>
+          <div className="group">
+            {onOpenTeacher && <MenuRow tile="bg-indigo" icon={<NavTeacher />} label="O'qituvchi paneli" onClick={go(onOpenTeacher)} />}
+            {onOpenFounder && <MenuRow tile="bg-purple" icon={<NavFounder />} label="Asoschi paneli" onClick={go(onOpenFounder)} />}
+            {onOpenMock && <MenuRow tile="bg-purple" icon={<NavMock />} label="Haftalik Mock" onClick={go(onOpenMock)} />}
+            {onOpenAnnounce && <MenuRow tile="bg-red" icon={<NavAnnounce />} label="E'lonlar" onClick={go(onOpenAnnounce)} />}
+            {onOpenBroadcast && <MenuRow tile="bg-blue" icon={<NavBroadcast />} label="Xabar yuborish" onClick={go(onOpenBroadcast)} />}
+            {onOpenGroups && <MenuRow tile="bg-teal" icon={<NavGroups />} label="Guruhlar" onClick={go(onOpenGroups)} />}
+            {onOpenAdmin && <MenuRow tile="bg-orange" icon={<NavContent />} label="Kontent paneli" onClick={go(onOpenAdmin)} />}
+          </div>
+          {onOpenFounder && (
+            <div className="group" style={{ marginTop: 12 }}>
+              <MenuRow tile="bg-red" icon={<NavResults />} label="Natijalarimni tozalash" sub="Faqat sizning akkauntingiz" onClick={() => { close(); setResetOpen(true); }} />
+            </div>
+          )}
+        </Sheet>
+      )}
+
+      {resetOpen && <ResetMineSheet onClose={() => setResetOpen(false)} />}
     </main>
   );
 }

@@ -1069,4 +1069,12 @@ export const RU: Record<string, string> = {
   "Qoladi: profil, maqsad, saqlangan savollar, xato xabarlari, haftalik mock": "Останется: профиль, цель, сохранённые вопросы, сообщения об ошибках, недельный мок",
   "Tozalanmoqda…": "Очищаем…",
   "Ha, tozalash": "Да, очистить",
+  "Tahrirlash": "Изменить",
+  "Profil {n}% to'ldirilgan": "Профиль заполнен на {n}%",
+  "Tillalar": "Тилла",
+  "Xabarlarim": "Мои сообщения",
+  "Yordam va kanal": "Помощь и канал",
+  "Boshqaruv paneli": "Панель управления",
+  "O'qituvchi va kontent": "Учитель и контент",
+  "Profil ma'lumotlari": "Данные профиля",
 };

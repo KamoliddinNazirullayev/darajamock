@@ -183,3 +183,15 @@ export const NavBroadcast = (p: P) => (
 export const NavMock = (p: P) => (
   <svg {...nav(p)}><rect {...accent} x="3.5" y="5" width="17" height="15.5" rx="3" /><rect x="3.5" y="5" width="17" height="15.5" rx="3" /><path d="M8 3v4M16 3v4M3.5 10h17" /><circle cx="12" cy="15" r="2.6" /><path d="M12 13.9V15l.8.6" /></svg>
 );
+/** Sozlamalar: tishli g'ildirak */
+export const NavSettings = (p: P) => (
+  <svg {...nav(p)}><circle {...accent} cx="12" cy="12" r="3" /><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5v.2a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1h-.2a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3h.1a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8v.1a1.6 1.6 0 0 0 1.5 1h.2a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1Z" /></svg>
+);
+/** Boshqaruv paneli: qalqon */
+export const NavShield = (p: P) => (
+  <svg {...nav(p)}><path {...accent} d="M12 3.5 5 6v5.5c0 4.3 3 7.8 7 9 4-1.2 7-4.7 7-9V6Z" /><path d="M12 3.5 5 6v5.5c0 4.3 3 7.8 7 9 4-1.2 7-4.7 7-9V6Z" /><path d="m9 12 2 2 4-4" /></svg>
+);
+/** Ota-ona: kattalar va bola */
+export const NavFamily = (p: P) => (
+  <svg {...nav(p)}><circle {...accent} cx="8" cy="7" r="2.8" /><circle cx="8" cy="7" r="2.8" /><circle cx="17" cy="9" r="2.2" /><path d="M3 19.5a5 5 0 0 1 10 0M13.5 19.5a3.5 3.5 0 0 1 7 0" /></svg>
+);
