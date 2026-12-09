@@ -1077,4 +1077,8 @@ export const RU: Record<string, string> = {
   "Boshqaruv paneli": "Панель управления",
   "O'qituvchi va kontent": "Учитель и контент",
   "Profil ma'lumotlari": "Данные профиля",
+  "Botga yuborildi: {n} kishi": "Отправлено в бот: {n} чел.",
+  "CustDev ro'yxati": "Список для CustDev",
+  "Foydalanuvchilar 4 segmentga ajratiladi (faol, bir marta sinagan, faqat start, ustozlar), suhbat savollari va jurnal bilan bitta Excel faylda.": "Пользователи разделены на 4 сегмента (активные, попробовавшие один раз, только старт, учителя) — вместе с вопросами для интервью и журналом в одном Excel-файле.",
+  "Excel'ni botga yuborish": "Отправить Excel в бот",
 };

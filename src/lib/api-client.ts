@@ -211,6 +211,7 @@ export const api = {
   notebookCheck: (variantId: string, label: string, answers: Record<string, string>) => call<NotebookCheck>("/api/notebook/check", { method: "POST", body: JSON.stringify({ variantId, label, answers }) }),
   admin: () => call<{ role: "admin" | "teacher"; exams: AdminExam[] }>("/api/admin"),
   resetMe: () => call<Record<string, number>>("/api/admin/reset-me", { method: "POST" }),
+  custdev: () => call<{ ok: true; fileName: string; total: number; counts: Record<string, number> }>("/api/admin/custdev", { method: "POST" }),
   founder: (days: number) => call<FounderDto>(`/api/admin/founder?days=${days}`),
   groups: () => call<{ groups: AdminGroup[] }>("/api/admin/groups"),
   mock: () => call<{ mock: MockCardDto | null }>("/api/mock"),
