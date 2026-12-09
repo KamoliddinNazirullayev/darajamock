@@ -1062,4 +1062,11 @@ export const RU: Record<string, string> = {
   "Keyingi qadam": "Следующий шаг",
   "topshirilgan": "сдан",
   "davom etmoqda": "в процессе",
+  "Natijalarimni tozalash": "Очистить мои результаты",
+  "Faqat sizning akkauntingiz": "Только ваш аккаунт",
+  "Akkauntingiz yangi foydalanuvchidek 0 holatga qaytadi. Bu amalni ortga qaytarib bo'lmaydi.": "Аккаунт вернётся к нулю, как у нового пользователя. Это действие нельзя отменить.",
+  "O'chadi: imtihon natijalari, xatolar daftari, kunlik testlar, mashq, diagnostika, kartochkalar, yutuqlar, Tilla": "Удалится: результаты экзаменов, тетрадь ошибок, ежедневные тесты, практика, диагностика, карточки, достижения, Тилла",
+  "Qoladi: profil, maqsad, saqlangan savollar, xato xabarlari, haftalik mock": "Останется: профиль, цель, сохранённые вопросы, сообщения об ошибках, недельный мок",
+  "Tozalanmoqda…": "Очищаем…",
+  "Ha, tozalash": "Да, очистить",
 };

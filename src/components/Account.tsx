@@ -10,6 +10,7 @@ import { ParentsSection } from "./Parents";
 import { IconCheck, IconChevronLeft, IconChevronRight, IconDoc, IconLock } from "./icons";
 import { NavBadges, NavCards, NavContent, NavFounder, NavGroups, NavGuides, NavNotebook, NavRating, NavReports, NavResults, NavSaved, NavStats, NavTeacher, NavChannel, NavSupport, NavTilla, NavAnnounce, NavBroadcast, NavMock } from "./icons";
 import { LINKS, openTg } from "./Brand";
+import { Sheet } from "./Sheet";
 
 /** Telegram rasmi yoki bosh harflar (rang telegram id'dan). */
 export function Avatar({ p, size = 40 }: { p: Pick<ProfileDto, "photoUrl" | "displayName" | "telegramId">; size?: number }) {
@@ -217,6 +218,7 @@ const THEMES: Array<[ThemePref, string]> = [["auto", "Avtomatik"], ["light", "Yo
 /** Profil: guruhlangan menyu — o'qishim, odatlar, ota-ona, sozlamalar. */
 export function ProfileView({ p, history, onEdit, onBack, onOpenAdmin, onOpenTeacher, onOpenGroups, onOpenFounder, onOpenAnnounce, onOpenMock, onOpenBroadcast, daily, onToggleReminder, nav }: { p: ProfileDto; history: HistoryItem[]; onEdit: () => void; onBack: () => void; onOpenAdmin?: () => void; onOpenTeacher?: () => void; onOpenGroups?: () => void; onOpenFounder?: () => void; onOpenAnnounce?: () => void; onOpenMock?: () => void; onOpenBroadcast?: () => void; daily?: DailyOverview | null; onToggleReminder?: (v: boolean) => void; nav: Nav }) {
   const [badges, setBadges] = useState<{ earned: number; total: number } | null>(null);
+  const [resetOpen, setResetOpen] = useState(false);
   const [reports, setReports] = useState<{ total: number; fresh: number } | null>(null);
   const [theme, setTheme] = useState<ThemePref>("auto");
   const [showName, setShowName] = useState(p.showInRating);
@@ -363,9 +365,12 @@ export function ProfileView({ p, history, onEdit, onBack, onOpenAdmin, onOpenTea
             {onOpenBroadcast && <MenuRow tile="bg-blue" icon={<NavBroadcast />} label="Xabar yuborish" onClick={onOpenBroadcast} />}
             {onOpenGroups && <MenuRow tile="bg-teal" icon={<NavGroups />} label="Guruhlar" onClick={onOpenGroups} />}
             {onOpenAdmin && <MenuRow tile="bg-orange" icon={<NavContent />} label="Kontent paneli" onClick={onOpenAdmin} />}
+            {onOpenFounder && <MenuRow tile="bg-red" icon={<NavResults />} label="Natijalarimni tozalash" sub="Faqat sizning akkauntingiz" onClick={() => setResetOpen(true)} />}
           </div>
         </section>
       )}
+
+      {resetOpen && <ResetMineSheet onClose={() => setResetOpen(false)} />}
 
       <p className="section-f" style={{ marginTop: 24, textAlign: "center" }}>
         Daraja Mock · {T("tarix mock imtihoni")}<br />{T("Ball va daraja taxminiy (rasmiy Rasch hisobi emas). Ism va rasm Telegram'dan yangilanadi.")}
@@ -373,5 +378,30 @@ export function ProfileView({ p, history, onEdit, onBack, onOpenAdmin, onOpenTea
       </div>
       </div>
     </main>
+  );
+}
+
+/** Admin: o'z natijalari va faolligini tozalash (sinovdan keyin toza holat). Tasdiq bilan; boshqa foydalanuvchilarga ta'sir qilmaydi. */
+function ResetMineSheet({ onClose }: { onClose: () => void }) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  async function go() {
+    setBusy(true); setError("");
+    try { await api.resetMe(); haptic.success(); window.location.reload(); }
+    catch (e) { setError(e instanceof Error ? e.message : T("Xatolik")); haptic.warn(); setBusy(false); }
+  }
+  return (
+    <Sheet title={T("Natijalarimni tozalash")} onClose={onClose}>
+      <p className="t-sub" style={{ marginTop: 0 }}>{T("Akkauntingiz yangi foydalanuvchidek 0 holatga qaytadi. Bu amalni ortga qaytarib bo'lmaydi.")}</p>
+      <div className="group">
+        <div className="row"><span className="grow">{T("O'chadi: imtihon natijalari, xatolar daftari, kunlik testlar, mashq, diagnostika, kartochkalar, yutuqlar, Tilla")}</span></div>
+        <div className="row"><span className="grow muted">{T("Qoladi: profil, maqsad, saqlangan savollar, xato xabarlari, haftalik mock")}</span></div>
+      </div>
+      {error && <p className="err t-foot">{error}</p>}
+      <button className="btn filled block" style={{ marginTop: 16, background: "var(--red)" }} disabled={busy} onClick={go}>
+        {busy ? T("Tozalanmoqda…") : T("Ha, tozalash")}
+      </button>
+      <button className="btn plain block" style={{ marginTop: 6 }} disabled={busy} onClick={onClose}>{T("Bekor qilish")}</button>
+    </Sheet>
   );
 }
