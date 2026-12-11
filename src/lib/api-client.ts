@@ -13,6 +13,7 @@ export type MockRatingDto = Awaited<ReturnType<typeof import("@/server/mock-resu
 export type MockResultBrief = import("./mock").MockResultBrief;
 export type AdminMockResultsDto = import("@/server/mock-results").AdminMockResults;
 export type AdminBroadcastDto = import("@/server/broadcast").AdminBroadcastDto;
+export type BroadcastMedia = import("@/server/broadcast").BroadcastMedia;
 export type BroadcastList = { items: AdminBroadcastDto[]; counts: Record<"all" | "registered" | "beta", number> };
 
 
@@ -239,6 +240,7 @@ export const api = {
   announcements: () => call<{ items: AnnouncementDto[] }>("/api/announcements"),
   announceClick: (id: number) => call<{ ok: true }>(`/api/announcements/${id}/click`, { method: "POST" }),
   adminBroadcasts: () => call<BroadcastList>("/api/admin/broadcasts"),
+  broadcastMedia: () => call<{ media: (BroadcastMedia & { at: string }) | null }>("/api/admin/broadcasts/media"),
   createBroadcast: (b: Record<string, unknown>) => call<BroadcastList & { id: number }>("/api/admin/broadcasts", { method: "POST", body: JSON.stringify(b) }),
   updateBroadcast: (id: number, b: Record<string, unknown>) => call<BroadcastList>(`/api/admin/broadcasts/${id}`, { method: "PUT", body: JSON.stringify(b) }),
   deleteBroadcast: (id: number) => call<BroadcastList>(`/api/admin/broadcasts/${id}`, { method: "DELETE" }),

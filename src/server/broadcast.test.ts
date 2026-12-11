@@ -9,14 +9,14 @@ import { botChats, broadcasts, users } from "@/db/schema";
 import { upsertUser, type Db } from "./attempts";
 import { setTelegramApi } from "./notify";
 import {
-  cancelBroadcast, countRecipients, createBroadcast, deleteBroadcast, pumpBroadcast, seenChat, setChatBlocked, startBroadcast, testBroadcast, updateBroadcast,
+  adminMedia, cancelBroadcast, countRecipients, getBroadcast, saveAdminMedia, createBroadcast, deleteBroadcast, pumpBroadcast, seenChat, setChatBlocked, startBroadcast, testBroadcast, updateBroadcast,
 } from "./broadcast";
 
 let db: Db;
 const ADMIN = 900;
 const JPEG = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/wAALCAABAAEBAREA/8QAFAABAAAAAAAAAAAAAAAAAAAACf/EABQQAQAAAAAAAAAAAAAAAAAAAAD/2gAIAQEAAD8AKp//2Q==";
 
-type Sent = { method: "sendMessage" | "sendPhoto"; chat: number; text: string; photo?: unknown; markup?: any };
+type Sent = { method: "sendMessage" | "sendPhoto" | "sendVideo" | "sendVideoNote"; chat: number; text: string; photo?: unknown; markup?: any };
 function fakeApi(opts: { blocked?: number[] } = {}) {
   const sent: Sent[] = [];
   const fail = (chat: number) => { if (opts.blocked?.includes(chat)) throw Object.assign(new Error("Forbidden"), { error_code: 403, description: "Forbidden: bot was blocked by the user" }); };
@@ -27,6 +27,8 @@ function fakeApi(opts: { blocked?: number[] } = {}) {
       sent.push({ method: "sendPhoto", chat, text: o.caption, photo, markup: o?.reply_markup });
       return { photo: [{ file_id: "small" }, { file_id: "BIG_FILE_ID" }] };
     },
+    sendVideo: async (chat: number, video: unknown, o: any) => { fail(chat); sent.push({ method: "sendVideo", chat, text: o?.caption, photo: video, markup: o?.reply_markup }); return {}; },
+    sendVideoNote: async (chat: number, note: unknown, o: any) => { fail(chat); sent.push({ method: "sendVideoNote", chat, text: "", photo: note, markup: o?.reply_markup }); return {}; },
   } as unknown as Api);
   return sent;
 }
@@ -127,5 +129,44 @@ describe("ommaviy bot xabari", () => {
     expect((await cancelBroadcast(db, id)).status).toBe("cancelled");
     await pumpBroadcast(db, id, { pauseMs: 0 });
     expect(sent.length).toBe(40);
+  });
+
+  it("video (reels): izoh va tugma bilan; rasm o'rniga", async () => {
+    const sent = fakeApi();
+    await saveAdminMedia(db, ADMIN, { type: "video", fileId: "VIDEO_FILE_ID_123", duration: 30, width: 720, height: 1280 });
+    const m = await adminMedia(db, ADMIN);
+    expect(m?.fileId).toBe("VIDEO_FILE_ID_123");
+    expect(await adminMedia(db, 777)).toBeNull(); // boshqa admin videosi emas
+    // izohi 1024 dan oshmasin
+    await expect(createBroadcast(db, ADMIN, { text: "x".repeat(1100), media: m })).rejects.toMatchObject({ status: 400 });
+    await expect(createBroadcast(db, ADMIN, { text: "x", media: { type: "gif", fileId: "VIDEO_FILE_ID_123" } })).rejects.toMatchObject({ status: 400 });
+    const id = await createBroadcast(db, ADMIN, { text: "Yangi video!", image: JPEG, media: m, buttonUrl: "app", buttonText: "Ochish" });
+    const dto = await getBroadcast(db, id);
+    expect(dto.image).toBeNull(); // video bilan rasm birga bo'lmaydi
+    expect(dto.media?.type).toBe("video");
+    await startBroadcast(db, id);
+    await pumpBroadcast(db, id, { pauseMs: 0 });
+    expect(sent.map((s) => s.method)).toEqual(["sendVideo", "sendVideo", "sendVideo"]);
+    expect(sent.every((s) => s.photo === "VIDEO_FILE_ID_123" && s.text === "Yangi video!" && s.markup)).toBe(true);
+  });
+
+  it("dumaloq video: matn alohida xabar; matnsiz — tugma videoda", async () => {
+    const sent = fakeApi();
+    const note = { type: "video_note" as const, fileId: "NOTE_FILE_ID_456", duration: 40, width: 384, height: 384 };
+    const id = await createBroadcast(db, ADMIN, { text: "x".repeat(2000), media: note }); // izoh emas — 4096 gacha
+    await testBroadcast(db, id, ADMIN);
+    expect(sent.map((s) => s.method)).toEqual(["sendVideoNote", "sendMessage"]);
+    sent.length = 0;
+    const id2 = await createBroadcast(db, ADMIN, { text: "", media: note, buttonUrl: "app", buttonText: "Ochish" });
+    await updateBroadcast(db, id2, { text: "", buttonUrl: "app", buttonText: "Ochish" }); // media berilmasa — qoladi
+    expect((await getBroadcast(db, id2)).media?.type).toBe("video_note");
+    await testBroadcast(db, id2, ADMIN);
+    expect(sent).toHaveLength(1);
+    expect(sent[0]).toMatchObject({ method: "sendVideoNote", photo: "NOTE_FILE_ID_456" });
+    expect(sent[0].markup).toBeTruthy();
+    // videoni olib tashlasa — matn majburiy
+    await expect(updateBroadcast(db, id2, { text: "", media: null })).rejects.toMatchObject({ status: 400 });
+    await updateBroadcast(db, id2, { text: "Faqat matn", media: null });
+    expect((await getBroadcast(db, id2)).media).toBeNull();
   });
 });

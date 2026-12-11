@@ -468,6 +468,8 @@ export const broadcasts = pgTable("broadcasts", {
   textRu: text("text_ru"),
   image: text("image"), // data URL (JPEG)
   photoFileId: text("photo_file_id"), // birinchi yuborilgandan keyin Telegram file_id (qayta yuklamaslik uchun)
+  /** video yoki dumaloq video (admin botga yuboradi → file_id): { type: "video" | "video_note", fileId, duration?, width?, height? } */
+  media: jsonb("media"),
   buttonText: text("button_text"),
   buttonTextRu: text("button_text_ru"),
   buttonUrl: text("button_url"), // "app" — Mini App, yoki https://

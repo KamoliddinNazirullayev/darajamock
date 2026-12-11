@@ -7,6 +7,7 @@ import { asLang, type Lang } from "@/lib/i18n";
 import { adminIds } from "./access";
 import { getAccess } from "./mock";
 import { telegramApi } from "./notify";
+import { getMeta, setMeta } from "./monitor";
 import { ApiError, type Db } from "./attempts";
 
 /**
@@ -24,6 +25,30 @@ type Status = "ok" | "blocked" | "error";
 
 const CHUNK = 20; // parallel (Telegram ~30 xabar/s)
 const LOCK_MS = 70_000;
+
+// ---------- video (admin botga yuboradi) ----------
+
+/** Video yoki dumaloq video: Telegram file_id (shu botniki). Vercel orqali katta fayl yuklanmaydi — admin videoni botga yuboradi. */
+export type BroadcastMedia = { type: "video" | "video_note"; fileId: string; duration?: number; width?: number; height?: number };
+const mediaKey = (adminTg: number) => `broadcast.media.${adminTg}`;
+
+/** Bot: admin yuborgan oxirgi video/dumaloq video (keyingi qoralamaga biriktirish uchun). */
+export async function saveAdminMedia(db: Db, adminTg: number, m: BroadcastMedia) {
+  await setMeta(db, mediaKey(adminTg), m);
+}
+export async function adminMedia(db: Db, adminTg: number) {
+  const r = await getMeta<BroadcastMedia>(db, mediaKey(adminTg));
+  return r ? { ...r.value, at: r.at.toISOString() } : null;
+}
+
+function cleanMedia(v: unknown): BroadcastMedia | null {
+  if (!v || typeof v !== "object") return null;
+  const m = v as Record<string, unknown>;
+  if (m.type !== "video" && m.type !== "video_note") throw new ApiError(400, "Video turi noto'g'ri");
+  if (typeof m.fileId !== "string" || !/^[\w-]{10,300}$/.test(m.fileId)) throw new ApiError(400, "Video topilmadi — botga qayta yuboring");
+  const int = (x: unknown) => (Number.isInteger(x) && (x as number) >= 0 && (x as number) < 100_000 ? (x as number) : undefined);
+  return { type: m.type, fileId: m.fileId, duration: int(m.duration), width: int(m.width), height: int(m.height) };
+}
 
 // ---------- bot chatlari ----------
 
@@ -94,7 +119,7 @@ async function recipientPage(db: Db, audience: Audience, after: number, limit: n
 // ---------- tahrir ----------
 
 export type BroadcastInput = {
-  text?: unknown; textRu?: unknown; image?: unknown; buttonText?: unknown; buttonTextRu?: unknown; buttonUrl?: unknown; audience?: unknown;
+  text?: unknown; textRu?: unknown; image?: unknown; media?: unknown; buttonText?: unknown; buttonTextRu?: unknown; buttonUrl?: unknown; audience?: unknown;
 };
 
 function clean(input: BroadcastInput, prev?: Row) {
@@ -108,11 +133,16 @@ function clean(input: BroadcastInput, prev?: Row) {
     if (input.image.length > BROADCAST_LIMITS.image) throw new ApiError(400, "Rasm juda katta");
     image = input.image;
   }
+  // video: berilmasa — avvalgisi qoladi; null — olib tashlanadi. Video bilan rasm birga bo'lmaydi.
+  const media = input.media === undefined ? ((prev?.media as BroadcastMedia | null) ?? null) : cleanMedia(input.media);
+  if (media) image = null;
   const hasImage = image === undefined ? !!prev?.image : !!image;
-  const max = hasImage ? BROADCAST_LIMITS.caption : BROADCAST_LIMITS.text;
-  if (!text) throw new ApiError(400, "Xabar matni bo'sh");
+  // dumaloq videoga izoh yozib bo'lmaydi — matn alohida xabar bo'lib boradi
+  const captioned = hasImage || media?.type === "video";
+  const max = captioned ? BROADCAST_LIMITS.caption : BROADCAST_LIMITS.text;
+  if (!text && !media) throw new ApiError(400, "Xabar matni bo'sh");
   if (text.length > max || (textRu && textRu.length > max))
-    throw new ApiError(400, hasImage ? "Rasmli xabar matni 1024 belgidan oshmasin" : "Xabar matni 4096 belgidan oshmasin");
+    throw new ApiError(400, captioned ? "Rasm yoki videoli xabar matni 1024 belgidan oshmasin" : "Xabar matni 4096 belgidan oshmasin");
   const buttonUrl = str(input.buttonUrl) || null;
   if (buttonUrl && buttonUrl !== "app" && !(/^https:\/\/\S+$/.test(buttonUrl) && buttonUrl.length <= BROADCAST_LIMITS.url))
     throw new ApiError(400, "Havola https:// bilan boshlanishi kerak");
@@ -120,7 +150,7 @@ function clean(input: BroadcastInput, prev?: Row) {
   if (buttonUrl && !buttonText) throw new ApiError(400, "Tugma matnini yozing");
   const buttonTextRu = buttonUrl ? str(input.buttonTextRu).slice(0, BROADCAST_LIMITS.button) || null : null;
   const audience = (AUDIENCES as readonly string[]).includes(String(input.audience)) ? (input.audience as Audience) : "all";
-  return { text, textRu, buttonText, buttonTextRu, buttonUrl, audience, ...(image !== undefined ? { image, photoFileId: null } : {}) };
+  return { text, textRu, buttonText, buttonTextRu, buttonUrl, audience, media, ...(image !== undefined ? { image, photoFileId: null } : {}) };
 }
 
 async function load(db: Db, id: number) {
@@ -147,14 +177,14 @@ export async function deleteBroadcast(db: Db, id: number) {
 }
 
 export type AdminBroadcastDto = {
-  id: number; text: string; textRu: string | null; image: string | null; buttonText: string | null; buttonTextRu: string | null; buttonUrl: string | null;
+  id: number; text: string; textRu: string | null; image: string | null; media: BroadcastMedia | null; buttonText: string | null; buttonTextRu: string | null; buttonUrl: string | null;
   audience: Audience; status: "draft" | "sending" | "done" | "cancelled"; total: number; sent: number; failed: number; blocked: number;
   /** yuborish hozir boshqa so'rovda davom etmoqda */
   running: boolean; createdAt: string; startedAt: string | null; finishedAt: string | null;
 };
 
 const dto = (b: Row, now = new Date()): AdminBroadcastDto => ({
-  id: b.id, text: b.text, textRu: b.textRu, image: b.image, buttonText: b.buttonText, buttonTextRu: b.buttonTextRu, buttonUrl: b.buttonUrl,
+  id: b.id, text: b.text, textRu: b.textRu, image: b.image, media: (b.media as BroadcastMedia | null) ?? null, buttonText: b.buttonText, buttonTextRu: b.buttonTextRu, buttonUrl: b.buttonUrl,
   audience: b.audience as Audience, status: b.status as AdminBroadcastDto["status"], total: b.total, sent: b.sent, failed: b.failed, blocked: b.blocked,
   running: b.status === "sending" && !!b.lockUntil && b.lockUntil > now,
   createdAt: b.createdAt.toISOString(), startedAt: b.startedAt?.toISOString() ?? null, finishedAt: b.finishedAt?.toISOString() ?? null,
@@ -187,8 +217,19 @@ function content(b: Row, lang: Lang) {
 
 async function deliver(api: Api, b: Row, to: Recipient, photo: { fileId: string | null }): Promise<Status> {
   const { text, markup } = content(b, to.lang);
+  const media = b.media as BroadcastMedia | null;
+  let noteSent = false; // qayta urinishda dumaloq video ikki marta bormasin
   const once = async () => {
-    if (b.image) {
+    if (media?.type === "video") {
+      await api.sendVideo(to.tg, media.fileId, {
+        caption: text || undefined, reply_markup: markup, supports_streaming: true,
+        duration: media.duration, width: media.width, height: media.height,
+      });
+    } else if (media?.type === "video_note") {
+      // dumaloq videoda izoh yo'q: matn bo'lsa — tugma bilan alohida xabar, bo'lmasa tugma videoning o'zida
+      if (!noteSent) { await api.sendVideoNote(to.tg, media.fileId, text ? {} : { reply_markup: markup }); noteSent = true; }
+      if (text) await api.sendMessage(to.tg, text, { reply_markup: markup });
+    } else if (b.image) {
       const src = photo.fileId ?? new InputFile(Buffer.from(b.image.split(",")[1], "base64"), "daraja.jpg");
       const m = await api.sendPhoto(to.tg, src, { caption: text, reply_markup: markup });
       if (!photo.fileId) photo.fileId = m.photo?.[m.photo.length - 1]?.file_id ?? null;
