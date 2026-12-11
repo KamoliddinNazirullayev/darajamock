@@ -1,8 +1,8 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { api, type AdminBroadcastDto, type BroadcastList } from "@/lib/api-client";
+import { api, type AdminBroadcastDto, type BroadcastList, type BroadcastMedia } from "@/lib/api-client";
 import { haptic } from "@/lib/tg";
-import { LINKS } from "./Brand";
+import { LINKS, openTg } from "./Brand";
 import { IconChevronLeft } from "./icons";
 import { Sheet, Toast } from "./Sheet";
 import { EmptyState } from "./Empty";
@@ -39,13 +39,42 @@ async function shrink(file: File): Promise<string> {
   return url;
 }
 
+const secs = (n?: number) => (n ? `${Math.floor(n / 60)}:${String(n % 60).padStart(2, "0")}` : "");
+const MEDIA_LABEL: Record<BroadcastMedia["type"], string> = { video: "Video (reels)", video_note: "Dumaloq video" };
+
+/** Video joyi (Telegram file_id — ilovada ko'rib bo'lmaydi, sinov botda ko'riladi). */
+function MediaBox({ m }: { m: BroadcastMedia }) {
+  const round = m.type === "video_note";
+  return (
+    <div className={`bc-media${round ? " round" : ""}`}>
+      <span className="bc-play">▶</span>
+      <span className="bc-media-meta">{MEDIA_LABEL[m.type]}{m.duration ? ` · ${secs(m.duration)}` : ""}</span>
+    </div>
+  );
+}
+
 /** Telegram xabariga o'xshash ko'rinish. */
-function Bubble({ text, image, button }: { text: string; image: string | null; button: string | null }) {
+function Bubble({ text, image, media, button }: { text: string; image: string | null; media?: BroadcastMedia | null; button: string | null }) {
+  // dumaloq video: alohida, matn (bo'lsa) — keyingi xabar
+  if (media?.type === "video_note") {
+    return (
+      <div>
+        <MediaBox m={media} />
+        {(text || button) && (
+          <div className="bc-bubble" style={{ marginTop: 8 }}>
+            {text && <div className="bc-text">{text}</div>}
+            {button && <div className="bc-btn" style={text ? undefined : { marginTop: 8 }}>{button}</div>}
+          </div>
+        )}
+      </div>
+    );
+  }
   return (
     <div className="bc-bubble">
-      {image && <img src={image} alt="" />}
-      <div className="bc-text">{text || <span className="muted">Matn…</span>}</div>
-      {button && <div className="bc-btn">{button}</div>}
+      {media && <MediaBox m={media} />}
+      {!media && image && <img src={image} alt="" />}
+      {(text || !media) && <div className="bc-text">{text || <span className="muted">Matn…</span>}</div>}
+      {button && <div className="bc-btn" style={text ? undefined : { marginTop: 8 }}>{button}</div>}
     </div>
   );
 }
@@ -116,13 +145,13 @@ export function BroadcastAdminView({ onBack }: { onBack: () => void }) {
       {!data && !error && <div className="spinner" style={{ margin: "32px auto" }} />}
       {data && !data.items.length && (
         <EmptyState card icon="✉️" title="Hali xabar yo'q" text="Yangi mock, funksiya yoki aksiya haqida botga /start bosgan hammaga xabar yuboring."
-          steps={["Matn yozing, xohlasangiz rasm va tugma qo'shing", "\"Menga sinov\" — xabar qanday ko'rinishini botda tekshiring", "\"Hammaga yuborish\" — partiyalab yuboriladi"]} />
+          steps={["Matn yozing, xohlasangiz rasm, video yoki dumaloq video va tugma qo'shing", "\"Menga sinov\" — xabar qanday ko'rinishini botda tekshiring", "\"Hammaga yuborish\" — partiyalab yuboriladi"]} />
       )}
       {data && data.items.length > 0 && (
         <div className="ann-admin-list">
           {data.items.map((b) => (
             <button key={b.id} type="button" className="ann-admin-item" onClick={() => { haptic.tap(); setEdit(b); }}>
-              <div className="ann-admin-preview"><Bubble text={b.text.length > 280 ? `${b.text.slice(0, 280)}…` : b.text} image={b.image} button={b.buttonText} /></div>
+              <div className="ann-admin-preview"><Bubble text={b.text.length > 280 ? `${b.text.slice(0, 280)}…` : b.text} image={b.image} media={b.media} button={b.buttonText} /></div>
               <div className="ann-admin-meta t-foot">
                 <span className={`ann-st ${STATUS[b.status].cls}`}>{STATUS[b.status].label}</span>
                 <span className="muted">{AUD_LABEL[b.audience]} · {fmt(b.startedAt ?? b.createdAt)}</span>
@@ -155,6 +184,8 @@ function EditSheet({ b, counts, onClose, onList, onMessage }: {
   const [id, setId] = useState<number | null>(b?.id ?? null);
   const [text, setText] = useState(b?.text ?? "");
   const [image, setImage] = useState<string | null>(b?.image ?? null);
+  const [media, setMedia] = useState<BroadcastMedia | null>(b?.media ?? null);
+  const [kind, setKind] = useState<"none" | "image" | "video">(b?.media ? "video" : b?.image ? "image" : "none");
   const [lk, setLk] = useState<LinkKind>(linkKind(b?.buttonUrl ?? null));
   const [url, setUrl] = useState(b?.buttonUrl && linkKind(b.buttonUrl) === "url" ? b.buttonUrl : "https://");
   const [btn, setBtn] = useState(b?.buttonText ?? "Ilovani ochish");
@@ -168,10 +199,13 @@ function EditSheet({ b, counts, onClose, onList, onMessage }: {
   const [sure, setSure] = useState(false);
 
   const readOnly = !!b && b.status !== "draft";
-  const max = image ? LIMIT.caption : LIMIT.text;
+  const img = kind === "image" ? image : null;
+  const vid = kind === "video" ? media : null;
+  const max = img || vid?.type === "video" ? LIMIT.caption : LIMIT.text;
+  const canSave = !!text.trim() || !!vid;
   const buttonUrl = lk === "none" ? null : lk === "app" ? "app" : lk === "channel" ? LINKS.channel : url.trim();
   const payload = () => ({
-    text, textRu: showRu ? textRu : null, image, buttonUrl,
+    text, textRu: showRu ? textRu : null, image: img, media: vid, buttonUrl,
     buttonText: buttonUrl ? btn : null, buttonTextRu: showRu && buttonUrl ? btnRu : null, audience,
   });
 
@@ -193,12 +227,19 @@ function EditSheet({ b, counts, onClose, onList, onMessage }: {
     try { setImage(await shrink(f)); } catch { setError("Rasmni o'qib bo'lmadi"); }
   };
 
+  /** botga oxirgi yuborilgan video / dumaloq videoni oladi */
+  const attach = () => run(async () => {
+    const r = await api.broadcastMedia();
+    if (!r.media) throw new Error("Botda video topilmadi. Avval videoni @darajamock_bot ga yuboring");
+    setMedia(r.media); haptic.success();
+  });
+
   const label = (t: string, htmlFor?: string) => <label className="t-foot muted" htmlFor={htmlFor} style={{ display: "block", marginTop: 14 }}>{t}</label>;
 
   if (readOnly && b) {
     return (
       <Sheet title="Xabar" onClose={onClose}>
-        <Bubble text={b.text} image={b.image} button={b.buttonText} />
+        <Bubble text={b.text} image={b.image} media={b.media} button={b.buttonText} />
         <p className="t-foot muted" style={{ marginTop: 10 }}>{AUD_LABEL[b.audience]} · {STATUS[b.status].label}{b.finishedAt ? ` · ${fmt(b.finishedAt)}` : ""}</p>
         <Progress b={b} />
         {b.status === "sending" && (
@@ -221,21 +262,43 @@ function EditSheet({ b, counts, onClose, onList, onMessage }: {
 
   return (
     <Sheet title={id ? "Xabarni tahrirlash" : "Yangi xabar"} onClose={onClose}>
-      <Bubble text={text} image={image} button={buttonUrl ? btn : null} />
+      <Bubble text={text} image={img} media={vid} button={buttonUrl ? btn : null} />
 
       {label(`Matn · ${text.length}/${max}`, "bc-text")}
       <textarea id="bc-text" className="field solid" rows={6} style={{ marginTop: 6 }} value={text} maxLength={max}
         placeholder="Masalan: Shanba kuni 20:00 da Rasch Mock! Ro'yxatdan o'tish — 18:00 gacha." onChange={(e) => setText(e.target.value)} />
-      {image && text.length > LIMIT.caption && <p className="err t-foot">Rasmli xabarda matn 1024 belgidan oshmasin.</p>}
+      {max === LIMIT.caption && text.length > LIMIT.caption && <p className="err t-foot">Rasm yoki videoli xabarda matn 1024 belgidan oshmasin.</p>}
+      {vid?.type === "video_note" && <p className="t-foot muted" style={{ margin: "6px 0 0" }}>Dumaloq videoga matn yozib bo'lmaydi — matn (bo'lsa) undan keyin alohida xabar bo'lib boradi. Matnsiz ham yuborsa bo'ladi.</p>}
 
-      {label("Rasm (ixtiyoriy)")}
-      <div className="btn-row grp" style={{ marginTop: 6 }}>
-        <label className="btn" style={{ display: "inline-flex" }}>
-          {image ? "Boshqa rasm" : "Rasm tanlash"}
-          <input type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={(e) => pick(e.target.files?.[0])} />
-        </label>
-        {image && <button type="button" className="btn plain" onClick={() => setImage(null)}>Rasmni olib tashlash</button>}
+      {label("Rasm yoki video (ixtiyoriy)")}
+      <div className="segmented" role="radiogroup" style={{ marginTop: 6 }}>
+        {([["none", "Yo'q"], ["image", "Rasm"], ["video", "Video"]] as const).map(([k, t]) => (
+          <button key={k} type="button" role="radio" aria-checked={kind === k} onClick={() => setKind(k)}>{t}</button>
+        ))}
       </div>
+      {kind === "image" && (
+        <div className="btn-row grp" style={{ marginTop: 8 }}>
+          <label className="btn" style={{ display: "inline-flex" }}>
+            {image ? "Boshqa rasm" : "Rasm tanlash"}
+            <input type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={(e) => pick(e.target.files?.[0])} />
+          </label>
+          {image && <button type="button" className="btn plain" onClick={() => setImage(null)}>Rasmni olib tashlash</button>}
+        </div>
+      )}
+      {kind === "video" && (
+        <div className="bc-howto">
+          <ol className="t-foot">
+            <li>Videoni <b>@darajamock_bot</b> ga yuboring: oddiy video (reels, vertikal 9:16) yoki dumaloq video (Telegramda mikrofon yonidagi tugmani bosib, kamera rejimida yozing).</li>
+            <li>Bot "Video saqlandi" deb javob beradi.</li>
+            <li>Shu yerda "Botdagi videoni biriktirish" ni bosing.</li>
+          </ol>
+          <div className="btn-row grp" style={{ marginTop: 8 }}>
+            <button type="button" className="btn" disabled={busy} onClick={attach}>{media ? "Yangisini biriktirish" : "Botdagi videoni biriktirish"}</button>
+            <button type="button" className="btn plain" onClick={() => openTg("https://t.me/darajamock_bot")}>Botni ochish</button>
+          </div>
+          {media && <p className="t-foot muted" style={{ margin: "6px 0 0" }}>Biriktirildi: {MEDIA_LABEL[media.type]}{media.duration ? ` · ${secs(media.duration)}` : ""}. Videoni botdagi sinovda ko'ring.</p>}
+        </div>
+      )}
 
       {label("Tugma", "bc-link")}
       <select id="bc-link" className="field solid" style={{ marginTop: 6 }} value={lk} onChange={(e) => setLk(e.target.value as LinkKind)}>
@@ -270,15 +333,15 @@ function EditSheet({ b, counts, onClose, onList, onMessage }: {
 
       {error && <p className="err t-foot" style={{ marginTop: 12 }}>{error}</p>}
       <div className="btn-row grp" style={{ marginTop: 18 }}>
-        <button className="btn" disabled={busy || !text.trim()} onClick={() => run(async () => { await save(); haptic.success(); onMessage("Qoralama saqlandi"); })}>Saqlash</button>
-        <button className="btn" disabled={busy || !text.trim()} onClick={() => run(async () => {
+        <button className="btn" disabled={busy || !canSave} onClick={() => run(async () => { await save(); haptic.success(); onMessage("Qoralama saqlandi"); })}>Saqlash</button>
+        <button className="btn" disabled={busy || !canSave} onClick={() => run(async () => {
           const bid = await save();
           await api.broadcastAction(bid, "test");
           haptic.success(); onMessage("Sinov xabari botga yuborildi — tekshiring");
         })}>Menga sinov</button>
       </div>
       <div className="btn-row grp" style={{ marginTop: 10 }}>
-        <button className="btn filled" disabled={busy || !text.trim() || !counts[audience]} onClick={() => { setSure(false); setConfirm(true); }}>
+        <button className="btn filled" disabled={busy || !canSave || !counts[audience]} onClick={() => { setSure(false); setConfirm(true); }}>
           Yuborish: {AUD_LABEL[audience]} ({counts[audience]})
         </button>
       </div>

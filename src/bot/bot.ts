@@ -57,6 +57,8 @@ export type BotConfig = {
   sources?: { set: (user: TgUser, source: string) => Promise<void> };
   /** Botga yozganlar ro'yxati (ommaviy xabar uchun) va bloklash holati */
   chats?: { seen: (user: TgUser) => Promise<void>; blocked: (telegramId: number, blocked: boolean) => Promise<void> };
+  /** Admin botga video / dumaloq video yuborsa — ommaviy xabarga biriktirish uchun saqlanadi */
+  media?: { save: (adminTg: number, m: { type: "video" | "video_note"; fileId: string; duration?: number; width?: number; height?: number }) => Promise<void> };
   /** Testlar uchun: berilsa, getMe so'rovi yuborilmaydi */
   botInfo?: BotFullInfo;
 };
@@ -94,7 +96,7 @@ export const TEXTS = {
 /** Oddiy xabar taklif kodiga o'xshaydimi (oddiy so'zlarni kod deb hisoblamaslik uchun raqam yoki "-" shart). */
 const looksLikeCode = (s: string) => /^(?=.*[0-9-])[A-Za-z0-9-]{4,32}$/.test(s.trim());
 
-export function createBot({ token, webAppUrl, access, reports, parents, langOf, sources, chats, botInfo }: BotConfig) {
+export function createBot({ token, webAppUrl, access, reports, parents, langOf, sources, chats, media, botInfo }: BotConfig) {
   if (!/^https:\/\//.test(webAppUrl)) throw new Error("Mini App manzili https:// bilan boshlanishi kerak");
 
   const bot = new Bot(token, botInfo ? { botInfo } : undefined);
@@ -256,6 +258,26 @@ export function createBot({ token, webAppUrl, access, reports, parents, langOf, 
       const code = ctx.match.trim();
       if (!code) return ctx.reply("Foydalanish: /disable KOD");
       return ctx.reply((await access.disableInvite(code)) ? `${code.toUpperCase()} o'chirildi.` : "Bunday kod topilmadi.");
+    });
+  }
+
+  // Admin: video yoki dumaloq video → "Xabar yuborish" qoralamasiga biriktirish uchun
+  if (access && media) {
+    const adm = pm.filter((ctx) => access.isAdmin(ctx.from.id));
+    const howTo = "Ilovada: Boshqaruv paneli → Xabar yuborish → qoralamada \"Botdagi videoni biriktirish\".";
+    adm.on("message:video", async (ctx) => {
+      const v = ctx.message.video;
+      await media.save(ctx.from.id, { type: "video", fileId: v.file_id, duration: v.duration, width: v.width, height: v.height });
+      return ctx.reply(`🎬 Video saqlandi. ${howTo}`);
+    });
+    adm.on("message:video_note", async (ctx) => {
+      const v = ctx.message.video_note;
+      await media.save(ctx.from.id, { type: "video_note", fileId: v.file_id, duration: v.duration, width: v.length, height: v.length });
+      return ctx.reply(`⭕ Dumaloq video saqlandi. ${howTo}`);
+    });
+    adm.on("message:document", async (ctx, next) => {
+      if (!ctx.message.document.mime_type?.startsWith("video/")) return next();
+      return ctx.reply("Videoni fayl sifatida emas, oddiy video qilib yuboring (\"Fayl\" emas, galereyadan).");
     });
   }
 

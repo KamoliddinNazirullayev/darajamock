@@ -153,7 +153,9 @@ describe("bot: yopiq pilot (taklif kodlari)", () => {
         return { status: "ok", note: "11-A" };
       },
     };
-    const bot = createBot({ token: "123:TEST", webAppUrl: URL, access, botInfo: BOT_INFO as never });
+    const media: Array<{ adminTg: number; m: { type: string; fileId: string } }> = [];
+    const bot = createBot({ token: "123:TEST", webAppUrl: URL, access, botInfo: BOT_INFO as never,
+      media: { save: async (adminTg, m) => { media.push({ adminTg, m }); } } });
     const calls: Call[] = [];
     bot.api.config.use(async (_prev, method, payload) => {
       calls.push({ method, payload });
@@ -165,10 +167,32 @@ describe("bot: yopiq pilot (taklif kodlari)", () => {
       u.message.chat.id = fromId;
       return bot.handleUpdate(u);
     };
-    return { bot, calls, send, created, granted };
+    const sendMedia = (extra: Record<string, unknown>, fromId = ADMIN) => {
+      const u = messageUpdate("") as any;
+      delete u.message.text;
+      Object.assign(u.message, extra);
+      u.message.from.id = fromId;
+      u.message.chat.id = fromId;
+      return bot.handleUpdate(u);
+    };
+    return { bot, calls, send, sendMedia, media, created, granted };
   }
 
   const hasButton = (c: Call) => !!c.payload.reply_markup?.inline_keyboard;
+
+  it("admin yuborgan video va dumaloq video ommaviy xabar uchun saqlanadi; boshqalarniki — yo'q", async () => {
+    const t = setupWithAccess();
+    await t.sendMedia({ video: { file_id: "VID1", file_unique_id: "u1", duration: 12, width: 720, height: 1280 } });
+    await t.sendMedia({ video_note: { file_id: "NOTE1", file_unique_id: "u2", duration: 30, length: 384 } });
+    expect(t.media).toEqual([
+      { adminTg: ADMIN, m: { type: "video", fileId: "VID1", duration: 12, width: 720, height: 1280 } },
+      { adminTg: ADMIN, m: { type: "video_note", fileId: "NOTE1", duration: 30, width: 384, height: 384 } },
+    ]);
+    expect(t.calls[0].payload.text).toContain("Video saqlandi");
+    expect(t.calls[1].payload.text).toContain("Dumaloq video saqlandi");
+    await t.sendMedia({ video: { file_id: "VID2", file_unique_id: "u3", duration: 5, width: 1, height: 1 } }, 7);
+    expect(t.media).toHaveLength(2);
+  });
 
   it("kodsiz /start yopiq xabarini beradi, tugmasiz", async () => {
     const t = setupWithAccess();
