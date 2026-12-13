@@ -7,7 +7,7 @@ import { getLang, LANG_LABEL, LANGS, T } from "@/lib/i18n";
 import { districtName, districtsOf } from "@/lib/districts";
 import { chooseLang, useLang } from "@/lib/lang";
 import { ParentsSection } from "./Parents";
-import { IconCheck, IconChevronLeft, IconChevronRight, IconDoc, IconLock } from "./icons";
+import { IconChevronLeft, IconChevronRight } from "./icons";
 import { NavBadges, NavCards, NavContent, NavFounder, NavGroups, NavGuides, NavNotebook, NavRating, NavReports, NavResults, NavSaved, NavStats, NavTeacher, NavChannel, NavSupport, NavTilla, NavAnnounce, NavBroadcast, NavMock, NavSettings, NavShield } from "./icons";
 import { LINKS, openTg } from "./Brand";
 import { Sheet } from "./Sheet";
@@ -26,43 +26,6 @@ export function Avatar({ p, size = 40 }: { p: Pick<ProfileDto, "photoUrl" | "dis
     </span>
   );
 }
-
-/** "Telegram orqali kirish": yangi foydalanuvchi o'z akkauntini tasdiqlaydi. */
-export function LoginView({ p, onContinue }: { p: ProfileDto; onContinue: () => void }) {
-  return (
-    <main className="onboard login">
-      <div className="enter" style={{ textAlign: "center" }}>
-        <div className="login-avatar"><Avatar p={p} size={96} /><span className="tg-badge" aria-hidden="true"><TgLogo /></span></div>
-        <h1 className="t-title1" style={{ marginTop: 18 }}>{T("Telegram orqali kirish")}</h1>
-        <p className="lead t-sub">{T("DARAJA hisobingiz Telegram akkauntingizga bog'lanadi. Parol kerak emas.")}</p>
-
-        <div className="group" style={{ marginTop: 28, textAlign: "left" }}>
-          <div className="row with-icon">
-            <Avatar p={p} size={30} />
-            <div className="grow">
-              <div>{[p.firstName, p.lastName].filter(Boolean).join(" ") || p.displayName}</div>
-              <div className="t-foot muted">{p.username ? `@${p.username}` : `ID ${p.telegramId}`}</div>
-            </div>
-            <IconCheck size={20} className="tint" />
-          </div>
-        </div>
-        <ul className="features" style={{ marginTop: 28, textAlign: "left" }}>
-          <li><div className="ficon"><IconLock /></div><div><b>{T("Xavfsiz")}</b><span>{T("Telegram imzolagan ma'lumot server tomonida tekshiriladi.")}</span></div></li>
-          <li><div className="ficon"><IconDoc /></div><div><b>{T("Natijalaringiz saqlanadi")}</b><span>{T("Barcha urinishlar, tahlil va reyting shu hisobda qoladi.")}</span></div></li>
-        </ul>
-      </div>
-      <div className="spacer" />
-      <div className="onboard-foot">
-        <button className="btn filled block tg-btn" onClick={() => { haptic.tap("medium"); onContinue(); }}><TgLogo /> {T("Telegram orqali kirish")}</button>
-        <p className="fine t-foot muted" style={{ marginTop: 12 }}>{T("Davom etish orqali siz ismingiz va Telegram rasmingiz natijalaringiz bilan saqlanishiga rozilik bildirasiz.")}</p>
-      </div>
-    </main>
-  );
-}
-
-const TgLogo = () => (
-  <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21.5 4.3 18.4 19c-.2 1-.8 1.3-1.7.8l-4.6-3.4-2.2 2.1c-.3.3-.5.5-1 .5l.3-4.7 8.6-7.8c.4-.3-.1-.5-.6-.2L6.6 13 2 11.6c-1-.3-1-1 .2-1.5L20.2 3.1c.8-.3 1.6.2 1.3 1.2Z" /></svg>
-);
 
 const todayIso = () => new Date(Date.now() + 5 * 3600_000).toISOString().slice(0, 10);
 
@@ -94,12 +57,14 @@ export function ProfileFormView({ p, mode, onSaved, onBack }: { p: ProfileDto; m
   const [dateUnknown, setDateUnknown] = useState(mode === "edit" && !(p.examDate && p.examDate >= todayIso()));
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
+  const reg = mode === "register";
   const set = <K extends keyof ProfileForm>(k: K, v: ProfileForm[K]) => { setF((x) => ({ ...x, [k]: v })); setErrors((e) => ({ ...e, [k]: "" })); };
 
   async function submit() {
     setBusy(true);
     try {
-      const saved = await api.saveProfile({ ...f, examDate: dateUnknown ? null : f.examDate || null });
+      // ro'yxatdan o'tishda faqat 3 maydon: tuman, maktab, maqsad, sana — keyin (profil, "Darajam" kartasi)
+      const saved = await api.saveProfile(reg ? { fullName: f.fullName, region: f.region, grade: f.grade } : { ...f, examDate: dateUnknown ? null : f.examDate || null });
       haptic.success();
       onSaved(saved);
     } catch (e: any) {
@@ -114,8 +79,8 @@ export function ProfileFormView({ p, mode, onSaved, onBack }: { p: ProfileDto; m
     <>
       <main className="screen enter">
         {onBack && <button className="btn plain" style={{ marginLeft: -8 }} onClick={onBack}><IconChevronLeft size={20} />{T("Orqaga")}</button>}
-        <h1 className="t-large" style={{ marginTop: onBack ? 0 : 8 }}>{mode === "register" ? T("Tanishaylik") : T("Profilni tahrirlash")}</h1>
-        {mode === "register" && <p className="t-sub muted" style={{ margin: "6px 0 0" }}>{T("Bir daqiqa: natijalaringiz va reyting to'g'ri ko'rinishi uchun.")}</p>}
+        <h1 className="t-large" style={{ marginTop: onBack ? 0 : 8 }}>{reg ? T("Tanishaylik") : T("Profilni tahrirlash")}</h1>
+        {reg && <p className="t-sub muted" style={{ margin: "6px 0 0" }}>{T("3 ta savol — 20 soniya. Qolganini keyin profilda to'ldirasiz.")}</p>}
 
         <section className="section">
           <h2 className="section-h">{T("Ism va familiya")}</h2>
@@ -135,7 +100,7 @@ export function ProfileFormView({ p, mode, onSaved, onBack }: { p: ProfileDto; m
           {errors.region && <p className="section-f err">{errors.region}</p>}
         </section>
 
-        {districtsOf(f.region).length > 0 && (
+        {!reg && districtsOf(f.region).length > 0 && (
           <section className="section">
             <h2 className="section-h">{T("Tuman yoki shahar (ixtiyoriy)")}</h2>
             <DistrictSelect region={f.region} value={f.district} invalid={!!errors.district} onChange={(v) => set("district", v)} />
@@ -153,6 +118,7 @@ export function ProfileFormView({ p, mode, onSaved, onBack }: { p: ProfileDto; m
           {errors.grade && <p className="section-f err">{errors.grade}</p>}
         </section>
 
+        {!reg && <>
         <section className="section">
           <h2 className="section-h">{T("Maktab yoki o'quv markazi (ixtiyoriy)")}</h2>
           <input className="field solid" value={f.school} maxLength={100} placeholder={T("Masalan: 12-maktab, Samarqand")} onChange={(e) => set("school", e.target.value)} />
@@ -177,10 +143,11 @@ export function ProfileFormView({ p, mode, onSaved, onBack }: { p: ProfileDto; m
           </div>
           {errors.examDate ? <p className="section-f err">{errors.examDate}</p> : <p className="section-f">{T("Imtihongacha qolgan kunlar va shaxsiy rejangiz shu sanadan hisoblanadi.")}</p>}
         </section>
+        </>}
         {errors._ && <p className="err t-foot" style={{ margin: "16px 4px 0" }}>{errors._}</p>}
       </main>
       <div className="dock">
-        <div><button className="btn filled block" onClick={submit} disabled={busy}>{busy ? "…" : mode === "register" ? T("Davom etish") : T("Saqlash")}</button></div>
+        <div><button className="btn filled block" onClick={submit} disabled={busy}>{busy ? "…" : reg ? T("Davom etish") : T("Saqlash")}</button></div>
       </div>
     </>
   );

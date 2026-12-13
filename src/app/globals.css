@@ -150,12 +150,8 @@ button.row { cursor: pointer; } button.row:active { background: var(--fill); }
 .features .ficon svg { width: 34px; height: 34px; stroke-width: 1.8; }
 .features b { display: block; font-size: 15px; line-height: 20px; font-weight: 600; letter-spacing: -0.24px; }
 .features span { display: block; margin-top: 2px; font-size: 15px; line-height: 20px; color: var(--label-2); letter-spacing: -0.24px; }
-.step-num { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--tint); color: #fff; font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .onboard .spacer { flex: 1; min-height: 8px; }
 .onboard .fine { text-align: center; margin: 0 0 16px; }
-.pager { display: flex; justify-content: center; gap: 8px; margin: 0 0 20px; }
-.pager i { width: 7px; height: 7px; border-radius: 50%; background: var(--label-3); transition: background .2s, width .3s var(--ease); }
-.pager i.on { background: var(--label); width: 20px; border-radius: 4px; }
 
 /* ---------- Bosh sahifa ---------- */
 .hero {
@@ -402,10 +398,6 @@ dl { margin: 0; } dl > div { display: flex; gap: 10px; margin: 6px 0; } dt { fon
 .avatar-btn { flex: none; margin-top: 10px; padding: 0; border: 0; background: none; border-radius: 50%; cursor: pointer; transition: transform .15s; }
 .avatar-btn:active { transform: scale(.92); }
 .home-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
-.login-avatar { position: relative; display: inline-block; }
-.login-avatar .avatar { box-shadow: 0 10px 30px rgba(0,0,0,.15); }
-.tg-badge { position: absolute; right: -2px; bottom: -2px; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: #2AABEE; color: #fff; box-shadow: 0 0 0 3px var(--bg); }
-.tg-btn { background: #2AABEE !important; }
 .profile-head { display: flex; flex-direction: column; align-items: center; text-align: center; margin-top: 4px; }
 .field.solid { background: var(--bg-2); }
 .field.invalid, .select-wrap.invalid .field { box-shadow: 0 0 0 2px var(--red); }
