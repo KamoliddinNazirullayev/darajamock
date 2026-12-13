@@ -66,7 +66,7 @@ def page_lines(page):
         cy = (L["y0"] + L["y1"]) / 2
         d = next((r for r in divs if r.y0 - 3 <= cy <= r.y1 + 3), None)
         if d:
-            L["zone"] = (d.y0, 0 if L["x0"] < d.x0 else 1)
+            L["zone"] = (d.y0, 0 if L["x0"] + 6 < d.x0 else 1)
         else:
             L["zone"] = (cy, 0)
     merged = []
@@ -143,7 +143,9 @@ def parse(pdf):
     for L in seq:
         t = L["text"]
         m = re.match(r"^(\d{1,2})\.\s*(.*)$", t)
-        if m and int(m.group(1)) == nxt and (L["spans"][0][4] or L["x0"] < 70 or 315 < L["x0"] < 345) and (m.group(2) == "" or nxt >= 33 or len(m.group(2)) > 3):
+        if m and (int(m.group(1)) == nxt or nxt >= 36 and nxt < int(m.group(1)) <= nxt + 3 and L["x0"] < 80) and (L["spans"][0][4] or L["x0"] < 80 or 300 < L["x0"] < 345) and (m.group(2) == "" or nxt >= 33 or len(m.group(2)) > 3):
+            if int(m.group(1)) != nxt:
+                print(f"  ⚠ {m.group(1)}-raqam {nxt} deb olindi (manbada raqam tashlab ketilgan)", file=sys.stderr)
             cur = {"no": nxt, "lines": [], "opts": [], "page": L["page"], "first": L}
             rest = m.group(2)
             if rest:
@@ -352,6 +354,7 @@ def build(pdf, vid):
 
 
 HEADER = '''#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
 """{vid} — «{label}» (tarix fanidan Milliy sertifikat namunasidagi test; mualliflar: {authors}).
 scripts/tms.py bilan matnli PDF'dan avtomatik olingan va sahifa rasmlari bilan qo'lda tekshirilgan; kalit — manbadagi
 sariq marker, 33–35 — qizil "– X", ochiq savollar — "Javob" dagi sariq matn. Tuzuvchining qizil izohlari olib tashlangan.
