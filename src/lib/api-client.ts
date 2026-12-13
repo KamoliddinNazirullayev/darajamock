@@ -58,14 +58,14 @@ export type ProfileDto = {
 export type ProfileForm = { fullName: string; region: string; district: string | null; school: string; grade: string; targetLevel: string | null; examDate: string | null };
 export type TillaScope = "uz" | "region" | "district" | "grade" | "group";
 export type TillaPeriod = "week" | "all";
-export type TillaBalance = { today: number; week: number; all: number };
+export type TillaBalance = { today: number; week: number; all: number; kumush: number; olmos: number; kumushToday: number };
 export type TillaRow = { place: number; total: number; isMe: boolean; name: string | null; photo: string | null; region: string | null };
 export type TillaBoard = {
   scope: TillaScope; period: TillaPeriod; week: { start: string; end: string }; balance: TillaBalance; showInRating: boolean;
   district: string | null; region: string | null; eligible: boolean;
   needs: "profile" | "district" | "group" | null; title: string | null; rows: TillaRow[]; me: TillaRow | null; size: number;
 };
-export type TillaHistory = { balance: TillaBalance; items: Array<{ amount: number; reason: string; day: string; at: string }>; medals: Array<{ week: string; scope: string; place: number }> };
+export type TillaHistory = { balance: TillaBalance; items: Array<{ amount: number; reason: string; currency: string; day: string; at: string }>; medals: Array<{ week: string; scope: string; place: number }> };
 export type MeDto = { showInRating: boolean; profile: ProfileDto; history: HistoryItem[]; rating: RatingDto };
 export type PracticeDto = { variantId: string; hidden?: number; topics: Array<{ id: string; label: string; count: number }>; questions: QuestionDto[] };
 export type CheckDto = { label: string; explanation?: string | null; units: Array<{ key: string; given: string | null; correct: boolean; expected: string }> };

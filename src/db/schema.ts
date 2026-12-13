@@ -325,7 +325,8 @@ export const tillaLog = pgTable(
     id: serial("id").primaryKey(),
     userId: integer("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
     amount: integer("amount").notNull(),
-    reason: text("reason").notNull(), // exam | daily | streak7 | blits | practice | cards | notebook | badge
+    currency: text("currency").notNull().default("tilla"), // kumush (oson) | tilla (o'rta, reyting) | olmos (qiyin)
+    reason: text("reason").notNull(), // CURRENCY_OF (src/server/tilla.ts) dagi sabablar
     ref: text("ref").notNull(),
     day: text("day").notNull(), // Toshkent kuni YYYY-MM-DD
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),

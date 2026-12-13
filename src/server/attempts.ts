@@ -8,7 +8,7 @@ import type { Unit } from "@/lib/exam-schema";
 import { topicLabel, TOPIC_IDS } from "@/lib/topics";
 import { addAttemptMistakes } from "./daily";
 import { track } from "./monitor";
-import { TILLA, award } from "./tilla";
+import { TILLA, award, levelDiamonds } from "./tilla";
 import { variantNames } from "./variants";
 
 export type Db = PgDatabase<PgQueryResultHKT>;
@@ -206,8 +206,26 @@ async function finalize(db: Db, attemptId: number, status: "submitted" | "expire
     if (a) {
       await track(db, a.u, "exam_finished", at);
       const correct = grade.units.filter((r) => r.correct).length;
-      await award(db, a.u, "exam", String(attemptId), TILLA.exam + correct * TILLA.examUnit, at);
+      await award(db, a.u, "exam", String(attemptId), TILLA.exam, at);
+      await award(db, a.u, "exam_units", String(attemptId), correct * TILLA.examUnit, at);
+      await examDiamonds(db, a.u, attemptId, grade.scaled, grade.level, at);
     }
+  }
+}
+
+/** 💎 Olmos: yuqori daraja (har variant va daraja uchun bir marta) va oldingi urinishdan +5 ball. */
+async function examDiamonds(db: Db, userId: number, attemptId: number, scaled: number, level: string, at: Date) {
+  try {
+    const [cur] = await db.select({ examId: attempts.examId }).from(attempts).where(eq(attempts.id, attemptId));
+    if (!cur) return;
+    const d = levelDiamonds(level);
+    if (d) await award(db, userId, "level", `${cur.examId}:${level}`, d, at);
+    const [prev] = await db.select({ s: attempts.scaledScore }).from(attempts)
+      .where(and(eq(attempts.userId, userId), eq(attempts.examId, cur.examId), ne(attempts.id, attemptId), ne(attempts.status, "in_progress"), lt(attempts.submittedAt, at)))
+      .orderBy(desc(attempts.submittedAt)).limit(1);
+    if (prev?.s != null && scaled - Number(prev.s) >= TILLA.improveMin) await award(db, userId, "improve", String(attemptId), TILLA.improve, at);
+  } catch (e) {
+    console.error("OLMOS XATOSI:", e);
   }
 }
 

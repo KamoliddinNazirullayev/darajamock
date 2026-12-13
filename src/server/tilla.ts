@@ -9,23 +9,54 @@ import { tashkentDay } from "./daily";
 import { weekOf } from "./goal";
 
 /**
- * Tilla — faollik uchun tangalar. Reyting shu bo'yicha: haftalik (Toshkent haftasi Du–Ya) va umumiy;
- * kesimlar: O'zbekiston, viloyat, tuman, sinf, guruh. Ism faqat `show_in_rating` bo'lsa ko'rinadi.
- * Har bir mukofot (sabab + ref) bir marta yoziladi; mashq va kartochkada kunlik chegara bor.
- * Mukofot xatosi asosiy amalni buzmaydi (faqat log).
+ * Uch valyuta (2026-12-13): 🥈 Kumush — oson, kundalik faollik; 🥇 Tilla — o'rta, tugallangan ish (reyting shu bo'yicha);
+ * 💎 Olmos — qiyin, natija (yuqori daraja, o'sish, uzun seriya, haftalik top-3, Haftalik Mock).
+ * Reyting faqat Tilla: haftalik (Toshkent haftasi Du–Ya) va umumiy; kesimlar: O'zbekiston, viloyat, tuman, sinf, guruh.
+ * Har bir mukofot (sabab + ref) bir marta yoziladi; kunlik chegaralilarda ref = kun. Valyuta sababdan aniqlanadi.
+ * Mukofot xatosi asosiy amalni buzmaydi (faqat log). 2026-12-13 gacha yozilganlar — Tilla bo'lib qoladi.
  */
-export const TILLA = {
-  daily: 10, dailyCorrect: 2, streak7: 30,
-  exam: 50, examUnit: 1,
-  blits: 15,
-  practice: 1, practiceCap: 100,
-  card: 1, cardCap: 30,
-  notebook: 3,
-  badge: 25,
+export const CURRENCIES = ["kumush", "tilla", "olmos"] as const;
+export type Currency = (typeof CURRENCIES)[number];
+
+export const REWARDS = {
+  // 🥈 Kumush
+  practice: 1, practiceCap: 100, // to'g'ri mashq savoli (bir savol kuniga 1 marta)
+  card: 1, cardCap: 30, // to'g'ri kartochka
+  dailyCorrect: 2, // kunlik testdagi to'g'ri javob
+  examUnit: 1, // imtihondagi to'g'ri birlik
+  blits: 15, // diagnostika (kuniga 1)
+  // 🥇 Tilla
+  exam: 30, // to'liq imtihon yakuni
+  daily: 10, // kunlik test yakuni
+  streak7: 30, // har 7 kunlik seriya
+  notebook: 3, // daftardan chiqqan savol
+  badge: 20, // yangi yutuq
+  // 💎 Olmos
+  levelB: 1, levelA: 2, levelAPlus: 3, // imtihonda B/B+, A, A+ (har variant va daraja uchun bir marta)
+  improve: 1, improveMin: 5, // shu variantdagi oldingi natijadan +5 ball va undan ko'p
+  streak30: 3, // har 30 kunlik seriya
+  weekTop: [0, 3, 2, 1], // haftalik reytingda eng yaxshi o'rin (1/2/3)
+  mock: 2, // Haftalik Rasch Mock'da qatnashish
 } as const;
 
-export const TILLA_REASONS = ["exam", "daily", "streak7", "blits", "practice", "cards", "notebook", "badge"] as const;
-export type TillaReason = (typeof TILLA_REASONS)[number];
+/** Eski nom (mavjud importlar uchun). */
+export const TILLA = REWARDS;
+
+export const CURRENCY_OF = {
+  practice: "kumush", cards: "kumush", daily_correct: "kumush", exam_units: "kumush", blits: "kumush",
+  exam: "tilla", daily: "tilla", streak7: "tilla", notebook: "tilla", badge: "tilla",
+  level: "olmos", improve: "olmos", streak30: "olmos", week_top: "olmos", mock: "olmos",
+} as const satisfies Record<string, Currency>;
+export type TillaReason = keyof typeof CURRENCY_OF;
+export const TILLA_REASONS = Object.keys(CURRENCY_OF) as TillaReason[];
+
+/** Imtihon darajasi uchun Olmos (B dan past — 0). */
+export function levelDiamonds(level: string | null | undefined) {
+  if (level === "A+") return REWARDS.levelAPlus;
+  if (level === "A") return REWARDS.levelA;
+  if (level === "B" || level === "B+") return REWARDS.levelB;
+  return 0;
+}
 
 export const SCOPES = ["uz", "region", "district", "grade", "group"] as const;
 export type Scope = (typeof SCOPES)[number];
@@ -37,7 +68,7 @@ export const TOP = 50;
 export async function award(db: Db, userId: number, reason: TillaReason, ref: string, amount: number, now = new Date()) {
   if (amount <= 0) return;
   try {
-    await db.insert(tillaLog).values({ userId, reason, ref, amount, day: tashkentDay(now), createdAt: now }).onConflictDoNothing();
+    await db.insert(tillaLog).values({ userId, reason, currency: CURRENCY_OF[reason], ref, amount, day: tashkentDay(now), createdAt: now }).onConflictDoNothing();
   } catch (e) {
     console.error("TILLA XATOSI:", e);
   }
@@ -47,7 +78,7 @@ export async function award(db: Db, userId: number, reason: TillaReason, ref: st
 export async function awardCapped(db: Db, userId: number, reason: TillaReason, amount: number, cap: number, now = new Date()) {
   const day = tashkentDay(now);
   try {
-    await db.insert(tillaLog).values({ userId, reason, ref: day, amount: Math.min(amount, cap), day, createdAt: now })
+    await db.insert(tillaLog).values({ userId, reason, currency: CURRENCY_OF[reason], ref: day, amount: Math.min(amount, cap), day, createdAt: now })
       .onConflictDoUpdate({
         target: [tillaLog.userId, tillaLog.reason, tillaLog.ref],
         set: { amount: sql`least(${cap}, ${tillaLog.amount} + ${amount})`, createdAt: now },
@@ -102,7 +133,7 @@ async function ranking(db: Db, where: SQL, from: string | null, to: string | nul
     with s as (
       select t.user_id, sum(t.amount)::int as total, max(t.created_at) as last
       from tilla_log t join users u on u.id = t.user_id
-      where ${period} and ${where} and ${eligible()}
+      where t.currency = 'tilla' and ${period} and ${where} and ${eligible()}
       group by t.user_id having sum(t.amount) > 0
     ), r as (
       select s.*, row_number() over (order by s.total desc, s.last asc, s.user_id asc)::int as place, count(*) over ()::int as size from s
@@ -122,15 +153,22 @@ async function groupNote(db: Db, code: string | null) {
 
 const nameOf = (r: Pick<RankRow, "full_name" | "first_name" | "show">) => (r.show && (r.full_name || r.first_name)) || null;
 
-/** Balans: bugun, shu hafta, jami. */
+/** Balans: Tilla (bugun, shu hafta, jami — reyting uchun) va har uch valyutaning jami. */
 export async function balance(db: Db, userId: number, now = new Date()) {
   const w = weekOf(now);
+  const t = sql`${tillaLog.currency} = 'tilla'`;
   const [b] = await db.select({
-    today: sql<number>`coalesce(sum(${tillaLog.amount}) filter (where ${tillaLog.day} = ${w.today}), 0)::int`,
-    week: sql<number>`coalesce(sum(${tillaLog.amount}) filter (where ${tillaLog.day} between ${w.start} and ${w.end}), 0)::int`,
-    all: sql<number>`coalesce(sum(${tillaLog.amount}), 0)::int`,
+    today: sql<number>`coalesce(sum(${tillaLog.amount}) filter (where ${t} and ${tillaLog.day} = ${w.today}), 0)::int`,
+    week: sql<number>`coalesce(sum(${tillaLog.amount}) filter (where ${t} and ${tillaLog.day} between ${w.start} and ${w.end}), 0)::int`,
+    all: sql<number>`coalesce(sum(${tillaLog.amount}) filter (where ${t}), 0)::int`,
+    kumush: sql<number>`coalesce(sum(${tillaLog.amount}) filter (where ${tillaLog.currency} = 'kumush'), 0)::int`,
+    olmos: sql<number>`coalesce(sum(${tillaLog.amount}) filter (where ${tillaLog.currency} = 'olmos'), 0)::int`,
+    kumushToday: sql<number>`coalesce(sum(${tillaLog.amount}) filter (where ${tillaLog.currency} = 'kumush' and ${tillaLog.day} = ${w.today}), 0)::int`,
   }).from(tillaLog).where(eq(tillaLog.userId, userId));
-  return { today: Number(b?.today ?? 0), week: Number(b?.week ?? 0), all: Number(b?.all ?? 0) };
+  return {
+    today: Number(b?.today ?? 0), week: Number(b?.week ?? 0), all: Number(b?.all ?? 0),
+    kumush: Number(b?.kumush ?? 0), olmos: Number(b?.olmos ?? 0), kumushToday: Number(b?.kumushToday ?? 0),
+  };
 }
 
 /** Reyting sahifasi: top-50 + "Siz — N-o'rin". */
@@ -158,7 +196,7 @@ export async function leaderboard(db: Db, userId: number, scopeRaw: unknown, per
 
 /** Oxirgi mukofotlar (tarix). */
 export async function history(db: Db, userId: number, limit = 20) {
-  const r = await db.select({ amount: tillaLog.amount, reason: tillaLog.reason, day: tillaLog.day, at: tillaLog.createdAt })
+  const r = await db.select({ amount: tillaLog.amount, reason: tillaLog.reason, currency: tillaLog.currency, day: tillaLog.day, at: tillaLog.createdAt })
     .from(tillaLog).where(eq(tillaLog.userId, userId)).orderBy(desc(tillaLog.createdAt), desc(tillaLog.id)).limit(limit);
   return { items: r };
 }
@@ -179,7 +217,7 @@ export async function weeklyResults(db: Db, now = new Date()) {
   const prev = weekOf(new Date(now.getTime() - 7 * 86400_000));
   const totals = await rows<{ user_id: number; total: number }>(db, sql`
     select t.user_id, sum(t.amount)::int as total from tilla_log t join users u on u.id = t.user_id
-    where t.day between ${prev.start} and ${prev.end} and ${eligible()}
+    where t.currency = 'tilla' and t.day between ${prev.start} and ${prev.end} and ${eligible()}
     group by t.user_id having sum(t.amount) > 0`);
   const totalOf = new Map(totals.map((t) => [Number(t.user_id), Number(t.total)]));
   const active = totalOf.size ? await db.select().from(users).where(inArray(users.id, [...totalOf.keys()])) : [];
@@ -195,6 +233,7 @@ export async function weeklyResults(db: Db, now = new Date()) {
   for (const u of active) {
     const lang: Lang = u.language === "ru" ? "ru" : "uz";
     const lines: string[] = [];
+    let best = 99;
     for (const scope of SCOPES) {
       const sc = scopeOf(u, scope, lang, scope === "group" ? await groupNote(db, u.inviteCode) : null);
       if ("needs" in sc) continue;
@@ -202,12 +241,15 @@ export async function weeklyResults(db: Db, now = new Date()) {
       const p = await placeIn(key, sc.where, u.id);
       if (!p) continue;
       if (p.place <= 3) {
+        best = Math.min(best, p.place);
         await db.insert(ratingMedals).values({ userId: u.id, week: prev.start, scope, place: p.place, createdAt: now }).onConflictDoNothing();
       }
       const where = scope === "group" ? tr(lang, "Guruh: {name}", { name: sc.title }) : sc.title;
       lines.push(`${MEDAL[p.place] ?? "•"} ${tr(lang, "{where}: {place}-o'rin ({size} ishtirokchidan)", { where, place: p.place, size: p.size })}`);
     }
     if (!lines.length) continue;
+    // 💎 eng yaxshi o'rin uchun bir marta (haftasiga)
+    if (best <= 3) await award(db, u.id, "week_top", prev.start, REWARDS.weekTop[best], now);
     const head = tr(lang, "🏅 O'tgan hafta yakunlari: {n} Tilla", { n: totalOf.get(u.id) ?? 0 });
     const tail = tr(lang, "Yangi hafta boshlandi — kunlik test bilan reytingda ko'tariling!");
     out.push({ userId: u.id, telegramId: u.telegramId, text: [head, "", ...lines, "", tail].join("\n") });

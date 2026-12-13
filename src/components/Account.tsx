@@ -246,7 +246,7 @@ export function ProfileView({ p, history, onEdit, onBack, onOpenAdmin, onOpenTea
   const tiles: Array<{ key: string; icon: React.ReactNode; color: string; label: string; onClick?: () => void; dot?: number }> = [
     { key: "stats", icon: <NavStats />, color: "indigo", label: "Statistika", onClick: nav.onStats },
     { key: "rating", icon: <NavRating />, color: "yellow", label: "Reyting", onClick: nav.onRating },
-    { key: "tilla", icon: <NavTilla />, color: "orange", label: "Tillalar", onClick: nav.onTilla },
+    { key: "tilla", icon: <NavTilla />, color: "orange", label: "Hamyon", onClick: nav.onTilla },
     { key: "badges", icon: <NavBadges />, color: "purple", label: "Yutuqlar", onClick: nav.onBadges },
     { key: "saved", icon: <NavSaved />, color: "orange", label: "Saqlangan", onClick: nav.onSaved },
     { key: "cards", icon: <NavCards />, color: "teal", label: "Kartochkalar", onClick: nav.onCards },

@@ -268,9 +268,11 @@ export async function submitDaily(db: Db, userId: number, now = new Date()) {
       .where(and(eq(dailyTests.id, t.id), isNull(dailyTests.submittedAt))).returning({ id: dailyTests.id });
     if (upd.length) {
       for (const it of res.items) if (!it.correct) await addMistake(db, userId, it.variantId, it.label, it.topic, now);
-      await award(db, userId, "daily", day, TILLA.daily + res.correct * TILLA.dailyCorrect, now);
+      await award(db, userId, "daily", day, TILLA.daily, now);
+      await award(db, userId, "daily_correct", day, res.correct * TILLA.dailyCorrect, now);
       const st = await streakOf(db, userId, now);
       if (st.doneToday && st.current > 0 && st.current % 7 === 0) await award(db, userId, "streak7", day, TILLA.streak7, now);
+      if (st.doneToday && st.current > 0 && st.current % 30 === 0) await award(db, userId, "streak30", day, TILLA.streak30, now);
     }
   }
   return { ...(await maskActive(db, userId, res, now)), streak: await streakOf(db, userId, now) };

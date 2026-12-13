@@ -41,7 +41,8 @@ async function student(tg: number, extra: Record<string, unknown> = {}) {
   await saveProfile(db, u.id, { ...PROFILE, ...extra }, NOW);
   return u;
 }
-const sumOf = async (userId: number) => (await balance(db, userId, NOW)).all;
+/** Uchala valyutaning jami (mukofot qoidalari testlari uchun). */
+const sumOf = async (userId: number) => { const b = await balance(db, userId, NOW); return b.all + b.kumush + b.olmos; };
 
 describe("tumanlar", () => {
   it("har bir viloyatda ro'yxat bor, id noyob va barqaror", () => {
@@ -81,7 +82,7 @@ describe("Tilla mukofotlari", () => {
     expect(await sumOf(u.id)).toBe(46);
   });
 
-  it("imtihon: +50 va har bir to'g'ri birlik uchun +1; takror yakunlash qo'shmaydi", async () => {
+  it("imtihon: Tilla +30, har bir to'g'ri birlik uchun Kumush +1; takror yakunlash qo'shmaydi", async () => {
     const u = await student(1);
     const { attemptId } = await startAttempt(db, u.id, "v07", NOW);
     await saveAnswer(db, u.id, attemptId, "1", KEY["1"], NOW);
@@ -89,6 +90,7 @@ describe("Tilla mukofotlari", () => {
     await submitAttempt(db, u.id, attemptId, day(0, 1));
     await submitAttempt(db, u.id, attemptId, day(0, 2));
     expect(await sumOf(u.id)).toBe(TILLA.exam + 2);
+    expect(await balance(db, u.id, NOW)).toMatchObject({ all: TILLA.exam, kumush: 2, olmos: 0 });
   });
 
   it("kunlik test: +10 va har bir to'g'ri uchun +2; 7 kunlik seriya — +30", async () => {
@@ -117,7 +119,7 @@ describe("Tilla mukofotlari", () => {
     expect(await sumOf(u.id)).toBe(2 + TILLA.practiceCap);
   });
 
-  it("yangi yutuq: +25 (bir marta)", async () => {
+  it("yangi yutuq: +20 Tilla (bir marta)", async () => {
     const u = await student(1);
     const { attemptId } = await startAttempt(db, u.id, "v07", NOW);
     await submitAttempt(db, u.id, attemptId, day(0, 1));
@@ -138,10 +140,10 @@ describe("reyting", () => {
     await db.update(users).set({ photoUrl: "https://t.me/i/p.jpg" });
     await db.update(users).set({ fullName: "Bek Bekov" }).where(eq(users.id, b.id)); // standart — ism ko'rinadi
     await db.update(users).set({ showInRating: false }).where(inArray(users.id, [a.id, c.id])); // a va c o'chirgan
-    await award(db, a.id, "blits", "1", 20, NOW);
-    await award(db, b.id, "blits", "1", 30, NOW);
-    await award(db, c.id, "blits", "1", 50, NOW);
-    await award(db, t.id, "blits", "1", 99, NOW);
+    await award(db, a.id, "notebook", "1", 20, NOW);
+    await award(db, b.id, "notebook", "1", 30, NOW);
+    await award(db, c.id, "notebook", "1", 50, NOW);
+    await award(db, t.id, "notebook", "1", 99, NOW);
     await award(db, a.id, "exam", "old", 100, new Date("2026-11-20T06:00:00Z")); // o'tgan hafta
 
     const uz = await leaderboard(db, a.id, "uz", "week", NOW);
@@ -150,7 +152,7 @@ describe("reyting", () => {
     expect(uz.rows.map((r) => r.photo === null)).toEqual([true, false, false]); // yashiringanning rasmi ham yo'q; o'z rasmi doim
     expect(uz.me).toMatchObject({ place: 3, total: 20, isMe: true });
     expect(uz.size).toBe(3);
-    expect(uz.balance).toEqual({ today: 20, week: 20, all: 120 });
+    expect(uz.balance).toMatchObject({ today: 20, week: 20, all: 120, kumush: 0, olmos: 0 });
 
     const all = await leaderboard(db, a.id, "uz", "all", NOW);
     expect(all.me).toMatchObject({ place: 1, total: 120 });
@@ -174,7 +176,7 @@ describe("reyting", () => {
     for (let i = 0; i < 55; i++) {
       const u = await upsertUser(db, { id: 100 + i });
       await db.update(users).set({ registeredAt: NOW, region: "andijon", grade: "11" }).where(eq(users.id, u.id));
-      await award(db, u.id, "blits", "1", 100 - i, NOW);
+      await award(db, u.id, "notebook", "1", 100 - i, NOW);
       ids.push(u.id);
     }
     const r = await leaderboard(db, ids[54], "uz", "week", NOW);
@@ -185,8 +187,8 @@ describe("reyting", () => {
   it("dushanba yakunlari: medallar, xabar, yutuq; takror medallarni ko'paytirmaydi", async () => {
     const a = await student(1, { district: "urgut_tumani" });
     const b = await student(2);
-    await award(db, a.id, "blits", "1", 40, NOW);
-    await award(db, b.id, "blits", "1", 10, NOW);
+    await award(db, a.id, "notebook", "1", 40, NOW);
+    await award(db, b.id, "notebook", "1", 10, NOW);
     const monday = new Date("2026-12-07T04:00:00Z");
     const r = await weeklyResults(db, monday);
     expect(r.week).toBe("2026-11-30");
@@ -206,7 +208,7 @@ describe("reyting", () => {
   it("cron: dushanba kuni bir marta yuboriladi, boshqa kunlari yo'q", async () => {
     const a = await student(1);
     await db.update(users).set({ dailyReminder: false }).where(eq(users.id, a.id));
-    await award(db, a.id, "blits", "1", 40, NOW);
+    await award(db, a.id, "notebook", "1", 40, NOW);
     const sent: Array<{ id: number; text: string }> = [];
     setTelegramApi({ sendMessage: async (id: number, text: string) => { sent.push({ id, text }); return {}; } } as unknown as Api);
     try {
@@ -217,5 +219,56 @@ describe("reyting", () => {
     } finally {
       setTelegramApi(undefined);
     }
+  });
+});
+
+describe("Kumush / Tilla / Olmos", () => {
+  it("valyuta sababdan: mashq, kartochka, diagnostika — Kumush; reytingga faqat Tilla kiradi", async () => {
+    const u = await student(1);
+    await award(db, u.id, "blits", "d1", 15, NOW);
+    await awardCapped(db, u.id, "cards", 1, TILLA.cardCap, NOW);
+    await award(db, u.id, "notebook", "q1", 3, NOW);
+    await award(db, u.id, "mock", "1", TILLA.mock, NOW);
+    expect(await balance(db, u.id, NOW)).toMatchObject({ all: 3, week: 3, kumush: 16, kumushToday: 16, olmos: 2 });
+    const r = await leaderboard(db, u.id, "uz", "week", NOW);
+    expect(r.me).toMatchObject({ total: 3 });
+    const h = await history(db, u.id);
+    expect(new Set(h.items.map((i) => i.currency))).toEqual(new Set(["kumush", "tilla", "olmos"]));
+    // eski yozuvlar (ustun standart qiymati) — Tilla bo'lib qoladi
+    await db.insert(tillaLog).values({ userId: u.id, reason: "practice", ref: "old", amount: 50, day: "2026-12-01" });
+    expect((await balance(db, u.id, NOW)).all).toBe(53);
+  });
+
+  it("imtihonda yuqori daraja va natijani oshirish — Olmos, har variant/daraja uchun bir marta", async () => {
+    const u = await student(1);
+    const run = async (n: number, at: Date) => {
+      const { attemptId } = await startAttempt(db, u.id, "v07", at);
+      for (const k of Object.keys(KEY).slice(0, n)) await saveAnswer(db, u.id, attemptId, k, KEY[k], at);
+      await submitAttempt(db, u.id, attemptId, new Date(at.getTime() + 3600_000));
+      return attemptId;
+    };
+    await run(5, NOW); // past daraja
+    expect((await balance(db, u.id, NOW)).olmos).toBe(0);
+    await run(32, day(1)); // barcha yopiq savollar to'g'ri — ball keskin oshadi
+    const h1 = await history(db, u.id);
+    const olmos = h1.items.filter((i) => i.currency === "olmos");
+    expect(olmos.some((i) => i.reason === "improve")).toBe(true);
+    const lv = olmos.filter((i) => i.reason === "level");
+    await run(32, day(2)); // xuddi shu daraja — qayta berilmaydi, o'sish ham yo'q
+    const h2 = await history(db, u.id, 100);
+    expect(h2.items.filter((i) => i.reason === "level")).toHaveLength(lv.length);
+    expect(h2.items.filter((i) => i.reason === "improve")).toHaveLength(1);
+  });
+
+  it("haftalik top-3 — eng yaxshi o'rin uchun bir marta Olmos", async () => {
+    const a = await student(1, { district: "urgut_tumani" });
+    const b = await student(2);
+    await award(db, a.id, "notebook", "1", 40, NOW);
+    await award(db, b.id, "notebook", "1", 10, NOW);
+    const monday = new Date("2026-12-07T04:00:00Z");
+    await weeklyResults(db, monday);
+    await weeklyResults(db, monday);
+    const rows = await db.select().from(tillaLog).where(eq(tillaLog.reason, "week_top"));
+    expect(rows.map((r) => [r.userId, r.amount, r.currency]).sort()).toEqual([[a.id, 3, "olmos"], [b.id, 2, "olmos"]].sort());
   });
 });
