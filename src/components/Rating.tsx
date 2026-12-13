@@ -27,24 +27,76 @@ export function TillaCoin({ size = 20 }: { size?: number }) {
   );
 }
 
+/** Kumush tanga (kulrang-oq). */
+export function KumushCoin({ size = 20 }: { size?: number }) {
+  const id = useId().replace(/:/g, "");
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" className="tilla-coin">
+      <defs>
+        <linearGradient id={`kg${id}`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#F4F6FA" /><stop offset=".55" stopColor="#B9C1CE" /><stop offset="1" stopColor="#7D8796" />
+        </linearGradient>
+      </defs>
+      <circle cx="12" cy="12" r="11" fill={`url(#kg${id})`} />
+      <circle cx="12" cy="12" r="8.2" fill="none" stroke="#FFFFFF" strokeOpacity=".7" strokeWidth="1.1" />
+      <path d="M12 7.2l4.8 4.8-4.8 4.8-4.8-4.8z" fill="#FFFFFF" fillOpacity=".85" />
+    </svg>
+  );
+}
+
+/** Olmos (ko'k qirrali tosh). */
+export function OlmosGem({ size = 20 }: { size?: number }) {
+  const id = useId().replace(/:/g, "");
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" className="tilla-coin">
+      <defs>
+        <linearGradient id={`og${id}`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#B8F1FF" /><stop offset=".5" stopColor="#4FB8F5" /><stop offset="1" stopColor="#2F6BE0" />
+        </linearGradient>
+      </defs>
+      <path d="M6.5 3.5h11l4.5 5.6L12 21.5 2 9.1z" fill={`url(#og${id})`} />
+      <path d="M2 9.1h20M8.7 3.5 7 9.1l5 12.4 5-12.4-1.7-5.6M7 9.1 12 3.5l5 5.6" fill="none" stroke="#FFFFFF" strokeOpacity=".7" strokeWidth=".9" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+export type CurrencyId = "kumush" | "tilla" | "olmos";
+export function CurrencyIcon({ c, size = 20 }: { c: CurrencyId | string; size?: number }) {
+  return c === "kumush" ? <KumushCoin size={size} /> : c === "olmos" ? <OlmosGem size={size} /> : <TillaCoin size={size} />;
+}
+
 const SCOPES: Array<{ id: TillaScope; label: string }> = [
   { id: "uz", label: "O'zbekiston" }, { id: "region", label: "Viloyat" }, { id: "district", label: "Tuman" }, { id: "grade", label: "Sinf" }, { id: "group", label: "Guruh" },
 ];
 
-/** Qanday olinadi — server `TILLA` jadvali bilan bir xil. */
-export const EARN: Array<{ label: string; value: string }> = [
-  { label: "Kunlik test", value: "+10 va har bir to'g'ri javobga +2" },
-  { label: "7 kunlik seriya", value: "+30" },
-  { label: "To'liq imtihon", value: "+50 va har bir to'g'ri javobga +1" },
-  { label: "Diagnostika", value: "+15 (kuniga bir marta)" },
-  { label: "Mashq", value: "Har bir to'g'ri javobga +1 (kuniga 100 gacha)" },
-  { label: "Sana kartochkalari", value: "Har bir to'g'ri javobga +1 (kuniga 30 gacha)" },
-  { label: "Xatolar daftari", value: "O'zlashtirilgan har bir savolga +3" },
-  { label: "Yangi yutuq", value: "+25" },
+/** Qanday olinadi — server `REWARDS` / `CURRENCY_OF` jadvali bilan bir xil. */
+export const EARN: Array<{ c: CurrencyId; title: string; hint: string; items: Array<{ label: string; value: string }> }> = [
+  { c: "kumush", title: "Kumush", hint: "Oson: har kungi mashg'ulot uchun", items: [
+    { label: "Mashq", value: "Har bir to'g'ri javobga +1 (kuniga 100 gacha)" },
+    { label: "Sana kartochkalari", value: "Har bir to'g'ri javobga +1 (kuniga 30 gacha)" },
+    { label: "Kunlik test", value: "Har bir to'g'ri javobga +2" },
+    { label: "To'liq imtihon", value: "Har bir to'g'ri javobga +1" },
+    { label: "Diagnostika", value: "+15 (kuniga bir marta)" },
+  ] },
+  { c: "tilla", title: "Tilla", hint: "O'rtacha: tugallangan ish uchun · reyting shu bo'yicha", items: [
+    { label: "To'liq imtihon", value: "+30" },
+    { label: "Kunlik test", value: "+10" },
+    { label: "7 kunlik seriya", value: "+30" },
+    { label: "Xatolar daftari", value: "O'zlashtirilgan har bir savolga +3" },
+    { label: "Yangi yutuq", value: "+20" },
+  ] },
+  { c: "olmos", title: "Olmos", hint: "Qiyin: natija uchun", items: [
+    { label: "Imtihonda yuqori daraja", value: "B: +1, A: +2, A+: +3 (har variantda bir marta)" },
+    { label: "Natijani oshirish", value: "Shu variantda oldingidan +5 ball: +1" },
+    { label: "30 kunlik seriya", value: "+3" },
+    { label: "Haftalik reyting", value: "1-o'rin +3, 2-o'rin +2, 3-o'rin +1" },
+    { label: "Haftalik Rasch Mock", value: "Qatnashish: +2" },
+  ] },
 ];
 const REASON: Record<string, string> = {
-  exam: "To'liq imtihon", daily: "Kunlik test", streak7: "7 kunlik seriya", blits: "Diagnostika", practice: "Mashq",
-  cards: "Sana kartochkalari", notebook: "Xatolar daftari", badge: "Yangi yutuq",
+  exam: "To'liq imtihon", exam_units: "To'liq imtihon", daily: "Kunlik test", daily_correct: "Kunlik test", streak7: "7 kunlik seriya",
+  streak30: "30 kunlik seriya", blits: "Diagnostika", practice: "Mashq", cards: "Sana kartochkalari", notebook: "Xatolar daftari",
+  badge: "Yangi yutuq", level: "Imtihonda yuqori daraja", improve: "Natijani oshirish", week_top: "Haftalik reyting", mock: "Haftalik Rasch Mock",
 };
 const MEDAL = ["", "🥇", "🥈", "🥉"];
 const fmtDay = (d: string) => d.split("-").reverse().slice(0, 2).join(".");
@@ -223,8 +275,8 @@ export function RatingView({ profile, onBack, onDaily, onProfile, onTilla, onPro
 
 function EarnSheet({ onClose }: { onClose: () => void }) {
   return (
-    <Sheet title={T("Tilla qanday olinadi?")} onClose={onClose}>
-      <p className="t-sub muted" style={{ margin: "0 4px 12px" }}>{T("Tilla — Buxoro va Qo'qon xonliklarining oltin tangasi. Bu yerda u har kungi mehnatingiz uchun beriladi.")}</p>
+    <Sheet title={T("Tangalar qanday olinadi?")} onClose={onClose}>
+      <p className="t-sub muted" style={{ margin: "0 4px 12px" }}>{T("Kumush — har kungi mashg'ulot uchun, Tilla — tugallangan ish uchun, Olmos — yaxshi natija uchun. Reyting Tilla bo'yicha.")}</p>
       <EarnList />
       <p className="section-f">{T("Haftalik reytingda 1–3-o'rinlar medal oladi. Reyting faqat o'quvchilar orasida; o'qituvchilar qatnashmaydi.")}</p>
     </Sheet>
@@ -232,17 +284,24 @@ function EarnSheet({ onClose }: { onClose: () => void }) {
 }
 
 const EarnList = () => (
-  <div className="group">
-    {EARN.map((e) => (
-      <div className="row" key={e.label}>
-        <span className="grow">{T(e.label)}</span>
-        <span className="value t-foot" style={{ textAlign: "right", maxWidth: "55%" }}>{T(e.value)}</span>
+  <>
+    {EARN.map((g) => (
+      <div key={g.c} style={{ marginBottom: 14 }}>
+        <div className="earn-h"><CurrencyIcon c={g.c} size={20} /><b>{T(g.title)}</b><span className="t-foot muted">{T(g.hint)}</span></div>
+        <div className="group">
+          {g.items.map((e) => (
+            <div className="row" key={e.label}>
+              <span className="grow">{T(e.label)}</span>
+              <span className="value t-foot" style={{ textAlign: "right", maxWidth: "55%" }}>{T(e.value)}</span>
+            </div>
+          ))}
+        </div>
       </div>
     ))}
-  </div>
+  </>
 );
 
-/** "Tillalarim": balans, reytingdagi o'rin, medallar, tarix, qanday olinadi. */
+/** "Hamyonim" (ilgari "Tillalarim"): Kumush/Tilla/Olmos balansi, reytingdagi o'rin, medallar, tarix, qanday olinadi. */
 export function TillaView({ onBack, onRating }: { onBack: () => void; onRating: () => void }) {
   const [hist, setHist] = useState<TillaHistory | null>(null);
   const [board, setBoard] = useState<TillaBoard | null>(null);
@@ -256,15 +315,12 @@ export function TillaView({ onBack, onRating }: { onBack: () => void; onRating: 
   return (
     <main className="screen enter rating">
       <Back onBack={onBack} />
-      <h1 className="t-large">{T("Tillalarim")}</h1>
+      <h1 className="t-large">{T("Hamyonim")}</h1>
 
-      <section className="tilla-hero">
-        <div className="th-coin"><TillaCoin size={46} /></div>
-        <div className="grow">
-          <div className="th-label">{T("Shu hafta")}</div>
-          <div className="th-num">{bal?.week ?? "—"} <span>{T("Tilla")}</span></div>
-          <div className="th-sub">{T("Bugun +{n}", { n: bal?.today ?? 0 })} · {T("Jami {n}", { n: bal?.all ?? 0 })}</div>
-        </div>
+      <section className="wallet">
+        <div className="w-item kumush"><KumushCoin size={34} /><b>{bal?.kumush ?? "—"}</b><span>{T("Kumush")}</span><i>{T("Bugun +{n}", { n: bal?.kumushToday ?? 0 })}</i></div>
+        <div className="w-item tilla"><TillaCoin size={34} /><b>{bal?.all ?? "—"}</b><span>{T("Tilla")}</span><i>{T("Shu hafta +{n}", { n: bal?.week ?? 0 })}</i></div>
+        <div className="w-item olmos"><OlmosGem size={34} /><b>{bal?.olmos ?? "—"}</b><span>{T("Olmos")}</span><i>{T("Natija uchun")}</i></div>
       </section>
 
       {board?.eligible && (
@@ -300,16 +356,16 @@ export function TillaView({ onBack, onRating }: { onBack: () => void; onRating: 
       )}
 
       <section className="section">
-        <h2 className="section-h">{T("Oxirgi Tillalar")}</h2>
+        <h2 className="section-h">{T("Oxirgi tangalar")}</h2>
         {hist && hist.items.length === 0 ? (
-          <p className="section-f" style={{ marginTop: 0 }}>{T("Siz hali Tilla olmagansiz — kunlik testdan boshlang.")}</p>
+          <p className="section-f" style={{ marginTop: 0 }}>{T("Siz hali tanga olmagansiz — kunlik testdan boshlang.")}</p>
         ) : (
           <div className="group">
             {(hist?.items ?? []).slice(0, 20).map((h, i) => (
               <div className="row" key={i}>
                 <span className="grow">{T(REASON[h.reason] ?? h.reason)}</span>
                 <span className="t-foot muted">{fmtDay(h.day)}</span>
-                <span className="tilla-val plus">+{h.amount}<TillaCoin size={15} /></span>
+                <span className="tilla-val plus">+{h.amount}<CurrencyIcon c={h.currency} size={15} /></span>
               </div>
             ))}
           </div>
@@ -317,7 +373,7 @@ export function TillaView({ onBack, onRating }: { onBack: () => void; onRating: 
       </section>
 
       <section className="section">
-        <h2 className="section-h">{T("Tilla qanday olinadi?")}</h2>
+        <h2 className="section-h">{T("Tangalar qanday olinadi?")}</h2>
         <EarnList />
       </section>
     </main>
@@ -340,6 +396,11 @@ export function TillaCard({ onOpen }: { onOpen: () => void }) {
             <span className="tc-sub">{b.me ? T("O'zbekiston bo'yicha {p}-o'rin · {n} ishtirokchi", { p: b.me.place, n: b.size }) : T("Kunlik testni yeching — reytingga chiqing")}</span>
           </span>
           <IconChevronRight className="chev" size={18} />
+        </span>
+        <span className="tc-wallet">
+          <span><KumushCoin size={16} /> {b.balance.kumush}</span>
+          <span><TillaCoin size={16} /> {b.balance.all}</span>
+          <span><OlmosGem size={16} /> {b.balance.olmos}</span>
         </span>
         {top.length > 0 && (
           <span className="tc-top">

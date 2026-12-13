@@ -1307,3 +1307,17 @@ textarea.field { resize: vertical; font: inherit; }
 .pf-ic.teal { color: var(--teal); } .pf-ic.red { color: var(--red); } .pf-ic.blue { color: var(--tint); }
 .pf-dot { position: absolute; top: -2px; right: -2px; width: 10px; height: 10px; border-radius: 50%; background: var(--red); box-shadow: 0 0 0 2px var(--bg); }
 @media (min-width: 1024px) { .pf-tile:hover .pf-ic { background: color-mix(in srgb, var(--tint) 10%, var(--glass)); } }
+
+/* Hamyon: Kumush / Tilla / Olmos */
+.wallet { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
+.w-item { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 14px 6px 12px; border-radius: 18px; background: var(--glass, var(--fill)); box-shadow: inset 0 0 0 1px rgba(255,255,255,.06); text-align: center; }
+.w-item b { font-size: 24px; line-height: 30px; margin-top: 6px; font-variant-numeric: tabular-nums; }
+.w-item span { font-size: 13px; font-weight: 600; }
+.w-item i { font-style: normal; font-size: 11px; color: var(--label-2); }
+.w-item.kumush { background: linear-gradient(160deg, rgba(185,193,206,.18), transparent 70%), var(--glass, var(--fill)); }
+.w-item.tilla { background: linear-gradient(160deg, rgba(245,184,32,.18), transparent 70%), var(--glass, var(--fill)); }
+.w-item.olmos { background: linear-gradient(160deg, rgba(79,184,245,.2), transparent 70%), var(--glass, var(--fill)); }
+.earn-h { display: flex; align-items: center; gap: 8px; margin: 0 4px 8px; flex-wrap: wrap; }
+.earn-h b { font-size: 16px; }
+.tc-wallet { display: flex; gap: 14px; margin-top: 10px; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.tc-wallet span { display: inline-flex; align-items: center; gap: 5px; }

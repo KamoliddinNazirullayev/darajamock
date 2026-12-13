@@ -1,0 +1,1 @@
+ALTER TABLE "tilla_log" ADD COLUMN "currency" text DEFAULT 'tilla' NOT NULL;

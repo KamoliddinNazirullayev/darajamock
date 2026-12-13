@@ -1,5 +1,6 @@
 import { randomInt } from "node:crypto";
 import { and, asc, desc, eq, gt, inArray, isNull, lt, or, sql } from "drizzle-orm";
+import { REWARDS, award } from "./tilla";
 import { exams, meta, mockAnswers, mockAttempts, mockKeys, mocks, users } from "@/db/schema";
 import { normalizeMockKey, type AccessMode, type MockCardDto, type MockPhase } from "@/lib/mock";
 import { parseLink } from "@/lib/announce";
@@ -165,8 +166,9 @@ type AttemptRow = typeof mockAttempts.$inferSelect;
 
 async function expireIfNeeded(db: Db, a: AttemptRow, now: Date) {
   if (a.status === "in_progress" && now.getTime() > a.deadlineAt.getTime() + GRACE_SEC * 1000) {
-    await db.update(mockAttempts).set({ status: "expired", submittedAt: a.deadlineAt })
-      .where(and(eq(mockAttempts.id, a.id), eq(mockAttempts.status, "in_progress")));
+    const done = await db.update(mockAttempts).set({ status: "expired", submittedAt: a.deadlineAt })
+      .where(and(eq(mockAttempts.id, a.id), eq(mockAttempts.status, "in_progress"))).returning({ id: mockAttempts.id });
+    if (done.length) await award(db, a.userId, "mock", String(a.mockId), REWARDS.mock, now); // vaqt tugasa ham qatnashgan
     return true;
   }
   return false;
@@ -236,8 +238,9 @@ export async function mockSetMarked(db: Db, userId: number, attemptId: number, l
 export async function mockSubmit(db: Db, userId: number, attemptId: number, now = new Date()) {
   const { a, m } = await loadAttempt(db, userId, attemptId, now);
   if (a.status === "in_progress") {
-    await db.update(mockAttempts).set({ status: "submitted", submittedAt: now })
-      .where(and(eq(mockAttempts.id, a.id), eq(mockAttempts.status, "in_progress")));
+    const done = await db.update(mockAttempts).set({ status: "submitted", submittedAt: now })
+      .where(and(eq(mockAttempts.id, a.id), eq(mockAttempts.status, "in_progress"))).returning({ id: mockAttempts.id });
+    if (done.length) await award(db, userId, "mock", String(m.id), REWARDS.mock, now); // 💎 qatnashish
   }
   const [{ n }] = await db.select({ n: sql<number>`count(*)::int` }).from(mockAnswers).where(eq(mockAnswers.attemptId, a.id));
   return { mockId: m.id, title: m.title, answered: n, endsAt: m.endsAt.toISOString() };
