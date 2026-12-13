@@ -35,6 +35,12 @@ export const RU: Record<string, string> = {
   "{n} ta belgilangan savol: {list}": "Отмеченных вопросов: {n} — {list}",
   "Davom etish": "Продолжить",
   // Onboarding
+  "Milliy sertifikat imtihonidagidek: 90 daqiqa, 45 ta topshiriq.": "Как на экзамене национального сертификата: 90 минут, 45 заданий.",
+  "Yakunda taxminiy ball va darajangizni ko'rasiz.": "В конце увидите примерный балл и уровень.",
+  "Qayerda adashganingiz va to'g'ri javob.": "Где вы ошиблись и какой ответ правильный.",
+  "Boshlash": "Начать",
+  "Hisobingiz Telegram akkauntingizga bog'lanadi — parol kerak emas. Natija taxminiy: rasmiy Rasch hisobi emas.": "Аккаунт привязан к Telegram — пароль не нужен. Результат примерный: это не официальный расчёт по Рашу.",
+  "3 ta savol — 20 soniya. Qolganini keyin profilda to'ldirasiz.": "3 вопроса — 20 секунд. Остальное заполните позже в профиле.",
   "Haqiqiy format": "Реальный формат",
   "45 ta topshiriq va 90 daqiqa: xuddi milliy sertifikat imtihonidagidek.": "45 заданий и 90 минут — как на экзамене национального сертификата.",
   "Avtomatik saqlash": "Автосохранение",
