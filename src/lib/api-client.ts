@@ -58,6 +58,7 @@ export type ProfileDto = {
 export type ProfileForm = { fullName: string; region: string; district: string | null; school: string; grade: string; targetLevel: string | null; examDate: string | null };
 export type TillaScope = "uz" | "region" | "district" | "grade" | "group";
 export type TillaPeriod = "week" | "all";
+export type BozorDto = { open: boolean; goal: number; users: number; gifts: import("@/lib/bozor").Gift[]; balance: { kumush: number; tilla: number; olmos: number } };
 export type TillaBalance = { today: number; week: number; all: number; kumush: number; olmos: number; kumushToday: number };
 export type TillaRow = { place: number; total: number; isMe: boolean; name: string | null; photo: string | null; region: string | null };
 export type TillaBoard = {
@@ -169,6 +170,8 @@ export const api = {
   setDistrict: (district: string | null) => call<{ district: string | null }>("/api/me", { method: "PUT", body: JSON.stringify({ district }) }),
   tilla: (scope: TillaScope, period: TillaPeriod) => call<TillaBoard>(`/api/tilla?scope=${scope}&period=${period}`),
   tillaHistory: () => call<TillaHistory>("/api/tilla/history"),
+  bozor: () => call<BozorDto>("/api/bozor"),
+  setBozorOpen: (open: boolean) => call<{ open: boolean }>("/api/admin/bozor", { method: "PUT", body: JSON.stringify({ open }) }),
   exams: () => call<ExamInfo[]>("/api/exams"),
   teacher: () => call<{ admin: boolean; groups: Array<{ code: string; note: string | null; size: number; active: number; avgBest: number | null }> }>("/api/teacher"),
   teacherGroup: (code: string) => call<TeacherGroup>(`/api/teacher/group?code=${encodeURIComponent(code)}`),
