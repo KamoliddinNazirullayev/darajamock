@@ -8,7 +8,7 @@ import { T } from "@/lib/i18n";
 import { Avatar, DistrictSelect } from "./Account";
 import { EmptyState } from "./Empty";
 import { Sheet } from "./Sheet";
-import { IconBolt, IconChevronLeft, IconChevronRight, IconInfo, IconTrophy } from "./icons";
+import { IconBolt, IconChevronLeft, IconChevronRight, IconInfo, IconTrophy, NavBozor } from "./icons";
 
 /** Tilla tangasi (oltin). */
 export function TillaCoin({ size = 20 }: { size?: number }) {
@@ -302,7 +302,7 @@ const EarnList = () => (
 );
 
 /** "Hamyonim" (ilgari "Tillalarim"): Kumush/Tilla/Olmos balansi, reytingdagi o'rin, medallar, tarix, qanday olinadi. */
-export function TillaView({ onBack, onRating }: { onBack: () => void; onRating: () => void }) {
+export function TillaView({ onBack, onRating, onBozor }: { onBack: () => void; onRating: () => void; onBozor?: () => void }) {
   const [hist, setHist] = useState<TillaHistory | null>(null);
   const [board, setBoard] = useState<TillaBoard | null>(null);
   const [err, setErr] = useState("");
@@ -323,9 +323,20 @@ export function TillaView({ onBack, onRating }: { onBack: () => void; onRating: 
         <div className="w-item olmos"><OlmosGem size={34} /><b>{bal?.olmos ?? "—"}</b><span>{T("Olmos")}</span><i>{T("Natija uchun")}</i></div>
       </section>
 
-      {board?.eligible && (
+      {(board?.eligible || onBozor) && (
         <section className="section">
           <div className="group">
+            {onBozor && (
+              <button className="row with-icon" onClick={() => { haptic.tap(); onBozor(); }}>
+                <span className="tile bg-purple"><NavBozor size={18} /></span>
+                <span className="grow">
+                  <span style={{ display: "block" }}>{T("Bozor")}</span>
+                  <span className="t-foot muted">{T("Tangalarni sovg'aga almashtirish · tez orada")}</span>
+                </span>
+                <IconChevronRight className="chev" size={18} />
+              </button>
+            )}
+            {board?.eligible && (
             <button className="row with-icon" onClick={() => { haptic.tap(); onRating(); }}>
               <span className="tile bg-yellow"><IconTrophy size={18} /></span>
               <span className="grow">
@@ -334,6 +345,7 @@ export function TillaView({ onBack, onRating }: { onBack: () => void; onRating: 
               </span>
               <IconChevronRight className="chev" size={18} />
             </button>
+            )}
           </div>
         </section>
       )}

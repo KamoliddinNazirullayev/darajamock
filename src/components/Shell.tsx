@@ -7,17 +7,17 @@ import { Logo, LogoMark } from "./Brand";
 import { T } from "@/lib/i18n";
 import {
   IconMoon, IconSidebar, IconSun, IconUser, NavBadges, NavCards, NavContent, NavDaily, NavFounder, NavGroups, NavGuides, NavHome, NavAnnounce, NavBroadcast, NavMock, NavNotebook,
-  NavPractice, NavRating, NavReports, NavResults, NavSaved, NavStats, NavTeacher, NavTilla,
+  NavPractice, NavRating, NavReports, NavResults, NavSaved, NavStats, NavTeacher, NavTilla, NavBozor,
 } from "./icons";
 
 /** Yon menyudan ochiladigan sahifalar (ExamApp phase nomlari bilan bir xil). */
-export type NavId = "home" | "practice" | "daily" | "cards" | "results" | "stats" | "notebook" | "saved" | "reports" | "badges" | "rating" | "tilla" | "teacher" | "groups" | "founder" | "announce" | "broadcast" | "mockAdmin" | "guides" | "admin" | "profile";
+export type NavId = "home" | "practice" | "daily" | "cards" | "results" | "stats" | "notebook" | "saved" | "reports" | "badges" | "rating" | "tilla" | "bozor" | "teacher" | "groups" | "founder" | "announce" | "broadcast" | "mockAdmin" | "guides" | "admin" | "profile";
 
 type Item = { id: NavId; label: string; icon: ReactNode; count?: number };
 
 const TITLES: Record<string, string> = {
   home: "Bosh sahifa", practice: "Mashq", daily: "Kunlik test", blits: "Diagnostika", cards: "Sana kartochkalari", guides: "Qo'llanmalar", results: "Natijalarim", result: "Natija",
-  stats: "Statistika", notebook: "Xatolar daftari", saved: "Saqlanganlar", reports: "Mening xabarlarim", badges: "Yutuqlar", rating: "Reyting", tilla: "Hamyonim",
+  stats: "Statistika", notebook: "Xatolar daftari", saved: "Saqlanganlar", reports: "Mening xabarlarim", badges: "Yutuqlar", rating: "Reyting", tilla: "Hamyonim", bozor: "Bozor",
   teacher: "O'qituvchi paneli", groups: "Guruhlar", founder: "Asoschi paneli", announce: "E'lonlar", broadcast: "Xabar yuborish", mockAdmin: "Haftalik Mock", mockDone: "Haftalik Mock", mockResult: "Mock natijasi", admin: "Kontent paneli", profile: "Profil", editProfile: "Profilni tahrirlash",
 };
 /** Qaysi menyu bandi faol: ichki sahifalar ota bandini yoritadi. */
@@ -73,6 +73,7 @@ export function Shell({ phase, profile, streak, notebook, isTeacher, isEditor, i
       { id: "reports", label: "Mening xabarlarim", icon: <NavReports /> },
       { id: "badges", label: "Yutuqlar", icon: <NavBadges /> },
       { id: "tilla", label: "Hamyonim", icon: <NavTilla /> },
+      { id: "bozor", label: "Bozor", icon: <NavBozor /> },
     ] },
   ];
   const admin: Item[] = [

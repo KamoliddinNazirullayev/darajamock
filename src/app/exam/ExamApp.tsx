@@ -27,12 +27,13 @@ import { SavedView } from "@/components/Saved";
 import { ReportsView } from "@/components/Reports";
 import { BadgesView, ResultsListView, StatsView } from "@/components/Stats";
 import { RatingView, TillaView } from "@/components/Rating";
+import { BozorView } from "@/components/Bozor";
 import { setVariantNames } from "@/lib/variants";
 import { TeacherPanel } from "@/components/TeacherPanel";
 import { Shell, type NavId } from "@/components/Shell";
 import { IconBookmark, IconChevronLeft, IconChevronRight, IconGrid, IconLock, IconTimer, IconInfo } from "@/components/icons";
 
-type Phase = "loading" | "welcome" | "login" | "register" | "home" | "profile" | "editProfile" | "admin" | "daily" | "blits" | "notebook" | "cards" | "saved" | "reports" | "stats" | "results" | "badges" | "rating" | "tilla" | "teacher" | "groups" | "founder" | "announce" | "broadcast" | "mockAdmin" | "mockDone" | "mockResult" | "guides" | "exam" | "result" | "practice" | "error" | "closed";
+type Phase = "loading" | "welcome" | "login" | "register" | "home" | "profile" | "editProfile" | "admin" | "daily" | "blits" | "notebook" | "cards" | "saved" | "reports" | "stats" | "results" | "badges" | "rating" | "tilla" | "bozor" | "teacher" | "groups" | "founder" | "announce" | "broadcast" | "mockAdmin" | "mockDone" | "mockResult" | "guides" | "exam" | "result" | "practice" | "error" | "closed";
 type SaveStatus = "idle" | "saving" | "saved" | "failed";
 
 function fmt(sec: number) {
@@ -366,7 +367,9 @@ export default function ExamApp() {
     return wrap(<RatingView profile={profile} onBack={() => nav(backTo === "profile" ? "profile" : "home")} onDaily={() => nav("daily")}
       onProfile={() => nav("editProfile")} onTilla={() => nav("tilla")} onProfileChanged={(x) => setProfile((p) => (p ? { ...p, ...x } : p))} />);
   if (phase === "tilla")
-    return wrap(<TillaView onBack={() => nav("profile")} onRating={() => { setBackTo("profile"); nav("rating"); }} />);
+    return wrap(<TillaView onBack={() => nav("profile")} onRating={() => { setBackTo("profile"); nav("rating"); }} onBozor={() => nav("bozor")} />);
+  if (phase === "bozor")
+    return wrap(<BozorView onBack={() => nav("tilla")} isAdmin={isAdmin} />);
 
   if (phase === "guides")
     return wrap(<GuidesView onBack={() => nav(backTo)} />);
