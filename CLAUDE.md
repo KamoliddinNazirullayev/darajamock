@@ -1,7 +1,7 @@
 # DARAJA — tarix fanidan milliy sertifikat mock imtihoni
 
 Telegram Mini App (bot kirish eshigi) + Next.js. Stek: TypeScript, Next.js (App Router), Drizzle ORM, PostgreSQL, grammY, Vitest, zod.
-Pilot: yopiq, ~20–50 foydalanuvchi, bepul. Kontent: 9 variant — v06, v07, v08, v09, v10, v11 (Alijonov/Usmonov TMS), v12, v13 (muallif noma'lum), v15 (Tilavaddinov) — data/exams/*.json. + v16–v39 (Milliy sertifikat 2023–2026 smenalari, TESTLIDER to'plami) — v17–v39 hamma uchun ochiq oddiy variantlar; v16 — `hidden` (haftalik Rasch mock varianti). №6–13 smenalari v06–v13 bilan bir xil — qayta qo'shilmagan. + v40–v44 (TMS namunaviy testlari: 1, 2, 5, 8, 9-variantlar; mualliflar Z. Jumanazarov, B. Hikmatov, H. Xoldorov) — oddiy ochiq variantlar.
+Pilot: yopiq, ~20–50 foydalanuvchi, bepul. Kontent: 9 variant — v06, v07, v08, v09, v10, v11 (Alijonov/Usmonov TMS), v12, v13 (muallif noma'lum), v15 (Tilavaddinov) — data/exams/*.json. + v16–v39 (Milliy sertifikat 2023–2026 smenalari, TESTLIDER to'plami) — v17–v39 hamma uchun ochiq oddiy variantlar; v16 — `hidden` (haftalik Rasch mock varianti). №6–13 smenalari v06–v13 bilan bir xil — qayta qo'shilmagan. + v40–v44 (TMS namunaviy testlari: 1, 2, 5, 8, 9-variantlar; mualliflar Z. Jumanazarov, B. Hikmatov, H. Xoldorov) — oddiy ochiq variantlar. + v45–v49 (TMS 3, 4, 6, 7, 11; o'sha mualliflar) — oddiy ochiq variantlar. `tms.py` qizil kalitli (sariq markersiz) PDF'larni ham taniydi.
 
 ## Buyruqlar
 - `npm test` — barcha testlar (PGlite xotirada, DB shart emas)

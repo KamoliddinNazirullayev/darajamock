@@ -4,6 +4,7 @@
 Manba tuzilishi (LaTeX/Word): sahifa tepasida ikki ustun (o'rtada vertikal chiziq), pastda keng bloklar
 (moslashtirish "qutilar"i, 33–35 jadvali, 36–45 ochiq savollar). Kalit: to'g'ri javob variantining "A)" belgisi
 sariq marker bilan bo'yalgan; savol matnidagi sariq/yashil/ko'k markerlar — tuzuvchining ishoralari (e'tiborga olinmaydi).
+Ba'zi variantlarda (TMS 7, 11…) sariq marker yo'q — kalit qizil rangdagi javob varianti.
 Qizil (va boshqa rangli) matn — tuzuvchi izohi (yillar, tuzatishlar): yilga o'xshaganlari tashlanadi, qolganlari
 qoldirilib `flags` ga yoziladi — qo'lda tekshiriladi. 33–35 kaliti — savol ortidagi qizil "– F"; ochiq javob —
 "Javob: a)" dan keyingi sariq matn.
@@ -24,7 +25,8 @@ YEARISH = re.compile(r"^[\s(\[–-]*(mil\.?\s*avv\.?\s*)?\d{1,4}([-–]\d{1,4})?
 
 
 def is_black(c):
-    return c in (0, 0x000000) or c < 0x101010
+    r, g, b = c >> 16, (c >> 8) & 0xff, c & 0xff
+    return max(r, g, b) < 0x50 and max(r, g, b) - min(r, g, b) < 0x30  # qora / to'q kulrang (0x231f20 kabi)
 
 
 def hl_rects(page):
@@ -81,9 +83,13 @@ def page_lines(page):
     return merged
 
 
-def clean(spans, notes, codes=False):
-    """Rangli izohlarni olib tashlaydi; matn va "sariq" ulushi."""
-    keep, hl_chars, all_chars = [], 0, 0
+def is_red(c):
+    return (c >> 16) > 0xb0 and ((c >> 8) & 0xff) < 0x60 and (c & 0xff) < 0x60
+
+
+def clean(spans, notes, codes=False, red=None):
+    """Rangli izohlarni olib tashlaydi; matn va "sariq" ulushi (red=[0] — qizil ulushi shu ro'yxatga yoziladi)."""
+    keep, hl_chars, all_chars, red_chars = [], 0, 0, 0
     for x0, t, c, h, bold in spans:
         if not is_black(c):
             if codes and re.fullmatch(r"[\s\d,;IVXa-l–-]+", t):
@@ -96,6 +102,9 @@ def clean(spans, notes, codes=False):
         n = len(t.strip())
         all_chars += n
         hl_chars += n if h else 0
+        red_chars += n if is_red(c) else 0
+    if red is not None:
+        red[0] = red_chars / all_chars if all_chars else 0
     t = re.sub(r"\s+", " ", "".join(keep))
     t = re.sub(r"\(\s*[-–]?\s*\)|\(\s*$", "", t)
     return re.sub(r"\s+([;,.])", r"\1", t).strip(), (hl_chars / all_chars if all_chars else 0)
@@ -134,7 +143,7 @@ def parse(pdf):
     for L in seq:
         t = L["text"]
         m = re.match(r"^(\d{1,2})\.\s*(.*)$", t)
-        if m and int(m.group(1)) == nxt and L["spans"][0][4] and (m.group(2) == "" or nxt >= 33 or len(m.group(2)) > 3):
+        if m and int(m.group(1)) == nxt and (L["spans"][0][4] or L["x0"] < 70 or 315 < L["x0"] < 345) and (m.group(2) == "" or nxt >= 33 or len(m.group(2)) > 3):
             cur = {"no": nxt, "lines": [], "opts": [], "page": L["page"], "first": L}
             rest = m.group(2)
             if rest:
@@ -220,7 +229,7 @@ def boxes(d, q):
         near = [w for w in labels if w[2] <= r.x0 + 12 and r.x0 - w[2] < 70 and abs((w[1] + w[3]) / 2 - cy) < r.height / 2 + 6]
         if near:
             return max(near, key=lambda w: w[2])[4], t
-        return (str(i + 1) if side == "L" else "abcdefgh"[i]), t
+        return (str(i + 1) if side == "L" else "abcdefghijklmnopqrstuvwxyz"[i % 26]), t
     L = dict(lab(r, t, "L", i) for i, (r, t) in enumerate(sorted(left, key=lambda x: x[0].y0)))
     R = dict(lab(r, t, "R", i) for i, (r, t) in enumerate(sorted(right, key=lambda x: x[0].y0)))
     return min(r.y0 for r in rects), L, R
@@ -245,11 +254,16 @@ def build(pdf, vid):
         paras = para(q["lines"], notes)
         flags = []
         if 1 <= n <= 32:
-            opts = {}
+            opts, reds = {}, []
             for letter, sp, h, *_ in q["opts"]:
-                t, frac = clean(sp, notes, codes=True)
+                rf = [0]
+                t, frac = clean(sp, notes, codes=True, red=rf)
                 opts[letter] = (t, h or frac > 0.5)
+                if rf[0] > 0.6:
+                    reds.append(letter)
             yellow = [k for k, (_, h) in opts.items() if h]
+            if not yellow and len(reds) == 1:
+                yellow = reds  # ba'zi variantlarda kalit — qizil rangdagi javob (sariq marker yo'q)
             if "".join(sorted(opts)) != "ABCD":
                 flags.append(f"TODO variantlar {''.join(sorted(opts))}")
             if len(yellow) != 1:
@@ -325,11 +339,12 @@ def build(pdf, vid):
                 x = parts.get(lab, {})
                 if "ans" not in x or "prompt" not in x:
                     flags.append(f"TODO {lab}: to'liq ajratilmadi")
-                ans = x.get("ans", "?")
+                ans = re.sub(r"_{2,}", " ", x.get("ans", "?")).strip(" /;") or "?"
                 alts = [ans] + [a.strip() for a in re.split(r",\s*|;\s*|\s+yoki\s+|/", ans) if a.strip() and a.strip() != ans and len(a.strip()) > 2]
                 kind = "year" if re.fullmatch(r"\d{3,4}(-yil(da)?)?", ans) else "number" if re.fullmatch(r"\d+", ans) else "text"
                 pp.append(f"part({lit(lab)}, {lit(x.get('prompt', '?').strip())}, op_pts({n})[{0 if lab == 'a' else 1}], {lit(alts)}, {lit(kind)})")
-            out.append(f"Q.append(op({n}, {lit(' '.join(ctx))}, [{', '.join(pp)}], {q['page']}, flags={lit(flags)}))")
+            ctx = [re.sub(r"\s*https?://\S+", "", c).strip() for c in ctx]
+            out.append(f"Q.append(op({n}, {lit(' '.join(c for c in ctx if c))}, [{', '.join(pp)}], {q['page']}, flags={lit(flags)}))")
         for f in flags:
             warn.append(f"#{n}: {f}")
         topics.setdefault(str(n), "aralash")
