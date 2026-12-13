@@ -12,7 +12,7 @@ import { ReportSheet } from "@/components/ReportSheet";
 import { PracticeView } from "@/components/PracticeView";
 import { BlitsView } from "@/components/Blits";
 import { Toast } from "@/components/Sheet";
-import { LoginView, ProfileFormView, ProfileView } from "@/components/Account";
+import { ProfileFormView, ProfileView } from "@/components/Account";
 import { GroupsView } from "@/components/Groups";
 import { FounderView } from "@/components/Founder";
 import { AnnounceAdminView } from "@/components/Announce";
@@ -32,7 +32,7 @@ import { TeacherPanel } from "@/components/TeacherPanel";
 import { Shell, type NavId } from "@/components/Shell";
 import { IconBookmark, IconChevronLeft, IconChevronRight, IconGrid, IconLock, IconTimer, IconInfo } from "@/components/icons";
 
-type Phase = "loading" | "welcome" | "login" | "register" | "home" | "profile" | "editProfile" | "admin" | "daily" | "blits" | "notebook" | "cards" | "saved" | "reports" | "stats" | "results" | "badges" | "rating" | "tilla" | "teacher" | "groups" | "founder" | "announce" | "broadcast" | "mockAdmin" | "mockDone" | "mockResult" | "guides" | "exam" | "result" | "practice" | "error" | "closed";
+type Phase = "loading" | "welcome" | "register" | "home" | "profile" | "editProfile" | "admin" | "daily" | "blits" | "notebook" | "cards" | "saved" | "reports" | "stats" | "results" | "badges" | "rating" | "tilla" | "teacher" | "groups" | "founder" | "announce" | "broadcast" | "mockAdmin" | "mockDone" | "mockResult" | "guides" | "exam" | "result" | "practice" | "error" | "closed";
 type SaveStatus = "idle" | "saving" | "saved" | "failed";
 
 function fmt(sec: number) {
@@ -102,7 +102,7 @@ export default function ExamApp() {
         // getLang(): gidratatsiyada `lang` hali server qiymati (uz) bo'ladi
         if (p.language !== getLang()) api.setLanguage(getLang()).catch(() => {});
         if (p.registered) setPhase("home");
-        else setPhase(prefs.get("onboarded") ? "login" : "welcome");
+        else setPhase(prefs.get("onboarded") ? "register" : "welcome");
       })
       .catch((e: any) => {
         setError(e instanceof Error ? e.message : T("Xatolik"));
@@ -292,10 +292,7 @@ export default function ExamApp() {
     return <main className="state"><div className="spinner" /></main>;
 
   if (phase === "welcome")
-    return <Onboarding onDone={() => { prefs.set("onboarded", "1"); setPhase(profile && !profile.registered ? "login" : "home"); window.scrollTo(0, 0); }} />;
-
-  if (phase === "login" && profile)
-    return <LoginView p={profile} onContinue={() => { setPhase("register"); window.scrollTo(0, 0); }} />;
+    return <Onboarding onDone={() => { prefs.set("onboarded", "1"); setPhase(profile && !profile.registered ? "register" : "home"); window.scrollTo(0, 0); }} />;
 
   if ((phase === "register" || phase === "editProfile") && profile)
     return (
