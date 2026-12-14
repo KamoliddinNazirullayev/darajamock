@@ -1,5 +1,6 @@
-import { and, eq, ne } from "drizzle-orm";
-import { exams, practiceLog } from "@/db/schema";
+import { and, eq, inArray, ne } from "drizzle-orm";
+import { exams, practiceLog, questions } from "@/db/schema";
+import { questionIndex } from "./qindex";
 import { gradeUnits } from "@/lib/scoring";
 import { TOPIC_IDS, topicLabel } from "@/lib/topics";
 import { ApiError, loadExamRows, unitIndex, type Db } from "./attempts";
@@ -38,32 +39,49 @@ export async function practiceSet(db: Db, variantId: string | null, topic: strin
     .filter((e) => (!variantId || e.variantId === variantId) && !active.has(e.variantId))
     .sort((a, b) => num(a.variantId) - num(b.variantId));
   if (variantId && !list.length) throw new ApiError(404, "Imtihon topilmadi");
-  const all: Array<{ variantId: string; row: Awaited<ReturnType<typeof loadExamRows>>[number] }> = [];
-  for (const e of list) for (const row of await loadExamRows(db, e.id)) all.push({ variantId: e.variantId, row });
+  // yengil ro'yxat (matn/kalitsiz); to'liq qatorlar faqat tanlanganlari uchun
+  const examOrder = new Map(list.map((e, i) => [e.id, i]));
+  const all = (await questionIndex(db))
+    .filter((q) => examOrder.has(q.examId))
+    .sort((a, b) => examOrder.get(a.examId)! - examOrder.get(b.examId)! || a.position - b.position);
 
-  const topicOf = (r: { payload: unknown }) => (((r.payload as any).topic as string | null) ?? "other");
+  const topicOf = (r: { topic: string | null }) => r.topic ?? "other";
   const counts = new Map<string, number>();
-  for (const { row } of all) counts.set(topicOf(row), (counts.get(topicOf(row)) ?? 0) + 1);
+  for (const row of all) counts.set(topicOf(row), (counts.get(topicOf(row)) ?? 0) + 1);
   const order = (id: string) => { const i = (TOPIC_IDS as readonly string[]).indexOf(id); return i < 0 ? 99 : i; };
   const topics = [...counts.entries()]
     .map(([id, count]) => ({ id, label: topicLabel(id), count }))
     .sort((a, b) => order(a.id) - order(b.id));
   const want = parseTopics(topic);
-  let picked = !want.length ? [] : want.includes("all") ? all : all.filter(({ row }) => want.includes(topicOf(row)));
+  let picked = !want.length ? [] : want.includes("all") ? all : all.filter((row) => want.includes(topicOf(row)));
   if (count && picked.length > count) {
     // N ta savol: avval hali mashq qilinmaganlar, tasodifiy tartibda
     const seen = who ? new Set((await db.select({ v: practiceLog.variantId, l: practiceLog.label }).from(practiceLog)
       .where(and(eq(practiceLog.userId, who.userId)))).map((r) => `${r.v}:${r.l}`)) : new Set<string>();
     const shuffle = <T,>(a: T[]) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-    const isSeen = (x: (typeof picked)[number]) => seen.has(`${x.variantId}:${x.row.label}`);
+    const isSeen = (x: (typeof picked)[number]) => seen.has(`${x.variantId}:${x.label}`);
     picked = [...shuffle(picked.filter((x) => !isSeen(x))), ...shuffle(picked.filter(isSeen))].slice(0, count);
   }
   return {
     variantId,
     hidden: active.size,
     topics,
-    questions: picked.map(({ variantId, row: r }) => ({ variantId, position: r.position, label: r.label, type: r.type, payload: r.payload })),
+    questions: await fullRows(db, picked),
   };
+}
+
+/** Tanlangan savollarning kalitsiz payload'i — faqat shular bazadan to'liq olinadi. */
+async function fullRows(db: Db, picked: Array<{ id: number; variantId: string }>) {
+  if (!picked.length) return [];
+  const rows = await db
+    .select({ id: questions.id, position: questions.position, label: questions.label, type: questions.type, payload: questions.payload })
+    .from(questions)
+    .where(inArray(questions.id, picked.map((p) => p.id)));
+  const byId = new Map(rows.map((r) => [r.id, r]));
+  return picked.flatMap(({ id, variantId }) => {
+    const r = byId.get(id);
+    return r ? [{ variantId, position: r.position, label: r.label, type: r.type, payload: r.payload }] : [];
+  });
 }
 
 /** Bitta topshiriq javoblarini tekshiradi: { "36a": "...", "36b": "..." } yoki { "12": "B" }. */

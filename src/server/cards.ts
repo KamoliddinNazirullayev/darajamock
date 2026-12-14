@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { eq, inArray } from "drizzle-orm";
+import { eq, inArray, sql } from "drizzle-orm";
 import { cardProgress, exams, questions } from "@/db/schema";
 import { topicLabel } from "@/lib/topics";
 import { ApiError, type Db } from "./attempts";
@@ -28,7 +28,13 @@ export const cardId = (text: string, year: number) => createHash("sha1").update(
 /** Bazadagi savollardan kartochkalar to'plami (takrorlar birlashtiriladi). */
 export async function buildDeck(db: Db): Promise<Card[]> {
   const rows = await db
-    .select({ variantId: exams.variantId, type: questions.type, payload: questions.payload, answerKey: questions.answerKey })
+    // faqat kartochka uchun kerakli qismlar (savol matni, variantlar, ruscha stem va h.k. tortilmaydi — trafik)
+    .select({
+      variantId: exams.variantId, type: questions.type,
+      payload: sql<unknown>`jsonb_build_object('topic', ${questions.payload}->'topic', 'items', ${questions.payload}->'items', 'shared_options', ${questions.payload}->'shared_options',
+        'ru', jsonb_build_object('items', ${questions.payload}->'ru'->'items', 'shared_options', ${questions.payload}->'ru'->'shared_options'))`,
+      answerKey: sql<unknown>`jsonb_build_object('years', ${questions.answerKey}->'years')`,
+    })
     .from(questions)
     .innerJoin(exams, eq(questions.examId, exams.id))
     .where(inArray(questions.type, ["chronology", "block_matching"]));

@@ -99,4 +99,13 @@ describe("e'lonlar (ANONS)", () => {
     expect(parseLink("http://x.uz")).toBeNull();
     expect(parseLink("https://t.me/darajamock")).toEqual({ type: "url", url: "https://t.me/darajamock" });
   });
+
+  it("ro'yxatlar rasm ma'lumotini tortmaydi (trafik) — faqat URL", async () => {
+    const user = await upsertUser(db, { id: 1, first_name: "Ali" });
+    await createAnnouncement(db, ADMIN.id, { kind: "banner", image: PNG, audience: "all" });
+    const [a] = await activeAnnouncements(db, user.id);
+    expect(a.imageUrl).toMatch(/^\/api\/announcements\/\d+\/image\?v=\d+$/);
+    expect(JSON.stringify(await activeAnnouncements(db, user.id))).not.toContain("base64");
+    expect(JSON.stringify(await listAnnouncements(db))).not.toContain("base64");
+  });
 });
