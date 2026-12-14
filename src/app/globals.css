@@ -1325,15 +1325,6 @@ textarea.field { resize: vertical; font: inherit; }
 /* Bozor — sovg'alar vitrinasi */
 .bz-wallet { display: flex; justify-content: space-around; gap: 12px; margin-top: 14px; padding: 10px 12px; border-radius: 16px; font-size: 15px; font-variant-numeric: tabular-nums; background: var(--glass, var(--fill)); box-shadow: inset 0 0 0 1px var(--glass-hi); }
 .bz-wallet span { display: inline-flex; align-items: center; gap: 6px; }
-.bz-lock { margin-top: 12px; padding: 14px; border-radius: 18px; background: linear-gradient(150deg, rgba(175,82,222,.22), transparent 70%), var(--glass, var(--fill)); box-shadow: inset 0 0 0 1px var(--glass-hi); }
-.bz-lock-row { display: flex; gap: 12px; align-items: center; }
-.bz-lock-ic { flex: none; width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; background: rgba(175,82,222,.25); color: #C98BEF; }
-.bz-lock .grow { display: flex; flex-direction: column; gap: 2px; }
-.bz-lock .grow > span { font-size: 13px; color: var(--label-2); }
-.bz-bar { margin-top: 12px; }
-.bz-bar i { background: #AF52DE; }
-.bz-lock-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 4px; font-size: 12px; color: var(--label-2); font-variant-numeric: tabular-nums; }
-.bz-lock-foot .btn { padding: 4px 0; font-size: 13px; }
 .bz-tag { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; color: #E0A92E; background: rgba(245,192,74,.16); }
 [data-theme="light"] .bz-tag { color: #9A6A08; }
 .bz-hero { all: unset; box-sizing: border-box; cursor: pointer; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; width: 100%; margin-top: 12px; padding: 14px 16px 16px; border-radius: 22px;
