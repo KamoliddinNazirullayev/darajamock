@@ -171,6 +171,7 @@ export const RU: Record<string, string> = {
   "Tarixdan milliy sertifikatga Daraja Mock'da tayyorlanaylik — tanga yig'ib, sovg'alar yutamiz!": "Давай готовиться к нацсертификату по истории в Daraja Mock — копим монеты и выигрываем подарки!",
   "Bosh sovrin": "Главный приз",
   "{n} dona": "{n} шт.",
+  "Tez orada ochiladi. Tangalaringiz saqlanadi.": "Скоро откроется. Монеты сохранятся.",
   "Hammasi": "Все",
   "Rasmlar namunaviy. Sovg'alar ro'yxati va shartlar ochilishda e'lon qilinadi.": "Изображения условные. Список подарков и условия объявим при открытии.",
   "Tangalarni qanday yig'aman?": "Как копить монеты?",

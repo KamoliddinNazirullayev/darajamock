@@ -10,7 +10,6 @@ import { CurrencyIcon, type CurrencyId } from "./Rating";
 import { Sheet } from "./Sheet";
 
 const ORDER: CurrencyId[] = ["kumush", "tilla", "olmos"];
-const BOT = "https://t.me/darajamock_bot";
 
 /** Narx belgilangan bo'lsagina ko'rsatiladi (hozircha narxsiz vitrina). */
 function PriceTags({ price }: { price?: Price }) {
@@ -36,37 +35,21 @@ const EARN: Array<{ c: CurrencyId; text: string }> = [
   { c: "kumush", text: "Mashq, kartochkalar va to'g'ri javoblar" },
 ];
 
-function share() {
-  haptic.tap();
-  const text = T("Tarixdan milliy sertifikatga Daraja Mock'da tayyorlanaylik — tanga yig'ib, sovg'alar yutamiz!");
-  openTg(`https://t.me/share/url?url=${encodeURIComponent(BOT)}&text=${encodeURIComponent(text)}`);
-}
-
 /**
  * Bozor: tangalarni sovg'aga almashtirish. Hozircha yopiq ("Tez orada", 5 000 foydalanuvchidan keyin) —
- * sovg'alar vitrinasi ko'rinadi, olib bo'lmaydi. Admin shu sahifada ochadi/yopadi.
+ * sovg'alar vitrinasi ko'rinadi, olib bo'lmaydi. Ochish — `PUT /api/admin/bozor` (UI'da tugma yo'q).
  */
-export function BozorView({ onBack, isAdmin }: { onBack: () => void; isAdmin?: boolean }) {
+export function BozorView({ onBack }: { onBack: () => void; isAdmin?: boolean }) {
   const [d, setD] = useState<BozorDto | null>(null);
   const [err, setErr] = useState("");
-  const [busy, setBusy] = useState(false);
   const [cat, setCat] = useState<GiftCategory | "all">("all");
   const [open, setOpen] = useState<Gift | null>(null);
   useEffect(() => { api.bozor().then(setD).catch((e) => setErr(e?.message ?? T("Xatolik"))); }, []);
-
-  const toggle = async () => {
-    if (!d) return;
-    setBusy(true);
-    try { const r = await api.setBozorOpen(!d.open); setD({ ...d, open: r.open }); haptic.success(); }
-    catch (e: any) { setErr(e?.message ?? T("Xatolik")); }
-    finally { setBusy(false); }
-  };
 
   const hero = d?.gifts.find((g) => g.featured) ?? null;
   const cats = useMemo(() => GIFT_CATEGORIES.filter((c) => d?.gifts.some((g) => g.category === c.id)), [d]);
   const list = (d?.gifts ?? []).filter((g) => g !== hero && (cat === "all" || g.category === cat));
   const show = (g: Gift) => { haptic.select(); setOpen(g); };
-  const pct = d ? Math.min(100, Math.round((d.users / d.goal) * 100)) : 0;
 
   return (
     <main className="screen enter">
@@ -82,23 +65,6 @@ export function BozorView({ onBack, isAdmin }: { onBack: () => void; isAdmin?: b
 
       {err && <p className="section-f err">{err}</p>}
       {!d && !err && <div className="spinner" style={{ margin: "32px auto" }} />}
-
-      {d && !d.open && (
-        <section className="bz-lock">
-          <div className="bz-lock-row">
-            <div className="bz-lock-ic"><IconLock size={20} /></div>
-            <div className="grow">
-              <b>{T("{n} o'quvchida ochiladi", { n: d.goal.toLocaleString("ru-RU") })}</b>
-              <span>{T("Tangalaringiz saqlanadi — hozirdan yig'ib boring.")}</span>
-            </div>
-          </div>
-          <div className="bar bz-bar"><i style={{ width: `${Math.max(pct, 2)}%` }} /></div>
-          <div className="bz-lock-foot">
-            <span>{T("{a} / {b} o'quvchi", { a: d.users.toLocaleString("ru-RU"), b: d.goal.toLocaleString("ru-RU") })}</span>
-            <button className="btn plain small" onClick={share}>{T("Do'stlarni taklif qilish")}</button>
-          </div>
-        </section>
-      )}
 
       {d && hero && (
         <button className="bz-hero" onClick={() => show(hero)}>
@@ -135,18 +101,6 @@ export function BozorView({ onBack, isAdmin }: { onBack: () => void; isAdmin?: b
         </section>
       )}
 
-      {d && isAdmin && (
-        <section className="section">
-          <h2 className="section-h">{T("Admin")}</h2>
-          <div className="group">
-            <div className="row">
-              <span className="grow">{d.open ? T("Bozor ochiq — hamma ko'radi") : T("Bozor yopiq (Tez orada)")}</span>
-              <button className="btn small" disabled={busy} onClick={toggle}>{d.open ? T("Yopish") : T("Ochish")}</button>
-            </div>
-          </div>
-        </section>
-      )}
-
       {open && d && (
         <Sheet title={T(open.title)} onClose={() => setOpen(null)}>
           <div className="bz-sheet">
@@ -166,7 +120,7 @@ export function BozorView({ onBack, isAdmin }: { onBack: () => void; isAdmin?: b
             {d.open ? (
               <button className="btn filled large" style={{ width: "100%", marginTop: 16 }} onClick={() => { haptic.tap(); openTg(LINKS.support); }}>{T("Olish uchun yozish")}</button>
             ) : (
-              <p className="section-f" style={{ textAlign: "center", marginTop: 14 }}><IconLock size={13} /> {T("Bozor {n} o'quvchida ochiladi. Tangalaringiz saqlanadi.", { n: d.goal.toLocaleString("ru-RU") })}</p>
+              <p className="section-f" style={{ textAlign: "center", marginTop: 14 }}><IconLock size={13} /> {T("Tez orada ochiladi. Tangalaringiz saqlanadi.")}</p>
             )}
           </div>
         </Sheet>
