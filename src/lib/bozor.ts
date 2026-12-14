@@ -1,18 +1,37 @@
 /**
- * Bozor — tangalarni sovg'aga almashtirish (2026-12-13: namunaviy ro'yxat, bo'lim yopiq).
+ * Bozor — tangalarni sovg'aga almashtirish (2026-12-14: texnika sovg'alari, narxlarsiz vitrina; bo'lim yopiq).
  * Ochilish sharti: ~5 000 foydalanuvchi (asoschi qarori); ochiq/yopiq — `meta` "bozor.open", admin almashtiradi.
- * Narxlar taxminiy; sotib olish hali yo'q (to'lov/yetkazish keyin).
+ * Narxlar hali belgilanmagan — `price` ixtiyoriy, bo'lmasa ko'rsatilmaydi. Rasmlar `public/bozor/*.svg`
+ * (sxematik illyustratsiya; haqiqiy suratlar kelganda shu yo'lni almashtirish kifoya).
  */
 export type Price = { kumush?: number; tilla?: number; olmos?: number };
-export type Gift = { id: string; emoji: string; title: string; text: string; price: Price; tag?: "digital" | "merch" | "mock" };
+export type GiftCategory = "tech" | "accessory" | "study" | "daraja";
+export type Gift = {
+  id: string; title: string; text: string; image: string; category: GiftCategory;
+  /** nechta dona (ko'rsatish uchun) */ stock?: number;
+  /** bosh sovrin — katalog tepasida katta karta (bittasi) */ featured?: boolean;
+  price?: Price;
+};
 
 export const BOZOR_GOAL = 5000;
 
+export const GIFT_CATEGORIES: Array<{ id: GiftCategory; label: string }> = [
+  { id: "tech", label: "Texnika" },
+  { id: "accessory", label: "Aksessuarlar" },
+  { id: "study", label: "O'qish uchun" },
+  { id: "daraja", label: "Daraja" },
+];
+
 export const GIFTS: Gift[] = [
-  { id: "sticker", emoji: "🎨", title: "Daraja stikerlari", text: "Telegram uchun maxsus stikerlar to'plami", price: { kumush: 300 }, tag: "digital" },
-  { id: "guide", emoji: "📘", title: "Maxsus qo'llanma (PDF)", text: "Sanalar va xaritalar bo'yicha qisqa konspekt", price: { kumush: 600, tilla: 50 }, tag: "digital" },
-  { id: "notebook", emoji: "📓", title: "Daraja daftari", text: "Brendli daftar va ruchka", price: { tilla: 400 }, tag: "merch" },
-  { id: "mock_discount", emoji: "🎟", title: "Haftalik Mock: 50% chegirma", text: "Keyingi Rasch Mock uchun kalit chegirmasi", price: { tilla: 300, olmos: 5 }, tag: "mock" },
-  { id: "mock_free", emoji: "🏆", title: "Haftalik Mock: bepul kalit", text: "Bitta Rasch Mock'da bepul qatnashish", price: { olmos: 15 }, tag: "mock" },
-  { id: "hoodie", emoji: "👕", title: "Daraja futbolkasi", text: "Faqat eng faol o'quvchilar uchun", price: { tilla: 1500, olmos: 25 }, tag: "merch" },
+  { id: "macbook", image: "/bozor/macbook.svg", category: "tech", stock: 1, featured: true, title: "MacBook Air 13″", text: "Bosh sovrin — eng faol va natijali o'quvchi uchun" },
+  { id: "iphone", image: "/bozor/iphone.svg", category: "tech", stock: 1, title: "iPhone 16", text: "Yangi smartfon — kuchli natija uchun" },
+  { id: "ipad", image: "/bozor/ipad.svg", category: "tech", stock: 1, title: "iPad", text: "O'qish va konspekt uchun planshet" },
+  { id: "airpods", image: "/bozor/airpods.svg", category: "accessory", stock: 3, title: "AirPods Pro", text: "Shovqinni o'chiradigan simsiz quloqchin" },
+  { id: "watch", image: "/bozor/watch.svg", category: "accessory", stock: 3, title: "Aqlli soat", text: "Kunlik faollik va eslatmalar bilakda" },
+  { id: "speaker", image: "/bozor/speaker.svg", category: "accessory", stock: 5, title: "JBL kolonka", text: "Ixcham va baland ovozli kolonka" },
+  { id: "headphones", image: "/bozor/headphones.svg", category: "accessory", stock: 5, title: "Simsiz quloqchin", text: "Darslar va musiqa uchun" },
+  { id: "powerbank", image: "/bozor/powerbank.svg", category: "accessory", stock: 10, title: "Powerbank", text: "Telefon doim quvvatli bo'lsin" },
+  { id: "books", image: "/bozor/books.svg", category: "study", stock: 20, title: "Tarix kitoblari to'plami", text: "Milliy sertifikatga tayyorlov uchun kitoblar" },
+  { id: "mock_key", image: "/bozor/mock_key.svg", category: "daraja", title: "Haftalik Mock kaliti", text: "Bitta Rasch Mock'da bepul qatnashish" },
+  { id: "hoodie", image: "/bozor/hoodie.svg", category: "daraja", stock: 10, title: "Daraja xudisi", text: "Faqat eng faol o'quvchilar uchun" },
 ];
