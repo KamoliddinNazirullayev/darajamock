@@ -6,7 +6,8 @@ import { migrate } from "drizzle-orm/pglite/migrator";
 import { upsertUser, type Db } from "./attempts";
 import { award } from "./tilla";
 import { bozor, bozorOpen, setBozorOpen } from "./bozor";
-import { BOZOR_GOAL, GIFTS } from "@/lib/bozor";
+import { BOZOR_GOAL, GIFT_CATEGORIES, GIFTS } from "@/lib/bozor";
+import { existsSync } from "node:fs";
 
 let db: Db;
 beforeEach(async () => {
@@ -30,8 +31,13 @@ describe("Bozor", () => {
     expect((await bozor(db, u.id)).open).toBe(false);
   });
 
-  it("har bir sovg'ada kamida bitta narx, id noyob", () => {
+  it("sovg'alar: id noyob, rasm fayli bor, bitta bosh sovrin, toifa ma'lum", () => {
     expect(new Set(GIFTS.map((g) => g.id)).size).toBe(GIFTS.length);
-    for (const g of GIFTS) expect(Object.values(g.price).some((v) => (v ?? 0) > 0)).toBe(true);
+    expect(GIFTS.filter((g) => g.featured)).toHaveLength(1);
+    const cats = new Set(GIFT_CATEGORIES.map((c) => c.id));
+    for (const g of GIFTS) {
+      expect(existsSync(path.join(__dirname, "../../public", g.image))).toBe(true);
+      expect(cats.has(g.category)).toBe(true);
+    }
   });
 });
