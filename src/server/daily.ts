@@ -3,6 +3,7 @@ import { answers, attempts, dailyTests, exams, notebook, questions, users } from
 import { gradeUnits } from "@/lib/scoring";
 import { topicLabel, TOPIC_IDS } from "@/lib/topics";
 import { ApiError, GRACE_SEC, loadExamRows, unitIndex, type Db } from "./attempts";
+import { questionIndex } from "./qindex";
 import { unitsFromRows } from "./units";
 import { activeVariants, assertNotActive } from "./guard";
 import { TILLA, award } from "./tilla";
@@ -155,8 +156,9 @@ export async function pickDailyItems(db: Db, userId: number, today: string, rand
   const recent = await db.select({ items: dailyTests.items }).from(dailyTests)
     .where(and(eq(dailyTests.userId, userId), gte(dailyTests.day, dayBefore(today, 7))));
   const seen = new Set(recent.flatMap((r) => (r.items as Array<{ variantId: string; label: string }>).map((i) => `${i.variantId}:${i.label}`)));
-  const pool = (await db.select({ v: exams.variantId, q: questions }).from(questions).innerJoin(exams, eq(exams.id, questions.examId)).where(ne(exams.status, "draft")))
-    .filter((x) => CLOSED.has(x.q.type) && !active.has(x.v));
+  const pool = (await questionIndex(db))
+    .filter((x) => CLOSED.has(x.type) && !active.has(x.variantId))
+    .map((x) => ({ v: x.variantId, q: x }));
   const key = (v: string, l: string) => `${v}:${l}`;
   const byKey = new Map(pool.map((x) => [key(x.v, x.q.label), x]));
   const chosen: Array<{ variantId: string; label: string }> = [];
@@ -173,7 +175,7 @@ export async function pickDailyItems(db: Db, userId: number, today: string, rand
   const weak = [...nb.reduce((m, n) => m.set(n.topic ?? "", (m.get(n.topic ?? "") ?? 0) + n.misses), new Map<string, number>())]
     .sort((a, b) => b[1] - a[1]).map(([t]) => t).filter(Boolean);
   const target = chosen.length + 3;
-  for (const t of weak) for (const x of shuffle(pool.filter((p) => (p.q.payload as any).topic === t))) { if (chosen.length >= target) break; take(x.v, x.q.label); }
+  for (const t of weak) for (const x of shuffle(pool.filter((p) => p.q.topic === t))) { if (chosen.length >= target) break; take(x.v, x.q.label); }
 
   for (const x of shuffle([...pool])) take(x.v, x.q.label);
   // juda kam savol qolgan bo'lsa (hammasi ko'rilgan) — takrorlarga ruxsat

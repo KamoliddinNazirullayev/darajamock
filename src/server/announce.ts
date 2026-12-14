@@ -1,4 +1,4 @@
-import { desc, eq, sql } from "drizzle-orm";
+import { desc, eq, getTableColumns, sql } from "drizzle-orm";
 import { announcements, users } from "@/db/schema";
 import { ANNOUNCE_LIMITS, ANNOUNCE_TONES, parseLink, type AdminAnnouncementDto, type AnnouncementDto } from "@/lib/announce";
 import { adminIds } from "./access";
@@ -10,6 +10,10 @@ import { ApiError, type Db } from "./attempts";
  * Rasm data URL sifatida bazada, alohida route orqali keshlanadigan URL bilan beriladi.
  */
 type Row = typeof announcements.$inferSelect;
+
+/** E'lonlar ro'yxati rasmsiz: rasm (data URL, ~100 KB) faqat bor-yo'qligi bilan, o'zi alohida route'da keshlanib beriladi. */
+const { image: _image, ...listCols } = getTableColumns(announcements);
+const listSelect = { ...listCols, image: sql<string | null>`case when ${announcements.image} is null then null else '1' end` };
 
 const imageUrl = (r: Row) => (r.image ? `/api/announcements/${r.id}/image?v=${r.updatedAt.getTime()}` : null);
 
@@ -42,13 +46,13 @@ async function viewer(db: Db, userId: number) {
 /** Bosh sahifa: hozir ko'rinadigan e'lonlar (yangilari oldin). Admin qoralamalarni ham ko'radi. */
 export async function activeAnnouncements(db: Db, userId: number, now = new Date()): Promise<AnnouncementDto[]> {
   const v = await viewer(db, userId);
-  const rows = await db.select().from(announcements).orderBy(desc(announcements.createdAt), desc(announcements.id));
+  const rows = await db.select(listSelect).from(announcements).orderBy(desc(announcements.createdAt), desc(announcements.id));
   const can = (a: string) => a === "all" || (a === "beta" && v.beta) || v.admin;
   return rows.filter((r) => visibleAt(r, now) && can(r.audience)).slice(0, 10).map(toDto);
 }
 
 export async function listAnnouncements(db: Db, now = new Date()): Promise<AdminAnnouncementDto[]> {
-  const rows = await db.select().from(announcements).orderBy(desc(announcements.createdAt), desc(announcements.id));
+  const rows = await db.select(listSelect).from(announcements).orderBy(desc(announcements.createdAt), desc(announcements.id));
   const rank = { live: 0, beta: 1, scheduled: 2, draft: 3, ended: 4 } as const;
   return rows
     .map((r) => ({

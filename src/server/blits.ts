@@ -4,6 +4,7 @@ import { logPractice } from "./teacher";
 import { levelFor, round1, SCALE_MAX } from "@/lib/scoring";
 import { topicLabel } from "@/lib/topics";
 import { ApiError, GRACE_SEC, type Db } from "./attempts";
+import { questionIndex } from "./qindex";
 import { activeVariants } from "./guard";
 import { addMistake, CLOSED, gradeQuestion, maskActive, publicQ, questionRow, tashkentDay } from "./daily";
 import { track } from "./monitor";
@@ -28,9 +29,9 @@ export async function pickBlitsItems(db: Db, userId: number, rand = Math.random,
   const active = await activeVariants(db, userId, now);
   const prev = await db.select({ items: blits.items }).from(blits).where(and(eq(blits.userId, userId), eq(blits.kind, opts.kind)));
   const seen = new Set(prev.flatMap((p) => (p.items as Item[]).map((i) => `${i.variantId}:${i.label}`)));
-  const pool = (await db.select({ v: exams.variantId, q: questions }).from(questions).innerJoin(exams, eq(exams.id, questions.examId)).where(ne(exams.status, "draft")))
-    .filter((x) => CLOSED.has(x.q.type) && !active.has(x.v))
-    .map((x) => ({ variantId: x.v, label: x.q.label, topic: ((x.q.payload as any).topic as string | undefined) ?? null }));
+  const pool = (await questionIndex(db))
+    .filter((x) => CLOSED.has(x.type) && !active.has(x.variantId))
+    .map((x) => ({ variantId: x.variantId, label: x.label, topic: x.topic ?? null }));
   const shuffle = <T,>(a: T[]) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   if (opts.kind === "practice") {
     const want = opts.topics.includes("all") || !opts.topics.length ? pool : pool.filter((p) => p.topic && opts.topics.includes(p.topic));

@@ -51,8 +51,26 @@ export function unitIndex(rows: Array<{ label: string; type: string; payload: un
   return map;
 }
 
-export async function loadExamRows(db: Db, examId: number) {
-  return db.select().from(questions).where(eq(questions.examId, examId)).orderBy(asc(questions.position));
+type QuestionRow = typeof questions.$inferSelect;
+const examRowsCache = new WeakMap<object, Map<number, { fp: string; rows: QuestionRow[] }>>();
+
+/**
+ * Variant savollari (kalit bilan). Trafikni tejash uchun jarayon xotirasida keshlanadi: har chaqiruvda bazadan
+ * faqat barmoq izi (md5, 32 bayt) olinadi — savol, kalit yoki ball o'zgarsa (panel, import), iz o'zgaradi va
+ * qatorlar qayta yuklanadi. Shuning uchun kesh hech qachon eskirmaydi. Chaqiruvchiga nusxa beriladi.
+ */
+export async function loadExamRows(db: Db, examId: number): Promise<QuestionRow[]> {
+  const [{ fp }] = await db
+    .select({ fp: sql<string>`md5(coalesce(string_agg(${questions}::text, '|' order by ${questions.position}, ${questions.id}), ''))` })
+    .from(questions)
+    .where(eq(questions.examId, examId));
+  let byExam = examRowsCache.get(db);
+  if (!byExam) examRowsCache.set(db, (byExam = new Map()));
+  const hit = byExam.get(examId);
+  if (hit && hit.fp === fp) return structuredClone(hit.rows);
+  const rows = await db.select().from(questions).where(eq(questions.examId, examId)).orderBy(asc(questions.position));
+  byExam.set(examId, { fp, rows });
+  return structuredClone(rows);
 }
 
 async function loadAttempt(db: Db, attemptId: number, userId: number) {
