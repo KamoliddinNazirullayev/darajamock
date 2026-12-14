@@ -19,7 +19,7 @@ import sys
 import fitz  # pymupdf
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-YELLOW = (1.0, 1.0, 0.0)
+YELLOW = {(1.0, 1.0, 0.0), (1.0, 0.95, 0.0)}  # sariq marker (TMS 23 — biroz boshqa ton)
 SKIP = re.compile(r"^(Tarix fanidan namunaviy test topshiriqlari|TARIX$|Diqqat!|Test (mualliflari|tuzuvchi)|Telegram (kanal|guruh)|©)")
 YEARISH = re.compile(r"^[\s(\[–-]*(mil\.?\s*avv\.?\s*)?\d{1,4}([-–]\d{1,4})?(-yil\w*)?(\s*\(\d{3,4}\))?([-–]?[IVX]+\s*asr)?[)\]\s;.,]*$")
 
@@ -33,7 +33,7 @@ def hl_rects(page):
     out = []
     for dr in page.get_drawings():
         f = dr.get("fill")
-        if f and tuple(round(x, 2) for x in f) == YELLOW:
+        if f and tuple(round(x, 2) for x in f) in YELLOW:
             out.append(dr["rect"])
     return out
 

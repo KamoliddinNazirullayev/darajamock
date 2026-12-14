@@ -24,7 +24,9 @@ describe("barcha variantlar (data/exams)", () => {
         const exam = examFileSchema.parse(json);
         expect(f).toBe(`${exam.variant_id}.json`);
         expect(flattenUnits(exam)).toHaveLength(55);
-        expect(exam.questions).toHaveLength(43);
+        // 33–35 odatda bitta blok (43 yozuv); ba'zi mualliflik variantlarida 3 ta oddiy yopiq savol (45 yozuv)
+        const hasBlock = exam.questions.some((q) => q.type === "block_matching");
+        expect(exam.questions).toHaveLength(hasBlock ? 43 : 45);
       });
 
       it("hammasi verified=false, har birida mavzu bor (4-qoida)", () => {
