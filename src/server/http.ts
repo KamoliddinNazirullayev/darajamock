@@ -10,10 +10,10 @@ export function json(data: unknown, status = 200) {
 }
 
 /** Barcha route'lar uchun umumiy: auth + xatolarni JSON ga o'girish. */
-export async function handle(req: Request, fn: (ctx: { db: Db; userId: number }) => Promise<unknown>) {
+export async function handle(req: Request, fn: (ctx: { db: Db; userId: number }) => Promise<unknown>, opts: { skipAccess?: boolean } = {}) {
   try {
     const db = getDb();
-    const user = await authenticate(db, req);
+    const user = await authenticate(db, req, opts);
     return json(await fn({ db, userId: user.id }));
   } catch (e) {
     if (e instanceof ApiError) {

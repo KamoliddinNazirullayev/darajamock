@@ -1356,3 +1356,44 @@ textarea.field { resize: vertical; font: inherit; }
 .bz-sheet-img img { width: 70%; height: 86%; object-fit: contain; filter: drop-shadow(0 14px 18px rgba(0,0,0,.3)); }
 .bz-sheet-text { margin: 12px 0 6px; font-size: 15px; color: var(--label-2); }
 .bz-sheet-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+
+/* So'rovnoma (bot tugmasidan to'g'ridan-to'g'ri) */
+.sv { display: flex; flex-direction: column; min-height: 100dvh; padding-bottom: 28px; }
+.sv-center { align-items: center; justify-content: center; text-align: center; gap: 12px; }
+.sv-intro { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 24px 4px; }
+.sv-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.sv-chips span { padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; background: var(--fill); box-shadow: inset 0 0 0 1px var(--glass-hi); }
+.sv-cta { width: 100%; }
+.sv-top { display: flex; align-items: center; gap: 10px; padding-top: 6px; }
+.sv-back { padding: 6px; margin-left: -8px; }
+.sv-bar { flex: 1; margin-top: 0; }
+.sv-count { font-size: 13px; font-weight: 600; color: var(--label-2); font-variant-numeric: tabular-nums; }
+.sv-q { font-size: 21px; line-height: 27px; font-weight: 700; margin: 22px 2px 16px; }
+.sv-opts { display: flex; flex-direction: column; gap: 9px; }
+.sv-opt { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; gap: 12px; padding: 14px 14px; border-radius: 16px; font-size: 16px; line-height: 21px;
+  background: linear-gradient(180deg, var(--sheen, transparent), transparent 40%), var(--glass, var(--fill)); box-shadow: inset 0 0 0 1px var(--glass-hi); transition: box-shadow .15s, background .15s; }
+.sv-opt:active { transform: scale(.99); }
+.sv-opt.on { box-shadow: inset 0 0 0 2px var(--tint); background: color-mix(in srgb, var(--tint) 14%, transparent); }
+.sv-opt[disabled] { cursor: default; }
+.sv-radio { flex: none; width: 20px; height: 20px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--label-3); }
+.sv-opt.on .sv-radio { box-shadow: inset 0 0 0 6px var(--tint); }
+.sv-other { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+.sv-done { width: 72px; height: 72px; border-radius: 50%; display: grid; place-items: center; font-size: 36px; font-weight: 700; color: #fff; background: #34C759; box-shadow: 0 12px 30px -10px rgba(52,199,89,.6); }
+.sv-actions { display: flex; flex-direction: column; gap: 8px; width: 100%; max-width: 320px; margin-top: 8px; }
+
+/* So'rovnoma natijalari (admin) */
+.svr-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 14px; }
+.svr-stats div { display: flex; flex-direction: column; align-items: center; padding: 12px 4px; border-radius: 16px; background: var(--glass, var(--fill)); box-shadow: inset 0 0 0 1px var(--glass-hi); }
+.svr-stats b { font-size: 22px; font-variant-numeric: tabular-nums; }
+.svr-stats span { font-size: 12px; color: var(--label-2); }
+.section .bz-cats + .bz-cats { margin-top: -4px; }
+.svr-q { font-size: 16px; line-height: 21px; font-weight: 700; margin: 0 4px 8px; }
+.svr-card { padding: 12px 14px; }
+.svr-row { padding: 6px 0; }
+.svr-row .bar { margin-top: 0; }
+.svr-line { display: flex; justify-content: space-between; gap: 10px; font-size: 14px; margin-bottom: 5px; }
+.svr-line b { flex: none; font-variant-numeric: tabular-nums; }
+.svr-others { margin-top: 8px; font-size: 14px; }
+.svr-others summary { cursor: pointer; color: var(--tint); font-weight: 600; }
+.svr-others ul { margin: 6px 0 0; padding-left: 18px; color: var(--label-2); }
+.svr-actions { display: flex; gap: 8px; flex-wrap: wrap; }

@@ -84,6 +84,14 @@ describe("ommaviy bot xabari", () => {
     expect(b.status).toBe("draft");
   });
 
+  it("so'rovnoma tugmasi: Mini App to'g'ridan-to'g'ri so'rovnoma sahifasida ochiladi; noma'lum so'rovnoma rad", async () => {
+    const sent = fakeApi();
+    await expect(createBroadcast(db, ADMIN, { text: "So'rovnoma", buttonUrl: "survey:yoq", buttonText: "Boshlash" })).rejects.toMatchObject({ status: 400 });
+    const id = await createBroadcast(db, ADMIN, { text: "So'rovnoma", buttonUrl: "survey:research-2026-12", buttonText: "Boshlash" });
+    await testBroadcast(db, id, ADMIN);
+    expect(sent[0].markup.inline_keyboard[0][0]).toEqual({ text: "Boshlash", web_app: { url: "https://daraja.test/exam?survey=research-2026-12" } });
+  });
+
   it("yuborish: har biriga o'z tilida, bloklaganlar belgilanadi, takror yuborilmaydi", async () => {
     const sent = fakeApi({ blocked: [102] });
     const id = await createBroadcast(db, ADMIN, { text: "Shanba 20:00 — mock!", textRu: "Суббота 20:00 — мок!", buttonUrl: "https://t.me/darajamock", buttonText: "Kanal" });
@@ -115,7 +123,7 @@ describe("ommaviy bot xabari", () => {
     for (let i = 0; i < 45; i++) await seenChat(db, { id: 1000 + i });
     const id = await createBroadcast(db, ADMIN, { text: "Ko'p" });
     await startBroadcast(db, id);
-    const r1 = await pumpBroadcast(db, id, { pauseMs: 0, budgetMs: 1 }); // bitta partiya
+    const r1 = await pumpBroadcast(db, id, { pauseMs: 0, maxBatches: 1 }); // bitta partiya
     expect(r1.status).toBe("sending");
     expect(sent.length).toBe(20);
     // boshqa so'rov yuborayotgan bo'lsa
@@ -123,7 +131,7 @@ describe("ommaviy bot xabari", () => {
     expect((await pumpBroadcast(db, id, { pauseMs: 0 })).running).toBe(true);
     expect(sent.length).toBe(20);
     await db.update(broadcasts).set({ lockUntil: null }).where(eq(broadcasts.id, id));
-    await pumpBroadcast(db, id, { pauseMs: 0, budgetMs: 1 });
+    await pumpBroadcast(db, id, { pauseMs: 0, maxBatches: 1 });
     expect(sent.length).toBe(40);
     expect(new Set(sent.map((s) => s.chat)).size).toBe(40); // takrorsiz
     expect((await cancelBroadcast(db, id)).status).toBe("cancelled");

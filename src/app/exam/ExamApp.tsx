@@ -31,9 +31,11 @@ import { BozorView } from "@/components/Bozor";
 import { setVariantNames } from "@/lib/variants";
 import { TeacherPanel } from "@/components/TeacherPanel";
 import { Shell, type NavId } from "@/components/Shell";
+import { SurveyView } from "@/components/Survey";
+import { SurveyAdminView } from "@/components/SurveyAdmin";
 import { IconBookmark, IconChevronLeft, IconChevronRight, IconGrid, IconLock, IconTimer, IconInfo } from "@/components/icons";
 
-type Phase = "loading" | "welcome" | "register" | "home" | "profile" | "editProfile" | "admin" | "daily" | "blits" | "notebook" | "cards" | "saved" | "reports" | "stats" | "results" | "badges" | "rating" | "tilla" | "bozor" | "teacher" | "groups" | "founder" | "announce" | "broadcast" | "mockAdmin" | "mockDone" | "mockResult" | "guides" | "exam" | "result" | "practice" | "error" | "closed";
+type Phase = "loading" | "welcome" | "register" | "home" | "profile" | "editProfile" | "admin" | "daily" | "blits" | "notebook" | "cards" | "saved" | "reports" | "stats" | "results" | "badges" | "rating" | "tilla" | "bozor" | "survey" | "surveyAdmin" | "teacher" | "groups" | "founder" | "announce" | "broadcast" | "mockAdmin" | "mockDone" | "mockResult" | "guides" | "exam" | "result" | "practice" | "error" | "closed";
 type SaveStatus = "idle" | "saving" | "saved" | "failed";
 
 function fmt(sec: number) {
@@ -84,18 +86,15 @@ export default function ExamApp() {
   const submitting = useRef(false);
   /** haftalik mock rejimi: imtihon ekrani bir xil, API boshqa (natija darhol ko'rsatilmaydi) */
   const mockMode = useRef(false);
+  const [surveyId, setSurveyId] = useState<string | null>(null);
   const [mockDone, setMockDone] = useState<MockSubmitDto | null>(null);
   const [mockResultId, setMockResultId] = useState<number | null>(null);
   const ex = () => (mockMode.current
     ? { state: api.mockState, save: api.mockSave, mark: api.mockMark }
     : { state: api.state, save: api.save, mark: api.mark });
 
-  useEffect(() => {
-    const app = tg();
-    app?.ready();
-    app?.expand();
-    const off = syncTheme();
-    // Kim kiryapti: ro'yxatdan o'tgan -> bosh sahifa; yangi -> tanishtiruv -> Telegram orqali kirish -> anketa
+  /** Kim kiryapti: ro'yxatdan o'tgan -> bosh sahifa; yangi -> tanishtiruv -> anketa */
+  const boot = useCallback(() => {
     api.profile()
       .then((p) => {
         setProfile(p);
@@ -109,8 +108,20 @@ export default function ExamApp() {
         setError(e instanceof Error ? e.message : T("Xatolik"));
         setPhase(e?.status === 403 ? "closed" : "error");
       });
-    return off;
   }, []);
+
+  useEffect(() => {
+    const app = tg();
+    app?.ready();
+    app?.expand();
+    const off = syncTheme();
+    // Bot xabaridagi so'rovnoma tugmasi: /exam?survey=<id> — anketa va bosh sahifasiz, to'g'ridan-to'g'ri so'rovnoma
+    const sv = new URLSearchParams(window.location.search).get("survey");
+    if (sv) { setSurveyId(sv); setPhase("survey"); return off; }
+    boot();
+    return off;
+  }, [boot]);
+
 
   const begin = useCallback(async (variantId: string | null, mockId?: number) => {
     setBusy(true);
@@ -365,6 +376,10 @@ export default function ExamApp() {
       onProfile={() => nav("editProfile")} onTilla={() => nav("tilla")} onProfileChanged={(x) => setProfile((p) => (p ? { ...p, ...x } : p))} />);
   if (phase === "tilla")
     return wrap(<TillaView onBack={() => nav("profile")} onRating={() => { setBackTo("profile"); nav("rating"); }} onBozor={() => nav("bozor")} />);
+  if (phase === "survey" && surveyId)
+    return <SurveyView id={surveyId} onDone={() => { setSurveyId(null); window.history.replaceState(null, "", "/exam"); setPhase("loading"); boot(); }} />;
+  if (phase === "surveyAdmin")
+    return wrap(<SurveyAdminView onBack={() => nav("profile")} />);
   if (phase === "bozor")
     return wrap(<BozorView onBack={() => nav("tilla")} isAdmin={isAdmin} />);
 
@@ -403,6 +418,7 @@ export default function ExamApp() {
           onOpenAnnounce={isAdmin ? () => { setPhase("announce"); window.scrollTo(0, 0); } : undefined}
           onOpenMock={isAdmin ? () => { setPhase("mockAdmin"); window.scrollTo(0, 0); } : undefined}
           onOpenBroadcast={isAdmin ? () => { setPhase("broadcast"); window.scrollTo(0, 0); } : undefined}
+          onOpenSurveys={isAdmin ? () => { setPhase("surveyAdmin"); window.scrollTo(0, 0); } : undefined}
           daily={daily}
           nav={{
             onSaved: () => nav("saved"),

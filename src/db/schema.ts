@@ -487,3 +487,18 @@ export const broadcasts = pgTable("broadcasts", {
   startedAt: timestamp("started_at", { withTimezone: true }),
   finishedAt: timestamp("finished_at", { withTimezone: true }),
 });
+
+/**
+ * Bot orqali so'rovnoma (marketing tadqiqoti). Savollar kodda (`src/lib/survey.ts`), javoblar shu yerda.
+ * Javob Telegram ID ga bog'langan (asoschi qarori, 2026-12-15) — o'quvchiga "anonim" deb yozilmaydi, "maxfiy" deyiladi.
+ * Har javob darhol saqlanadi (`answers` {q1: {o: "a", other?: "…"}}), `finished_at` — oxirigacha yuborilgan.
+ */
+export const surveyResponses = pgTable("survey_responses", {
+  id: serial("id").primaryKey(),
+  surveyId: text("survey_id").notNull(),
+  userId: integer("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  answers: jsonb("answers").notNull().default({}),
+  startedAt: timestamp("started_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  finishedAt: timestamp("finished_at", { withTimezone: true }),
+}, (t) => [uniqueIndex("survey_responses_uq").on(t.surveyId, t.userId)]);
