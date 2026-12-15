@@ -183,6 +183,10 @@ export const NavAnnounce = (p: P) => (
 export const NavBroadcast = (p: P) => (
   <svg {...nav(p)}><path {...accent} d="M21 3 3 10.5l6.5 2.5L21 3Z" /><path d="M21 3 3 10.5l6.5 2.5L21 3Zm0 0-5.5 17-6-7M9.5 13v5.5l2.8-2.6" /></svg>
 );
+/** So'rovnomalar: belgilangan ro'yxatli planshet */
+export const NavSurvey = (p: P) => (
+  <svg {...nav(p)}><rect {...accent} x="4.5" y="4" width="15" height="17" rx="2.5" /><rect x="4.5" y="4" width="15" height="17" rx="2.5" /><path d="M9 2.8h6v2.6H9zM8 10l1.3 1.3L11.5 9M8 15.5l1.3 1.3 2.2-2.3M14 10.2h2.5M14 15.7h2.5" /></svg>
+);
 /** Haftalik Mock: soatli kalendar */
 export const NavMock = (p: P) => (
   <svg {...nav(p)}><rect {...accent} x="3.5" y="5" width="17" height="15.5" rx="3" /><rect x="3.5" y="5" width="17" height="15.5" rx="3" /><path d="M8 3v4M16 3v4M3.5 10h17" /><circle cx="12" cy="15" r="2.6" /><path d="M12 13.9V15l.8.6" /></svg>

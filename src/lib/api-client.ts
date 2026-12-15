@@ -124,6 +124,15 @@ export type MyReport = { id: number; variantId: string; variantName: string; lab
 export type MyReportsDto = { items: MyReport[]; open: number; fixed: number; fresh: number };
 export type ReportReason = "question" | "options" | "answer" | "image" | "other";
 
+export type SurveyStateDto = { survey: import("@/lib/survey").Survey; answers: Record<string, import("@/lib/survey").SurveyAnswer>; finished: boolean; closed: boolean };
+export type SurveyListItem = { id: string; title: import("@/lib/survey").SurveyText; active: boolean; questions: number; opened: number; finished: number };
+export type SurveyResultsDto = {
+  survey: { id: string; title: import("@/lib/survey").SurveyText; active: boolean };
+  totals: { opened: number; finished: number; unfinished: number }; selected: number;
+  segments: Array<{ id: string; label: string; count: number }>;
+  questions: Array<{ id: string; text: import("@/lib/survey").SurveyText; answered: number; options: Array<{ id: string; text: import("@/lib/survey").SurveyText; count: number }>; others: string[] }>;
+};
+
 function headers(): HeadersInit {
   const initData = tg()?.initData ?? "";
   const h: Record<string, string> = { "content-type": "application/json", "x-lang": getLang() };
@@ -204,6 +213,23 @@ export const api = {
     const url = URL.createObjectURL(await res.blob());
     const a = document.createElement("a");
     a.href = url; a.download = fileName; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10_000);
+  },
+  survey: (id: string) => call<SurveyStateDto>(`/api/survey/${encodeURIComponent(id)}`),
+  surveyAnswer: (id: string, q: string, o: string, other?: string) => call<{ answers: SurveyStateDto["answers"] }>(`/api/survey/${encodeURIComponent(id)}/answer`, { method: "POST", body: JSON.stringify({ q, o, other }) }),
+  surveySubmit: (id: string) => call<{ finished: true }>(`/api/survey/${encodeURIComponent(id)}/submit`, { method: "POST" }),
+  surveys: () => call<{ items: SurveyListItem[] }>("/api/admin/surveys"),
+  surveyResults: (id: string, f: { segment?: string | null; status?: string | null; q1?: string | null }) => {
+    const qs = new URLSearchParams(Object.entries(f).filter(([, v]) => v) as Array<[string, string]>).toString();
+    return call<SurveyResultsDto>(`/api/admin/surveys/${encodeURIComponent(id)}${qs ? `?${qs}` : ""}`);
+  },
+  surveyExcel: (id: string) => call<{ ok: true; fileName: string }>(`/api/admin/surveys/${encodeURIComponent(id)}/excel`, { method: "POST" }),
+  downloadSurveyExcel: async (id: string) => {
+    const res = await fetch(`/api/admin/surveys/${encodeURIComponent(id)}/excel`, { headers: headers() });
+    if (!res.ok) throw new Error(T(((await res.json().catch(() => ({}))) as { error?: string }).error ?? "Xatolik"));
+    const url = URL.createObjectURL(await res.blob());
+    const a = document.createElement("a");
+    a.href = url; a.download = `DarajaMock_Sorovnoma.xlsx`; document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 10_000);
   },
   parents: () => call<ParentsDto>("/api/parents"),

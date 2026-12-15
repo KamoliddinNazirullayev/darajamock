@@ -9,6 +9,7 @@ import { getAccess } from "./mock";
 import { telegramApi } from "./notify";
 import { getMeta, setMeta } from "./monitor";
 import { ApiError, type Db } from "./attempts";
+import { surveyById } from "@/lib/survey";
 
 /**
  * Ommaviy bot xabari (admin). Qabul qiluvchilar: `users` (ilovani ochganlar) ∪ `bot_chats` (botga /start bosganlar),
@@ -144,7 +145,9 @@ function clean(input: BroadcastInput, prev?: Row) {
   if (text.length > max || (textRu && textRu.length > max))
     throw new ApiError(400, captioned ? "Rasm yoki videoli xabar matni 1024 belgidan oshmasin" : "Xabar matni 4096 belgidan oshmasin");
   const buttonUrl = str(input.buttonUrl) || null;
-  if (buttonUrl && buttonUrl !== "app" && !(/^https:\/\/\S+$/.test(buttonUrl) && buttonUrl.length <= BROADCAST_LIMITS.url))
+  const survey = buttonUrl?.startsWith("survey:") ? buttonUrl.slice(7) : null; // so'rovnoma: Mini App to'g'ridan-to'g'ri shu sahifada ochiladi
+  if (survey !== null && !surveyById(survey)) throw new ApiError(400, "So'rovnoma topilmadi");
+  if (buttonUrl && buttonUrl !== "app" && survey === null && !(/^https:\/\/\S+$/.test(buttonUrl) && buttonUrl.length <= BROADCAST_LIMITS.url))
     throw new ApiError(400, "Havola https:// bilan boshlanishi kerak");
   const buttonText = buttonUrl ? str(input.buttonText).slice(0, BROADCAST_LIMITS.button) || null : null;
   if (buttonUrl && !buttonText) throw new ApiError(400, "Tugma matnini yozing");
@@ -207,9 +210,10 @@ function content(b: Row, lang: Lang) {
   const label = lang === "ru" && b.buttonTextRu ? b.buttonTextRu : b.buttonText;
   let markup: InlineKeyboard | undefined;
   if (b.buttonUrl && label) {
-    if (b.buttonUrl === "app") {
+    if (b.buttonUrl === "app" || b.buttonUrl.startsWith("survey:")) {
       const app = appUrlFromEnv();
-      if (app) markup = new InlineKeyboard().webApp(label, `${app}/exam`);
+      const path = b.buttonUrl === "app" ? "/exam" : `/exam?survey=${encodeURIComponent(b.buttonUrl.slice(7))}`;
+      if (app) markup = new InlineKeyboard().webApp(label, `${app}${path}`);
     } else markup = new InlineKeyboard().url(label, b.buttonUrl);
   }
   return { text, markup };
@@ -289,7 +293,7 @@ export async function cancelBroadcast(db: Db, id: number, now = new Date()) {
  * Navbatdagi qismni yuboradi (`budgetMs` gacha). Boshqa so'rov yuborayotgan bo'lsa — hech narsa qilmay holatni qaytaradi.
  * Har partiyadan keyin hisoblagichlar va `cursor` saqlanadi: funksiya to'xtab qolsa, ko'pi bilan bitta partiya takrorlanadi.
  */
-export async function pumpBroadcast(db: Db, id: number, opts: { budgetMs?: number; pauseMs?: number } = {}) {
+export async function pumpBroadcast(db: Db, id: number, opts: { budgetMs?: number; pauseMs?: number; /** testlar uchun: ko'pi bilan nechta partiya */ maxBatches?: number } = {}) {
   const now = new Date();
   const [b] = await db.update(broadcasts).set({ lockUntil: new Date(now.getTime() + LOCK_MS) })
     .where(and(eq(broadcasts.id, id), eq(broadcasts.status, "sending"), or(isNull(broadcasts.lockUntil), lt(broadcasts.lockUntil, now))))
@@ -304,8 +308,8 @@ export async function pumpBroadcast(db: Db, id: number, opts: { budgetMs?: numbe
   const pause = opts.pauseMs ?? 1000;
   const photo = { fileId: b.photoFileId };
   let cursor = b.cursor;
-  for (;;) {
-    if (Date.now() >= deadline) break;
+  for (let batch = 0; ; batch++) {
+    if (Date.now() >= deadline || (opts.maxBatches !== undefined && batch >= opts.maxBatches)) break;
     const page = await recipientPage(db, b.audience as Audience, cursor, CHUNK);
     if (!page.length) {
       await db.update(broadcasts).set({ status: "done", finishedAt: new Date(), lockUntil: null })

@@ -6,6 +6,7 @@ import { LINKS, openTg } from "./Brand";
 import { IconChevronLeft } from "./icons";
 import { Sheet, Toast } from "./Sheet";
 import { EmptyState } from "./Empty";
+import { SURVEYS } from "@/lib/survey";
 
 /**
  * Ommaviy bot xabari (admin, o'zbekcha). Qoralama → o'zingizga sinov → hammaga yuborish.
@@ -175,8 +176,9 @@ export function BroadcastAdminView({ onBack }: { onBack: () => void }) {
   );
 }
 
-type LinkKind = "none" | "app" | "channel" | "url";
-const linkKind = (u: string | null): LinkKind => (!u ? "none" : u === "app" ? "app" : u === LINKS.channel ? "channel" : "url");
+type LinkKind = "none" | "app" | "channel" | "url" | `survey:${string}`;
+const linkKind = (u: string | null): LinkKind =>
+  (!u ? "none" : u === "app" ? "app" : u.startsWith("survey:") ? (u as LinkKind) : u === LINKS.channel ? "channel" : "url");
 
 function EditSheet({ b, counts, onClose, onList, onMessage }: {
   b: AdminBroadcastDto | null; counts: BroadcastList["counts"]; onClose: () => void; onList: (l: BroadcastList) => void; onMessage: (t: string) => void;
@@ -203,7 +205,7 @@ function EditSheet({ b, counts, onClose, onList, onMessage }: {
   const vid = kind === "video" ? media : null;
   const max = img || vid?.type === "video" ? LIMIT.caption : LIMIT.text;
   const canSave = !!text.trim() || !!vid;
-  const buttonUrl = lk === "none" ? null : lk === "app" ? "app" : lk === "channel" ? LINKS.channel : url.trim();
+  const buttonUrl = lk === "none" ? null : lk === "app" || lk.startsWith("survey:") ? lk : lk === "channel" ? LINKS.channel : url.trim();
   const payload = () => ({
     text, textRu: showRu ? textRu : null, image: img, media: vid, buttonUrl,
     buttonText: buttonUrl ? btn : null, buttonTextRu: showRu && buttonUrl ? btnRu : null, audience,
@@ -304,6 +306,7 @@ function EditSheet({ b, counts, onClose, onList, onMessage }: {
       <select id="bc-link" className="field solid" style={{ marginTop: 6 }} value={lk} onChange={(e) => setLk(e.target.value as LinkKind)}>
         <option value="none">Tugmasiz</option>
         <option value="app">Ilovani ochish (Mini App)</option>
+        {SURVEYS.filter((x) => x.active).map((x) => <option key={x.id} value={`survey:${x.id}`}>So'rovnoma: {x.title.uz}</option>)}
         <option value="channel">Telegram kanal (@darajamock)</option>
         <option value="url">Boshqa havola</option>
       </select>

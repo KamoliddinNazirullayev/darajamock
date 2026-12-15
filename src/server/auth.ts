@@ -11,9 +11,9 @@ export const NO_ACCESS_MESSAGE =
 /**
  * So'rovni autentifikatsiya qiladi: `Authorization: tma <initData>`.
  * Faqat lokal ishlab chiqishda (NODE_ENV !== production) DEV_TELEGRAM_ID orqali kirish mumkin (ruxsat tekshirilmaydi).
- * invite rejimida taklif kodi bilan kirmagan foydalanuvchi 403 oladi.
+ * invite rejimida taklif kodi bilan kirmagan foydalanuvchi 403 oladi (`skipAccess` — so'rovnoma kabi hammaga ochiq yo'llar).
  */
-export async function authenticate(db: Db, req: Request) {
+export async function authenticate(db: Db, req: Request, opts: { skipAccess?: boolean } = {}) {
   const header = req.headers.get("authorization") ?? "";
   let tg: TelegramUser | null = null;
   let dev = false;
@@ -34,7 +34,7 @@ export async function authenticate(db: Db, req: Request) {
     const src = parseSource(new URLSearchParams(header.slice(4)).get("start_param"));
     if (src) { await setSource(db, user.id, src); user.source = src; }
   }
-  if (!dev && accessMode() === "invite" && !user.accessGrantedAt && !adminIds().has(tg.id)) {
+  if (!dev && !opts.skipAccess && accessMode() === "invite" && !user.accessGrantedAt && !adminIds().has(tg.id)) {
     throw new ApiError(403, NO_ACCESS_MESSAGE);
   }
   return user;

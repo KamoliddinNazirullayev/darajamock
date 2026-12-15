@@ -8,7 +8,7 @@ import { districtName, districtsOf } from "@/lib/districts";
 import { chooseLang, useLang } from "@/lib/lang";
 import { ParentsSection } from "./Parents";
 import { IconChevronLeft, IconChevronRight } from "./icons";
-import { NavBadges, NavCards, NavContent, NavFounder, NavGroups, NavGuides, NavNotebook, NavRating, NavReports, NavResults, NavSaved, NavStats, NavTeacher, NavChannel, NavSupport, NavTilla, NavAnnounce, NavBroadcast, NavMock, NavSettings, NavShield } from "./icons";
+import { NavBadges, NavCards, NavContent, NavFounder, NavGroups, NavGuides, NavNotebook, NavRating, NavReports, NavResults, NavSaved, NavStats, NavTeacher, NavChannel, NavSupport, NavTilla, NavAnnounce, NavBroadcast, NavMock, NavSurvey, NavSettings, NavShield } from "./icons";
 import { LINKS, openTg } from "./Brand";
 import { Sheet } from "./Sheet";
 
@@ -183,7 +183,7 @@ function MenuRow({ tile, icon, label, sub, value, onClick }: { tile: string; ico
 const THEMES: Array<[ThemePref, string]> = [["auto", "Avtomatik"], ["light", "Yorug'"], ["dark", "Qorong'i"]];
 
 /** Profil: guruhlangan menyu — o'qishim, odatlar, ota-ona, sozlamalar. */
-export function ProfileView({ p, history, onEdit, onBack, onOpenAdmin, onOpenTeacher, onOpenGroups, onOpenFounder, onOpenAnnounce, onOpenMock, onOpenBroadcast, daily, onToggleReminder, nav }: { p: ProfileDto; history: HistoryItem[]; onEdit: () => void; onBack: () => void; onOpenAdmin?: () => void; onOpenTeacher?: () => void; onOpenGroups?: () => void; onOpenFounder?: () => void; onOpenAnnounce?: () => void; onOpenMock?: () => void; onOpenBroadcast?: () => void; daily?: DailyOverview | null; onToggleReminder?: (v: boolean) => void; nav: Nav }) {
+export function ProfileView({ p, history, onEdit, onBack, onOpenAdmin, onOpenTeacher, onOpenGroups, onOpenFounder, onOpenAnnounce, onOpenMock, onOpenBroadcast, onOpenSurveys, daily, onToggleReminder, nav }: { p: ProfileDto; history: HistoryItem[]; onEdit: () => void; onBack: () => void; onOpenAdmin?: () => void; onOpenTeacher?: () => void; onOpenGroups?: () => void; onOpenFounder?: () => void; onOpenAnnounce?: () => void; onOpenMock?: () => void; onOpenBroadcast?: () => void; onOpenSurveys?: () => void; daily?: DailyOverview | null; onToggleReminder?: (v: boolean) => void; nav: Nav }) {
   const [badges, setBadges] = useState<{ earned: number; total: number } | null>(null);
   const [resetOpen, setResetOpen] = useState(false);
   const [reports, setReports] = useState<{ total: number; fresh: number } | null>(null);
@@ -207,7 +207,7 @@ export function ProfileView({ p, history, onEdit, onBack, onOpenAdmin, onOpenTea
   const [sheet, setSheet] = useState<"settings" | "help" | "admin" | null>(null);
   const close = () => setSheet(null);
   const go = (f?: () => void) => () => { close(); f?.(); };
-  const isStaff = !!(onOpenTeacher || onOpenAdmin || onOpenGroups || onOpenFounder || onOpenAnnounce || onOpenMock || onOpenBroadcast);
+  const isStaff = !!(onOpenTeacher || onOpenAdmin || onOpenGroups || onOpenFounder || onOpenAnnounce || onOpenMock || onOpenBroadcast || onOpenSurveys);
 
   // O'qishim to'ri: pastki tab panelidagi bo'limlar (Natijalar, Xatolar, Mashq) takrorlanmaydi
   const tiles: Array<{ key: string; icon: React.ReactNode; color: string; label: string; onClick?: () => void; dot?: number }> = [
@@ -351,6 +351,7 @@ export function ProfileView({ p, history, onEdit, onBack, onOpenAdmin, onOpenTea
             {onOpenMock && <MenuRow tile="bg-purple" icon={<NavMock />} label="Haftalik Mock" onClick={go(onOpenMock)} />}
             {onOpenAnnounce && <MenuRow tile="bg-red" icon={<NavAnnounce />} label="E'lonlar" onClick={go(onOpenAnnounce)} />}
             {onOpenBroadcast && <MenuRow tile="bg-blue" icon={<NavBroadcast />} label="Xabar yuborish" onClick={go(onOpenBroadcast)} />}
+            {onOpenSurveys && <MenuRow tile="bg-teal" icon={<NavSurvey />} label="So'rovnomalar" onClick={go(onOpenSurveys)} />}
             {onOpenGroups && <MenuRow tile="bg-teal" icon={<NavGroups />} label="Guruhlar" onClick={go(onOpenGroups)} />}
             {onOpenAdmin && <MenuRow tile="bg-orange" icon={<NavContent />} label="Kontent paneli" onClick={go(onOpenAdmin)} />}
           </div>
