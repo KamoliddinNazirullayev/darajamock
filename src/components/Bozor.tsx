@@ -96,8 +96,14 @@ export function BozorView({ onBack }: { onBack: () => void; isAdmin?: boolean })
                 </span>
               </button>
             ))}
+            {/* qo'llanmalardagidek: qolgan sovg'alar hali tayyorlanmoqda */}
+            <div className="bz-card bz-more" aria-disabled="true">
+              <span className="bz-img"><span className="bz-more-ic" aria-hidden="true">🎁</span></span>
+              <b>{T("Yangi sovg'alar")}</b>
+              <span className="bz-meta"><span className="bz-soon">{T("Tez orada qo'shiladi")}</span></span>
+            </div>
           </div>
-          <p className="section-f">{T("Rasmlar namunaviy. Sovg'alar ro'yxati va shartlar ochilishda e'lon qilinadi.")}</p>
+          <p className="section-f">{T("Sovg'alar ro'yxati va shartlar ochilishda e'lon qilinadi.")}</p>
         </section>
       )}
 
