@@ -10,8 +10,9 @@ import { botChats, invites, users } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { startAttempt, submitAttempt, upsertUser, type Db } from "./attempts";
 import { startBlits } from "./blits";
-import { custdevPeople, custdevXlsx } from "./custdev";
-import { QUESTIONS, segmentOf } from "@/lib/custdev";
+import { cjmPeople, custdevPeople, custdevXlsx } from "./custdev";
+import { award } from "./tilla";
+import { CJM, QUESTIONS, segmentOf } from "@/lib/custdev";
 
 const json = JSON.parse(readFileSync(path.join(__dirname, "../../data/exams/v07.json"), "utf-8"));
 const NOW = new Date("2026-12-03T06:00:00Z");
@@ -62,6 +63,30 @@ describe("custdev", () => {
     expect(x.counts).toEqual({ active: 1, once: 1, start: 2, teacher: 1 });
     expect(x.buffer.length).toBeGreaterThan(1000);
     delete process.env.ADMIN_TELEGRAM_IDS;
+  });
+
+  it("tangalar: jami, 7 kunlik va CJM ro'yxati tartibi", async () => {
+    const day = (n: number) => new Date(NOW.getTime() - n * 86400_000);
+    const rich = await upsertUser(db, { id: 1, username: "boy" });
+    const now = await upsertUser(db, { id: 2, username: "hozir" });
+    const noName = await upsertUser(db, { id: 3 });
+    const one = await upsertUser(db, { id: 4, username: "bir_kun" });
+    await award(db, rich.id, "exam", "a", 500, day(20)); await award(db, rich.id, "exam", "b", 30, day(15));
+    await award(db, now.id, "exam", "a", 30, day(1)); await award(db, now.id, "practice", "x", 7, day(2)); await award(db, now.id, "mock", "1", 2, NOW);
+    await award(db, noName.id, "exam", "a", 900, NOW); await award(db, noName.id, "exam", "b", 30, day(1));
+    await award(db, one.id, "exam", "a", 30, NOW);
+
+    const ppl = await custdevPeople(db, NOW);
+    expect(ppl.find((p) => p.telegramId === 2)).toMatchObject({ tilla: 30, kumush: 7, olmos: 2, tilla7: 30, coinDays: 3 });
+    expect(ppl.find((p) => p.telegramId === 1)).toMatchObject({ tilla: 530, tilla7: 0 });
+    expect(cjmPeople(ppl).map((p) => p.telegramId)).toEqual([2, 1, 3]); // shu hafta yig'gan → username → username'siz; bir kunlik kirmaydi
+  });
+
+  it("CJM: 8 bosqich, savollar takrorlanmaydi, har birida izoh", () => {
+    const qs = CJM.flatMap((s) => s.questions);
+    expect(CJM).toHaveLength(8);
+    expect(new Set(qs.map((x) => x.q)).size).toBe(qs.length);
+    expect(qs.every((x) => x.more && x.why)).toBe(true);
   });
 
   it("har segmentda 5 yo'nalish bo'yicha savollar bor", () => {
