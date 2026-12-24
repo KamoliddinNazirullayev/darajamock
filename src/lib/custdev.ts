@@ -126,3 +126,45 @@ export const TIPS = [
   "Har suhbatdan keyin \"Suhbatlar\" varag'iga 3 ta asosiy topilma va bitta iqtibos yozing.",
   "Username bo'lmasa, Telegram ID orqali faqat bot xabari bilan bog'lanish mumkin (Boshqaruv → Xabar yuborish).",
 ];
+
+/**
+ * Faol foydalanuvchilar bilan suhbat: CJM (mijoz yo'li) ketma-ketligidagi savollar. Excel'da odamlar qatorlarda,
+ * bosqich va savollar ustunlarda ("Faol — CJM" varag'i); `star` — vaqt kam bo'lsa ham albatta so'raladi.
+ */
+export type CjmQuestion = { q: string; more: string; why: string; star?: boolean };
+export const CJM: Array<{ stage: string; color: string; questions: CjmQuestion[] }> = [
+  { stage: "1. Ehtiyoj", color: "#DCE8FF", questions: [
+    { q: "Tarixdan sertifikat olishga qachon va nima sababdan qaror qildingiz?", more: "O'sha kuni nima bo'lgan edi? Kim ta'sir qildi?", why: "Tayyorgarlikni nima boshlab beradi" },
+    { q: "Tayyorgarlikda eng qiynalgan paytingizni aytib bering. Oxirgi marta qachon bo'ldi?", more: "O'shanda nima qildingiz? Hal bo'ldimi?", why: "Asosiy og'riq, aniq misol bilan", star: true },
+  ] },
+  { stage: "2. Izlash", color: "#D9F2EE", questions: [
+    { q: "Bizgacha qanday tayyorlangansiz? Nimalarni sinab ko'rgansiz?", more: "Qaysi biri yoqdi? Qaysi birini tashlab yubordingiz, nega?", why: "Raqobatchilar va ularning kamchiligi" },
+    { q: "Daraja Mock'ni qayerdan bildingiz? Ochishga nima turtki bo'ldi?", more: "Nima kutib kirgan edingiz?", why: "Ishlaydigan kanal va kutilma" },
+  ] },
+  { stage: "3. Birinchi kirish", color: "#FFF1CC", questions: [
+    { q: "Birinchi marta kirgan kuningizni eslang: nima qildingiz, qadam-baqadam?", more: "Birinchi bo'lib nimani bosdingiz?", why: "Haqiqiy birinchi yo'l" },
+    { q: "Qayerda to'xtab qoldingiz yoki tushunmadingiz?", more: "Qanday davom ettirdingiz? Birovdan so'radingizmi?", why: "Kirishdagi to'siqlar" },
+  ] },
+  { stage: "4. Birinchi natija", color: "#FFE3D1", questions: [
+    { q: "Birinchi test natijasini ko'rganda nima his qildingiz? Keyin nima qildingiz?", more: "Natijani kimgadir ko'rsatdingizmi?", why: "Birinchi «voy» lahzasi bormi", star: true },
+    { q: "Chiqqan ball va darajaga ishondingizmi? Nimaga qarab?", more: "Boshqa joydagi natijangiz bilan solishtirganmisiz?", why: "Ballga ishonch" },
+  ] },
+  { stage: "5. Odat", color: "#E6DEFA", questions: [
+    { q: "Oxirgi marta qachon kirdingiz va aynan nima qildingiz? Ko'rsatib bera olasizmi?", more: "Kirishingizga nima sabab bo'ldi: eslatma, vaqt, dars?", why: "Haqiqiy foydalanish va turtki" },
+    { q: "Nima sizni qayta-qayta qaytaryapti? Qaysi bo'lim yo'qolsa, ishlatmay qo'yardingiz?", more: "Kirmay qo'ygan haftangiz bo'lganmi? Nega?", why: "Asosiy qiymat", star: true },
+    { q: "Tanga va reytingga oxirgi marta qachon qaradingiz? Tanga uchun ataylab biror narsa qilganmisiz?", more: "Tanga bo'lmaganda ham shuni qilarmidingiz?", why: "Tanga haqiqatan ushlab turibdimi", star: true },
+    { q: "Yig'gan tangalaringizni nimaga ishlatmoqchisiz? Bozorni ochib ko'rganmisiz?", more: "Qaysi sovg'aga qaradingiz? Yetib olaman deb o'ylaysizmi?", why: "Tangadan kutilma va Bozor sovg'alarining kuchi" },
+  ] },
+  { stage: "6. O'sish", color: "#DDF3D8", questions: [
+    { q: "Daraja Mock'dan keyin tayyorgarligingizda nima o'zgardi? Bitta misol ayting.", more: "Buni qayerdan bildingiz: ball, mavzu, ishonch?", why: "Haqiqiy foyda" },
+    { q: "Nima yetishmayapti yoki jahlingizni chiqaradi? Oxirgi holatni aytib bering.", more: "O'shanda o'rniga nimani ishlatdingiz?", why: "Keyingi tuzatish va funksiyalar", star: true },
+  ] },
+  { stage: "7. To'lov", color: "#FFD9E1", questions: [
+    { q: "Tayyorgarlik uchun oxirgi marta nimaga pul to'ladingiz? Qancha?", more: "Pulni kim to'ladi: o'zingiz yoki ota-onangiz? Nega aynan shunga?", why: "To'lovga tayyorlik, real xarajat", star: true },
+    { q: "Pullik mock'ni ko'rganmisiz yoki qatnashganmisiz? Qaroringizga nima ta'sir qildi?", more: "Narx, vaqt, ishonch: qaysi biri hal qildi?", why: "Pullik mock'dagi to'siq" },
+  ] },
+  { stage: "8. Tavsiya", color: "#E3E6EC", questions: [
+    { q: "Kimgadir Daraja Mock haqida aytganmisiz? Aynan nima dedingiz?", more: "U kirdimi? Nima deb javob berdi?", why: "Reklama uchun tayyor so'zlar" },
+    { q: "Yana kim bilan gaplashsak bo'ladi? Biz so'ramagan muhim narsa bormi?", more: "Telegram manzilini bera olasizmi?", why: "Keyingi suhbatdosh" },
+  ] },
+];
