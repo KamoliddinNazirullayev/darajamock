@@ -9,6 +9,7 @@ import { openTg } from "./Brand";
 import { IconCheck, IconChevronLeft, IconChevronRight, IconClock, IconDoc, IconLink, IconLock, IconTimer, IconTrophy } from "./icons";
 import { Avatar } from "./Account";
 import { Sheet, Toast } from "./Sheet";
+import { LegalLine } from "./LegalLine";
 import { EmptyState } from "./Empty";
 
 /**
@@ -179,6 +180,7 @@ function RegisterSheet({ m, keyOnly, onClose, onDone }: { m: MockCardDto; keyOnl
           <div className="btn-row grp" style={{ marginTop: 12 }}>
             <button className="btn filled" onClick={() => { haptic.tap(); openTg(m.contact); }}>{T("Adminga yozish")}</button>
           </div>
+          <LegalLine text="To'lov qilish orqali oferta shartlarini qabul qilasiz." />
           <p className="t-foot muted" style={{ margin: "10px 0 0" }}>
             {T("Ro'yxat {day} {time} da yopiladi. Kalitni test tugaguncha kiritish mumkin.", { day: tashDay(m.regClosesAt, lang), time: tashTime(m.regClosesAt) })}
           </p>
