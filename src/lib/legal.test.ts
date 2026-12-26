@@ -18,7 +18,7 @@ describe("yuridik sahifalar", () => {
   });
   it("rekvizitlar: berilganlari to'g'ri formatda", () => {
     expect(Object.keys(COMPANY_LABELS)).toEqual(Object.keys(COMPANY));
-    if (COMPANY.tin) expect(COMPANY.tin).toMatch(/^\d{9}$/);
+    expect(JSON.stringify(COMPANY)).not.toMatch(/\b\d{14}\b/); // JShShIR ochiq sahifaga chiqmasin
     if (COMPANY.mfo) expect(COMPANY.mfo).toMatch(/^\d{5}$/);
     if (COMPANY.account) expect(COMPANY.account.replace(/\s/g, "")).toMatch(/^\d{20}$/);
   });

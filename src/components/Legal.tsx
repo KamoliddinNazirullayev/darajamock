@@ -26,7 +26,7 @@ export function SiteShell({ lang, path, children }: { lang: LegalLang; path: str
       <main>{children}</main>
       <footer className="site-foot">
         <nav>{LEGAL_NAV.map((l) => <Link key={l.path} href={href(l.path, lang)}>{l[lang]}</Link>)}</nav>
-        <p>{COMPANY.name ?? <Missing lang={lang} />} · {COMPANY_LABELS.tin[lang]}: {COMPANY.tin ?? <Missing lang={lang} />}</p>
+        <p>{COMPANY.name ?? <Missing lang={lang} />} · {lang === "ru" ? "Свидетельство" : "Guvohnoma"}: {COMPANY.registration ?? <Missing lang={lang} />}</p>
         <p><a href={`https://t.me/${SUPPORT.slice(1)}`}>{SUPPORT}</a> · {SITE}</p>
       </footer>
     </div>

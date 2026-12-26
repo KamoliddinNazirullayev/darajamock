@@ -7,23 +7,20 @@
 export type LegalLang = "uz" | "ru";
 type Two = { uz: string; ru: string };
 
-export const COMPANY: Record<"name" | "director" | "tin" | "registration" | "address" | "phone" | "email" | "bank" | "account" | "mfo" | "oked", string | null> = {
-  name: null, // to'liq nomi, shakli bilan: "… MChJ" yoki "YaTT …"
-  director: null,
-  tin: null, // STIR (YaTT uchun JShShIR emas, STIR)
-  registration: null, // guvohnoma raqami va sanasi
-  address: null, // yuridik va pochta manzili
-  phone: null,
-  email: null,
-  bank: null,
-  account: null,
-  mfo: null,
-  oked: null,
+export const COMPANY: Record<"name" | "registration" | "address" | "phone" | "email" | "bank" | "account" | "mfo" | "oked", string | null> = {
+  name: "YaTT Nazirullayev Kamoliddin Saloxidin o'g'li",
+  // JShShIR (14 raqam) shaxsiy identifikator — saytga va repoga yozilmaydi, to'lov tizimiga alohida beriladi
+  registration: "№ 7426258, 19.01.2026",
+  address: "Andijon viloyati, Jalaquduq tumani, Oyim, Olmazor mahallasi, Osoyishta ko'chasi, 6-uy",
+  phone: "+998 94 077 16 01",
+  email: "kamoliddinnazirullayev@gmail.com",
+  bank: "Aloqabank",
+  account: null, // berilgan raqam (23120…) bank ichki hisobiga o'xshaydi — tadbirkor bankdan aniqlayapti
+  mfo: "00401",
+  oked: "85.59.0",
 };
 export const COMPANY_LABELS: Record<keyof typeof COMPANY, Two> = {
   name: { uz: "To'liq nomi", ru: "Полное наименование" },
-  director: { uz: "Rahbar", ru: "Руководитель" },
-  tin: { uz: "STIR", ru: "ИНН" },
   registration: { uz: "Davlat ro'yxatidan o'tgani", ru: "Государственная регистрация" },
   address: { uz: "Yuridik va pochta manzili", ru: "Юридический и почтовый адрес" },
   phone: { uz: "Telefon", ru: "Телефон" },
