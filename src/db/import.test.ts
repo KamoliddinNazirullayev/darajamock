@@ -6,7 +6,7 @@ import { drizzle } from "drizzle-orm/pglite";
 import { migrate } from "drizzle-orm/pglite/migrator";
 import { eq } from "drizzle-orm";
 import { prepareExam } from "@/lib/exam-import";
-import { importExam } from "./import";
+import { changedExams, importExam } from "./import";
 import { exams, questions } from "./schema";
 
 const json = JSON.parse(readFileSync(path.join(__dirname, "../../data/exams/v07.json"), "utf-8"));
@@ -73,5 +73,32 @@ describe("importExam (PGlite)", () => {
 
     const [q1] = await db.select().from(questions).where(eq(questions.label, "1"));
     expect((q1.payload as any).ru.stem).toMatch(/^Определите/);
+  });
+
+  it("faqat o'zgargan variant qayta yoziladi: matn, kalit, ruscha, holat yoki bazadan o'chirilgan", async () => {
+    const db = await freshDb();
+    const p = prepareExam(json);
+    expect(await changedExams(db, [p])).toEqual([p]); // yangi
+    await importExam(db, p);
+    expect(await changedExams(db, [prepareExam(json)])).toEqual([]);
+
+    expect(await changedExams(db, [prepareExam(json, ru)])).toHaveLength(1);
+    expect(await changedExams(db, [prepareExam({ ...json, hidden: true })])).toHaveLength(1);
+    expect(await changedExams(db, [p], "draft")).toHaveLength(1);
+    const key = structuredClone(json);
+    key.questions.find((q: any) => q.no === 4).correct = "A";
+    expect(await changedExams(db, [prepareExam(key)])).toHaveLength(1);
+
+    await db.delete(questions);
+    await db.delete(exams);
+    expect(await changedExams(db, [p])).toHaveLength(1);
+  });
+
+  it("panelda tahrirlangan savol saqlanadi va variant o'zgargan deb hisoblanmaydi", async () => {
+    const db = await freshDb();
+    await importExam(db, prepareExam(json, ru));
+    await db.update(questions).set({ answerKey: { correct: "D" }, editedAt: new Date() }).where(eq(questions.label, "4"));
+    expect(await changedExams(db, [prepareExam(json, ru)])).toEqual([]);
+    expect((await db.select().from(questions).where(eq(questions.label, "4")))[0].answerKey).toEqual({ correct: "D" });
   });
 });
