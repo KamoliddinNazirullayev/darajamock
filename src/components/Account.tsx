@@ -10,6 +10,7 @@ import { ParentsSection } from "./Parents";
 import { IconChevronLeft, IconChevronRight } from "./icons";
 import { NavBadges, NavCards, NavContent, NavFounder, NavGroups, NavGuides, NavNotebook, NavRating, NavReports, NavResults, NavSaved, NavStats, NavTeacher, NavChannel, NavSupport, NavTilla, NavAnnounce, NavBroadcast, NavMock, NavSurvey, NavSettings, NavShield } from "./icons";
 import { LINKS, openTg } from "./Brand";
+import { LegalLine } from "./LegalLine";
 import { Sheet } from "./Sheet";
 
 /** Telegram rasmi yoki bosh harflar (rang telegram id'dan). */
@@ -340,6 +341,7 @@ export function ProfileView({ p, history, onEdit, onBack, onOpenAdmin, onOpenTea
             <MenuRow tile="bg-blue" icon={<NavChannel />} label="Telegram kanal" sub="Yangiliklar va foydali materiallar" onClick={() => openTg(LINKS.channel)} />
             <MenuRow tile="bg-teal" icon={<NavSupport />} label="Yordam" sub="Savol yoki muammo bo'lsa, yozing" onClick={() => openTg(LINKS.support)} />
           </div>
+          <LegalLine />
         </Sheet>
       )}
 

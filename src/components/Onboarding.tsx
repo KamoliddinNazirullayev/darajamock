@@ -4,6 +4,7 @@ import { LANG_LABEL, LANGS, T } from "@/lib/i18n";
 import { chooseLang, useLang } from "@/lib/lang";
 import { IconChart, IconListCheck, IconTimer } from "./icons";
 import { Logo } from "./Brand";
+import { LegalLine } from "./LegalLine";
 
 const FEATURES = [
   { icon: IconTimer, title: "Haqiqiy format", text: "Milliy sertifikat imtihonidagidek: 90 daqiqa, 45 ta topshiriq." },
@@ -41,6 +42,7 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
         <p className="fine t-foot muted" style={{ marginTop: 12 }}>
           {T("Hisobingiz Telegram akkauntingizga bog'lanadi — parol kerak emas. Natija taxminiy: rasmiy Rasch hisobi emas.")}
         </p>
+        <LegalLine text="«Boshlash»ni bosib, shartlarga rozilik bildirasiz. 18 yoshga to'lmagan bo'lsangiz, ota-onangiz roziligi kerak." />
       </div>
     </main>
   );
