@@ -8,9 +8,8 @@ import { districtName, districtsOf } from "@/lib/districts";
 import { chooseLang, useLang } from "@/lib/lang";
 import { ParentsSection } from "./Parents";
 import { IconChevronLeft, IconChevronRight } from "./icons";
-import { NavBadges, NavCards, NavContent, NavFounder, NavGroups, NavGuides, NavNotebook, NavRating, NavReports, NavResults, NavSaved, NavStats, NavTeacher, NavChannel, NavSupport, NavTilla, NavAnnounce, NavBroadcast, NavMock, NavSurvey, NavSettings, NavShield } from "./icons";
-import { LINKS, openTg } from "./Brand";
-import { LegalLine } from "./LegalLine";
+import { NavBadges, NavCards, NavContent, NavDocs, NavFounder, NavGroups, NavGuides, NavNotebook, NavRating, NavReports, NavResults, NavSaved, NavStats, NavTeacher, NavChannel, NavSupport, NavTilla, NavAnnounce, NavBroadcast, NavMock, NavSurvey, NavSettings, NavShield } from "./icons";
+import { LINKS, openSite, openTg } from "./Brand";
 import { Sheet } from "./Sheet";
 
 /** Telegram rasmi yoki bosh harflar (rang telegram id'dan). */
@@ -205,7 +204,7 @@ export function ProfileView({ p, history, onEdit, onBack, onOpenAdmin, onOpenTea
   const region = p.district ? districtName(p.region, p.district, getLang()) : p.region ? T(REGIONS[p.region as keyof typeof REGIONS] ?? p.region) : null;
   const grade = p.grade ? T(GRADES[p.grade as keyof typeof GRADES] ?? p.grade) : null;
   const c = completion(p);
-  const [sheet, setSheet] = useState<"settings" | "help" | "admin" | null>(null);
+  const [sheet, setSheet] = useState<"settings" | "help" | "docs" | "admin" | null>(null);
   const close = () => setSheet(null);
   const go = (f?: () => void) => () => { close(); f?.(); };
   const isStaff = !!(onOpenTeacher || onOpenAdmin || onOpenGroups || onOpenFounder || onOpenAnnounce || onOpenMock || onOpenBroadcast || onOpenSurveys);
@@ -271,6 +270,7 @@ export function ProfileView({ p, history, onEdit, onBack, onOpenAdmin, onOpenTea
             sub={`${LANG_LABEL[lang]} · ${T(THEMES.find(([v]) => v === theme)?.[1] ?? "Avtomatik")}`} onClick={() => setSheet("settings")} />
           <ParentsSection row />
           <MenuRow tile="bg-teal" icon={<NavSupport />} label="Yordam va kanal" onClick={() => setSheet("help")} />
+          <MenuRow tile="bg-blue" icon={<NavDocs />} label="Hujjatlar va rekvizitlar" onClick={() => setSheet("docs")} />
         </div>
       </section>
 
@@ -341,7 +341,16 @@ export function ProfileView({ p, history, onEdit, onBack, onOpenAdmin, onOpenTea
             <MenuRow tile="bg-blue" icon={<NavChannel />} label="Telegram kanal" sub="Yangiliklar va foydali materiallar" onClick={() => openTg(LINKS.channel)} />
             <MenuRow tile="bg-teal" icon={<NavSupport />} label="Yordam" sub="Savol yoki muammo bo'lsa, yozing" onClick={() => openTg(LINKS.support)} />
           </div>
-          <LegalLine />
+        </Sheet>
+      )}
+
+      {sheet === "docs" && (
+        <Sheet title={T("Hujjatlar va rekvizitlar")} onClose={close}>
+          <div className="group">
+            {([["/company", "Rekvizitlar", "Manzil, telefon va hisob raqami"], ["/offer", "Ommaviy oferta", "Xizmat, narx va pulni qaytarish shartlari"], ["/privacy", "Maxfiylik siyosati", "Ma'lumotlaringiz qanday ishlatiladi"]] as const).map(([path, label, sub]) => (
+              <MenuRow key={path} tile="bg-blue" icon={<NavDocs />} label={label} sub={sub} onClick={() => openSite(`${path}${lang === "ru" ? "?lang=ru" : ""}`)} />
+            ))}
+          </div>
         </Sheet>
       )}
 

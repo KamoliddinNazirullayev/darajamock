@@ -156,6 +156,10 @@ export const NavGroups = (p: P) => (
   <svg {...nav(p)}><circle {...accent} cx="9" cy="8" r="3.5" /><circle cx="9" cy="8" r="3.5" /><path d="M2.5 19.5a6.5 6.5 0 0 1 13 0" /><path d="M15.5 4.8a3.5 3.5 0 0 1 0 6.4M18 14a6.5 6.5 0 0 1 3.5 5.5" /></svg>
 );
 /** Kontent paneli: tahrir qilinayotgan varaq */
+/** Hujjatlar va rekvizitlar: muhrli varaq */
+export const NavDocs = (p: P) => (
+  <svg {...nav(p)}><path {...accent} d="M5 5.5A2.5 2.5 0 0 1 7.5 3H14l5 5v10.5a2.5 2.5 0 0 1-2.5 2.5h-9A2.5 2.5 0 0 1 5 18.5Z" /><path d="M5 5.5A2.5 2.5 0 0 1 7.5 3H14l5 5v10.5a2.5 2.5 0 0 1-2.5 2.5h-9A2.5 2.5 0 0 1 5 18.5ZM14 3v5h5M8.5 12h7M8.5 16h4" /></svg>
+);
 export const NavContent = (p: P) => (
   <svg {...nav(p)}><path d="M13 20.5H7A2.5 2.5 0 0 1 4.5 18V6A2.5 2.5 0 0 1 7 3.5h7l4.5 4.5v3" /><path d="M8 9h5M8 12.5h3" /><path {...accent} d="M14 20.5v-2.6l5.2-5.2a1.8 1.8 0 0 1 2.6 2.6l-5.2 5.2Z" /><path d="M14 20.5v-2.6l5.2-5.2a1.8 1.8 0 0 1 2.6 2.6l-5.2 5.2Z" /></svg>
 );

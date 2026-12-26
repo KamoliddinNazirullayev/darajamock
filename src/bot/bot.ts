@@ -105,7 +105,15 @@ export function createBot({ token, webAppUrl, access, reports, parents, langOf, 
   async function say(u: TgUser) {
     const lang = (langOf ? await langOf(u).catch(() => null) : null) ?? langFromCode(u.language_code);
     const L = (s: string, v?: Record<string, string | number>) => tr(lang, s, v);
-    return { L, keyboard: () => new InlineKeyboard().webApp(L(TEXTS.button), webAppUrl) };
+    const site = new URL(webAppUrl).origin, q = lang === "ru" ? "?lang=ru" : "";
+    const keyboard = () => new InlineKeyboard().webApp(L(TEXTS.button), webAppUrl);
+    return {
+      L, keyboard,
+      /** /start: ilova tugmasi ostida rekvizitlar sahifasi (u yerdan oferta va siyosatga ham o'tiladi) */
+      startKeyboard: () => keyboard().row().url(`📄 ${L("Hujjatlar va rekvizitlar")}`, `${site}/company${q}`),
+      /** /help: uchta hujjat alohida */
+      helpKeyboard: () => keyboard().row().url(L("Ommaviy oferta"), `${site}/offer${q}`).url(L("Rekvizitlar"), `${site}/company${q}`).row().url(L("Maxfiylik siyosati"), `${site}/privacy${q}`),
+    };
   }
 
   /** Kodni ishlatib, natijaga qarab javob beradi. */
@@ -165,14 +173,14 @@ export function createBot({ token, webAppUrl, access, reports, parents, langOf, 
       return ctx.reply(L(TEXTS.teacherLinked, { group: r.note ?? "—" }), { reply_markup: keyboard() });
     }
     if (payload) return redeemAndReply(ctx, payload);
-    const { L, keyboard } = await say(ctx.from);
-    if (await has(ctx.from)) return ctx.reply(L(TEXTS.start), { reply_markup: keyboard() });
+    const { L, startKeyboard } = await say(ctx.from);
+    if (await has(ctx.from)) return ctx.reply(L(TEXTS.start), { reply_markup: startKeyboard() });
     return ctx.reply(L(TEXTS.closed));
   });
 
   pm.command("help", async (ctx) => {
-    const { L, keyboard } = await say(ctx.from);
-    return (await has(ctx.from)) ? ctx.reply(L(TEXTS.help), { reply_markup: keyboard() }) : ctx.reply(L(TEXTS.closed));
+    const { L, helpKeyboard } = await say(ctx.from);
+    return (await has(ctx.from)) ? ctx.reply(L(TEXTS.help), { reply_markup: helpKeyboard() }) : ctx.reply(L(TEXTS.closed));
   });
 
   if (parents) {
