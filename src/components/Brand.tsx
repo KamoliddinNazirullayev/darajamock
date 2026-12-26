@@ -14,6 +14,14 @@ export function openTg(url: string) {
   window.open(url, "_blank", "noopener");
 }
 
+/** Saytdagi sahifa (oferta, rekvizitlar): Telegram ichida — ilova yopilmasdan alohida oynada. */
+export function openSite(path: string) {
+  const url = new URL(path, window.location.origin).href;
+  const w = tg();
+  if (w?.openLink && w.initData) return w.openLink(url);
+  window.open(url, "_blank", "noopener");
+}
+
 /** "Daraja Mock" logotipi: yorug' va qorong'i mavzu uchun alohida rasm (CSS almashtiradi). */
 export function Logo({ height = 40, className = "" }: { height?: number; className?: string }) {
   return (

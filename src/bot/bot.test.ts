@@ -71,6 +71,7 @@ describe("bot", () => {
     u.message.from.language_code = "ru";
     await ctx.bot.handleUpdate(u);
     expect(ctx.calls[0].payload.text).toBe(tr("ru", TEXTS.start));
+    expect(ctx.calls[0].payload.reply_markup.inline_keyboard[1][0]).toEqual({ text: "📄 Документы и реквизиты", url: "https://daraja.example/company?lang=ru" });
     expect(ctx.calls[0].payload.text).toContain("Здравствуйте");
     expect(ctx.calls[0].payload.reply_markup.inline_keyboard[0][0].text).toBe("Открыть экзамен");
 
@@ -81,6 +82,8 @@ describe("bot", () => {
     u2.message.from.language_code = "ru";
     await bot.handleUpdate(u2);
     expect(calls[0].payload.text).toBe(TEXTS.help);
+    const urls = calls[0].payload.reply_markup.inline_keyboard.flat().map((b: { url?: string }) => b.url).filter(Boolean);
+    expect(urls).toEqual(["https://daraja.example/offer", "https://daraja.example/company", "https://daraja.example/privacy"]);
   });
 
   it("/help va oddiy xabar ham tugma bilan javob oladi", async () => {
