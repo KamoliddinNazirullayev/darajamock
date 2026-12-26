@@ -15,7 +15,7 @@ export const COMPANY: Record<"name" | "registration" | "address" | "phone" | "em
   phone: "+998 94 077 16 01",
   email: "kamoliddinnazirullayev@gmail.com",
   bank: "Aloqabank",
-  account: null, // berilgan raqam (23120…) bank ichki hisobiga o'xshaydi — tadbirkor bankdan aniqlayapti
+  account: "23120000900000401001", // asoschi bank bilan tasdiqlagan (2026-12-26); odatda YaTT hisobi 20218… — o'zgarsa shu yerda almashtiring
   mfo: "00401",
   oked: "85.59.0",
 };
