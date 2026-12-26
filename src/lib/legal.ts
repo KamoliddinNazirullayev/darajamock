@@ -39,8 +39,8 @@ export const SITE = "darajamock.vercel.app";
 export const BOT_URL = "https://t.me/darajamock_bot";
 export const SUPPORT = "@darajamock_support";
 export const UPDATED: Two = { uz: "2026-yil 26-dekabr", ru: "26 декабря 2026 года" };
-/** Haftalik Rasch Mock'da bir marta qatnashish, so'm. Mock kartasidagi narx bilan bir xil bo'lsin. */
-export const MOCK_PRICE = 49_000;
+/** Haftalik Rasch Mock'ning joriy narxi, so'm (asoschi, 2026-12-26; o'zgarib turadi). Yangi mock formasida ham standart; o'zgarsa UPDATED ni ham yangilang. */
+export const MOCK_PRICE = 29_000;
 export const REFUND_DAYS = 10;
 export const priceText = (lang: LegalLang) => `${MOCK_PRICE.toLocaleString("ru-RU").replace(/\s/g, " ")} ${lang === "ru" ? "сум" : "so'm"}`;
 
@@ -147,7 +147,7 @@ export function offerDoc(lang: LegalLang): LegalDoc {
       { h: "2. Услуги и цены", li: [
         `Недельный Rasch Mock: участие в одном онлайн-экзамене в назначенное время, расчёт результата по модели Раша, место в рейтинге и разбор ошибок. Цена: ${price} за одно участие.`,
         "Обычные варианты, практика, ежедневный тест и карточки: бесплатно.",
-      ], p: ["Цена указана в сумах и окончательна. Если для конкретного экзамена действует другая цена, она показана на его карточке до оплаты и применяется именно она. После оплаты цена не меняется."] },
+      ], p: ["Это текущая цена, Исполнитель вправе изменить её для следующих экзаменов. Окончательная цена каждого экзамена показана в сумах на его карточке до оплаты, и применяется именно она. Цена оплаченного экзамена не меняется."] },
       { h: "3. Заключение договора", p: [
         "Заказчик выбирает услугу, видит дату, время, длительность и цену, знакомится с офертой и оплачивает. Полная оплата означает принятие (акцепт) оферты.",
         "До оплаты Заказчик может отказаться без объяснений. После оплаты отказ оформляется по разделу 6.",
@@ -193,7 +193,7 @@ export function offerDoc(lang: LegalLang): LegalDoc {
       { h: "2. Xizmatlar va narxlar", li: [
         `Haftalik Rasch Mock: belgilangan vaqtdagi bitta onlayn imtihonda qatnashish, Rasch modeli bo'yicha natija, reytingdagi o'rin va xatolar tahlili. Narxi: bir marta qatnashish uchun ${price}.`,
         "Oddiy variantlar, mashq, kunlik test va kartochkalar: bepul.",
-      ], p: ["Narx so'mda ko'rsatilgan va yakuniy. Biror imtihon uchun boshqa narx belgilangan bo'lsa, u to'lovdan oldin shu imtihon kartasida ko'rsatiladi va aynan o'sha narx amal qiladi. To'lovdan keyin narx o'zgarmaydi."] },
+      ], p: ["Bu joriy narx, Ijrochi uni keyingi imtihonlar uchun o'zgartirishi mumkin. Har bir imtihonning yakuniy narxi to'lovdan oldin uning kartasida so'mda ko'rsatiladi va aynan o'sha narx amal qiladi. To'langan imtihon narxi o'zgarmaydi."] },
       { h: "3. Shartnoma tuzish", p: [
         "Buyurtmachi xizmatni tanlaydi, sana, vaqt, davomiylik va narxni ko'radi, oferta bilan tanishadi va to'laydi. To'liq to'lov ofertani qabul qilish (aksept) hisoblanadi.",
         "To'lovgacha Buyurtmachi sababini aytmasdan voz kechishi mumkin. To'lovdan keyin voz kechish 6-bo'lim bo'yicha amalga oshiriladi.",

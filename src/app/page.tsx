@@ -21,7 +21,7 @@ export default async function Home(p: LangParams) {
         <h2>{two("Xizmatlar va narxlar", "Услуги и цены")}</h2>
         <dl className="site-prices">
           <div>
-            <dt>{two("Haftalik Rasch Mock", "Недельный Rasch Mock")}<span>{two("Hamma bir vaqtda topshiradigan jonli imtihon. Rasch modeli bo'yicha natija, reyting va xatolar tahlili.", "Общий экзамен в назначенное время. Результат по модели Раша, рейтинг и разбор ошибок.")}</span></dt>
+            <dt>{two("Haftalik Rasch Mock", "Недельный Rasch Mock")}<span>{two("Hamma bir vaqtda topshiradigan jonli imtihon. Rasch modeli bo'yicha natija, reyting va xatolar tahlili. Har bir imtihonning aniq narxi to'lovdan oldin ko'rsatiladi.", "Общий экзамен в назначенное время. Результат по модели Раша, рейтинг и разбор ошибок. Точная цена каждого экзамена показана до оплаты.")}</span></dt>
             <dd>{priceText(lang)}<span>{two("bir marta qatnashish", "одно участие")}</span></dd>
           </div>
           <div>

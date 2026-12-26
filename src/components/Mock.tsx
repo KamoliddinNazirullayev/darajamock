@@ -10,6 +10,7 @@ import { IconCheck, IconChevronLeft, IconChevronRight, IconClock, IconDoc, IconL
 import { Avatar } from "./Account";
 import { Sheet, Toast } from "./Sheet";
 import { LegalLine } from "./LegalLine";
+import { MOCK_PRICE } from "@/lib/legal";
 import { EmptyState } from "./Empty";
 
 /**
@@ -551,7 +552,7 @@ function MockEditSheet({ d, m, onClose, onSaved }: { d: AdminMockDto; m: AdminMo
   const [start, setStart] = useState(m ? toTashLocal(m.startsAt) : nextSaturday());
   const [dur, setDur] = useState(String(m?.durationMin ?? 90));
   const [close, setClose] = useState(String(m?.regCloseHours ?? 2));
-  const [price, setPrice] = useState(String(m?.price ?? 49000));
+  const [price, setPrice] = useState(String(m?.price ?? MOCK_PRICE));
   const [variant, setVariant] = useState(m?.variantId ?? d.variants.find((v) => v.hidden)?.variantId ?? "");
   const [contact, setContact] = useState(m?.contact ?? "https://t.me/darajamock_support");
   const [busy, setBusy] = useState(false);
