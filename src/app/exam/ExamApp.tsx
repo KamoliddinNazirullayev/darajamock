@@ -32,10 +32,13 @@ import { setVariantNames } from "@/lib/variants";
 import { TeacherPanel } from "@/components/TeacherPanel";
 import { Shell, type NavId } from "@/components/Shell";
 import { SurveyView } from "@/components/Survey";
+import { Logo } from "@/components/Brand";
+import { LegalLine } from "@/components/LegalLine";
+import { BOT_URL } from "@/lib/legal";
 import { SurveyAdminView } from "@/components/SurveyAdmin";
 import { IconBookmark, IconChevronLeft, IconChevronRight, IconGrid, IconLock, IconTimer, IconInfo } from "@/components/icons";
 
-type Phase = "loading" | "welcome" | "register" | "home" | "profile" | "editProfile" | "admin" | "daily" | "blits" | "notebook" | "cards" | "saved" | "reports" | "stats" | "results" | "badges" | "rating" | "tilla" | "bozor" | "survey" | "surveyAdmin" | "teacher" | "groups" | "founder" | "announce" | "broadcast" | "mockAdmin" | "mockDone" | "mockResult" | "guides" | "exam" | "result" | "practice" | "error" | "closed";
+type Phase = "loading" | "welcome" | "register" | "home" | "profile" | "editProfile" | "admin" | "daily" | "blits" | "notebook" | "cards" | "saved" | "reports" | "stats" | "results" | "badges" | "rating" | "tilla" | "bozor" | "survey" | "surveyAdmin" | "teacher" | "groups" | "founder" | "announce" | "broadcast" | "mockAdmin" | "mockDone" | "mockResult" | "guides" | "exam" | "result" | "practice" | "error" | "closed" | "outside";
 type SaveStatus = "idle" | "saving" | "saved" | "failed";
 
 function fmt(sec: number) {
@@ -106,7 +109,8 @@ export default function ExamApp() {
       })
       .catch((e: any) => {
         setError(e instanceof Error ? e.message : T("Xatolik"));
-        setPhase(e?.status === 403 ? "closed" : "error");
+        // 401: brauzerda ochilgan (initData yo'q) yoki Telegram sessiyasi eskirgan (24 soat)
+        setPhase(e?.status === 403 ? "closed" : e?.status === 401 ? "outside" : "error");
       });
   }, []);
 
@@ -452,13 +456,30 @@ export default function ExamApp() {
       </main>
     );
 
+  if (phase === "outside") {
+    const inside = !!tg()?.initData;
+    return (
+      <main className="state enter">
+        <Logo height={56} />
+        <h1 className="t-title2" style={{ marginTop: 12 }}>{inside ? T("Ilovani qaytadan oching") : T("Daraja Mock Telegram'da ishlaydi")}</h1>
+        <p className="t-sub muted">{inside
+          ? T("Ilova uzoq vaqt ochiq turgan. Yopib, botdan qaytadan oching, javoblaringiz saqlangan.")
+          : T("Kirish Telegram akkauntingiz orqali, parol kerak emas. Botni ochib, «Imtihonni ochish» tugmasini bosing.")}</p>
+        {inside
+          ? <button className="btn filled" onClick={() => tg()?.close()}>{T("Botga qaytish")}</button>
+          : <a className="btn filled" style={{ textDecoration: "none" }} href={BOT_URL}>{T("Telegram'da ochish")}</a>}
+        <LegalLine />
+      </main>
+    );
+  }
+
   if (phase === "error")
     return (
       <main className="state enter">
         <div className="glyph"><IconInfo /></div>
         <h1 className="t-title2">{T("Nimadir xato ketdi")}</h1>
         <p className="t-sub muted">{error}</p>
-        <button className="btn filled" onClick={() => { setError(""); setPhase("home"); }}>{T("Qaytadan urinish")}</button>
+        <button className="btn filled" onClick={() => { setError(""); setPhase("loading"); boot(); }}>{T("Qaytadan urinish")}</button>
       </main>
     );
 
