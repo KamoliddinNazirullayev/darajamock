@@ -1,41 +1,81 @@
 import Link from "next/link";
 import { href, langOf, SiteShell, type LangParams } from "@/components/Legal";
 import { OpenInTelegram } from "@/components/OpenInTelegram";
-import { BOT_URL, priceText } from "@/lib/legal";
+import { SiteSkyline } from "@/components/SiteSkyline";
+import { SiteTry } from "@/components/SiteTry";
+import { BOT_URL, priceText, SUPPORT } from "@/lib/legal";
+import { siteText } from "@/lib/site";
 
-export const metadata = { title: "Daraja Mock | tarixdan sinov imtihonlari", description: "Tarix fanidan milliy sertifikatga onlayn sinov imtihonlari." };
+export async function generateMetadata(p: LangParams) {
+  const t = siteText(await langOf(p));
+  return { title: `Daraja Mock | ${t.hero.title}`, description: t.hero.text };
+}
 
-/** Ochiq bosh sahifa: xizmat, narx, to'lov va qaytarish (to'lov tizimi komplayensi va brauzerdan kelganlar uchun). Ilova — /exam. */
+const Phone = ({ img, alt, eager }: { img: string; alt: string; eager?: boolean }) => (
+  <div className="st-phone"><img src={`/site/${img}.jpg`} width={390} height={844} alt={alt} loading={eager ? "eager" : "lazy"} /></div>
+);
+/** Saytdan kelganlar manbasi Asoschi panelida ko'rinadi (src/lib/source.ts). */
+const BOT = `${BOT_URL}?start=src_sayt`;
+
+/** Ochiq sayt: mahsulot, jonli namuna, Rasch Mock narxi, markazlar, savollar. Ilova — /exam. Matnlar src/lib/site.ts. */
 export default async function Home(p: LangParams) {
   const lang = await langOf(p);
-  const two = (uz: string, ru: string) => (lang === "ru" ? ru : uz);
+  const t = siteText(lang);
   return (
     <SiteShell lang={lang} path="/">
       <OpenInTelegram />
-      <section className="site-hero">
-        <h1>{two("Tarixdan milliy sertifikatga onlayn tayyorlaning", "Готовьтесь к национальному сертификату по истории онлайн")}</h1>
-        <p>{two("45 topshiriq, 90 daqiqa. Yakunda taxminiy ball, daraja va xatolar tahlilini ko'rasiz.", "45 заданий, 90 минут. В конце вы увидите примерный балл, уровень и разбор ошибок.")}</p>
-        <a className="btn filled" href={BOT_URL}>{two("Telegram'da ochish", "Открыть в Telegram")}</a>
-      </section>
-      <section className="site-sec">
-        <h2>{two("Xizmatlar va narxlar", "Услуги и цены")}</h2>
-        <dl className="site-prices">
-          <div>
-            <dt>{two("Haftalik Rasch Mock", "Недельный Rasch Mock")}<span>{two("Hamma bir vaqtda topshiradigan jonli imtihon. Rasch modeli bo'yicha natija, reyting va xatolar tahlili. Har bir imtihonning aniq narxi to'lovdan oldin ko'rsatiladi.", "Общий экзамен в назначенное время. Результат по модели Раша, рейтинг и разбор ошибок. Точная цена каждого экзамена показана до оплаты.")}</span></dt>
-            <dd>{priceText(lang)}<span>{two("bir marta qatnashish", "одно участие")}</span></dd>
+      <section className="st-hero">
+        <SiteSkyline />
+        <div className="site-w">
+          <div className="st-hero-t">
+            <h1>{t.hero.title}</h1>
+            <p>{t.hero.text}</p>
+            <a className="st-btn" href={BOT}>{t.open}</a>
+            <small>{t.hero.note}</small>
           </div>
-          <div>
-            <dt>{two("Variantlar, mashq va kunlik test", "Варианты, практика и ежедневный тест")}<span>{two("To'liq sinov variantlari, mavzular bo'yicha mashq, xatolar daftari va sana kartochkalari.", "Полные пробные варианты, практика по темам, тетрадь ошибок и карточки с датами.")}</span></dt>
-            <dd>{two("Bepul", "Бесплатно")}</dd>
+          <Phone img="home" alt={t.hero.alt} eager />
+        </div>
+      </section>
+
+      <section className="st-band"><div className="site-w"><h2>{t.tryIt.title}</h2><SiteTry lang={lang} /></div></section>
+
+      <section className="st-band st-tint" id="exam">
+        <div className="site-w">
+          <h2>{t.exam.title}</h2>
+          <div className="st-shots">
+            {t.exam.items.map((i) => <article key={i.img}><Phone img={i.img} alt={i.alt} /><h3>{i.h}</h3><p>{i.p}</p></article>)}
           </div>
-        </dl>
+          <small>{t.exam.sample}</small>
+        </div>
       </section>
-      <section className="site-sec">
-        <h2>{two("To'lov va qaytarish", "Оплата и возврат")}</h2>
-        <p>{two("Xizmat elektron shaklda ko'rsatiladi: to'lovdan keyin imtihonga kirish kaliti Telegram orqali keladi. Imtihon boshlanishidan oldin voz kechsangiz, to'liq summa qaytariladi.", "Услуга оказывается в электронном виде: после оплаты ключ для входа приходит в Telegram. При отказе до начала экзамена возвращается вся сумма.")}{" "}
-          <Link href={href("/offer", lang)}>{two("To'liq shartlar ofertada", "Полные условия в оферте")}</Link>.</p>
-        <p className="site-note">{two("Daraja Mock mustaqil tayyorgarlik xizmati. U rasmiy imtihon o'tkazmaydi va milliy sertifikat bermaydi.", "Daraja Mock является независимым сервисом подготовки. Он не проводит официальный экзамен и не выдаёт национальный сертификат.")}</p>
+
+      <section className="st-band st-blue" id="weekly">
+        <div className="site-w st-weekly">
+          <div>
+            <h2>{t.weekly.title}</h2>
+            <p>{t.weekly.text}</p>
+            <ol>{t.weekly.steps.map(([h, x]) => <li key={h}><b>{h}</b>{x}</li>)}</ol>
+          </div>
+          <div className="st-ticket">
+            <strong>{priceText(lang)}</strong><span>{t.weekly.per}</span>
+            <p>{t.weekly.terms} <Link href={href("/offer", lang)}>{t.weekly.offer}</Link></p>
+            <a className="st-btn" href={BOT}>{t.open}</a>
+          </div>
+        </div>
       </section>
+
+      <section className="st-band" id="centers">
+        <div className="site-w st-centers">
+          <div><h2>{t.centers.title}</h2><p>{t.centers.text}</p><a className="st-btn st-quiet" href={`https://t.me/${SUPPORT.slice(1)}`}>{t.centers.cta}</a></div>
+          <dl>{t.centers.items.map(([h, x]) => <div key={h}><dt>{h}</dt><dd>{x}</dd></div>)}</dl>
+        </div>
+      </section>
+
+      <section className="st-band st-tint" id="faq">
+        <div className="site-w st-faq"><h2>{t.faqTitle}</h2><div>{t.faq.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}</div></div>
+      </section>
+
+      <section className="st-end"><div className="site-w"><div><h2>{t.end.title}</h2><p>{t.end.text}</p></div><a className="st-btn" href={BOT}>{t.open}</a></div></section>
     </SiteShell>
   );
 }
