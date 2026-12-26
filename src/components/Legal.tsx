@@ -1,7 +1,12 @@
 import Link from "next/link";
+import { Onest } from "next/font/google";
 import type { ReactNode } from "react";
-import { BOT_URL, COMPANY, COMPANY_LABELS, SITE, SUPPORT, UPDATED, type LegalDoc, type LegalLang } from "@/lib/legal";
+import { BOT_URL, COMPANY, COMPANY_LABELS, SUPPORT, UPDATED, type LegalDoc, type LegalLang } from "@/lib/legal";
+import { siteText } from "@/lib/site";
 import { Logo } from "./Brand";
+import "@/app/site.css";
+
+const font = Onest({ subsets: ["latin", "latin-ext", "cyrillic"], variable: "--site-font", display: "swap" });
 
 /** Telegram'siz ham ochiladigan ochiq sahifalar qobig'i (bosh sahifa, rekvizitlar, siyosat, oferta). Server komponentlari. */
 export type LangParams = { searchParams: Promise<{ lang?: string | string[] }> };
@@ -14,20 +19,27 @@ export const LEGAL_NAV = [
 ] as const;
 
 export function SiteShell({ lang, path, children }: { lang: LegalLang; path: string; children: ReactNode }) {
+  const home = path === "/";
+  const t = siteText(lang);
   return (
-    <div className="site" lang={lang}>
-      <header className="site-head">
-        <Link href={href("/", lang)} aria-label="Daraja Mock"><Logo height={36} /></Link>
-        <nav aria-label="Til / Язык">
-          <Link href={path} aria-current={lang === "uz" || undefined}>O&apos;zbekcha</Link>
-          <Link href={`${path}?lang=ru`} aria-current={lang === "ru" || undefined}>Русский</Link>
-        </nav>
+    <div className={`site ${font.variable}`} lang={lang} data-theme="light">
+      <header className={`site-head${home ? " on-sky" : ""}`}>
+        <div className="site-w">
+          <Link href={href("/", lang)} aria-label="Daraja Mock"><Logo height={38} /></Link>
+          {home && <nav className="site-nav">{(Object.keys(t.nav) as Array<keyof typeof t.nav>).map((k) => <a key={k} href={`#${k}`}>{t.nav[k]}</a>)}</nav>}
+          <nav className="site-lang" aria-label="Til / Язык">
+            <Link href={path} aria-current={lang === "uz" || undefined} lang="uz">O&apos;z</Link>
+            <Link href={`${path}?lang=ru`} aria-current={lang === "ru" || undefined} lang="ru">Ру</Link>
+          </nav>
+        </div>
       </header>
-      <main>{children}</main>
+      <main className={home ? "" : "site-w site-read"}>{children}</main>
       <footer className="site-foot">
-        <nav>{LEGAL_NAV.map((l) => <Link key={l.path} href={href(l.path, lang)}>{l[lang]}</Link>)}</nav>
-        <p>{COMPANY.name ?? <Missing lang={lang} />} · {lang === "ru" ? "Свидетельство" : "Guvohnoma"}: {COMPANY.registration ?? <Missing lang={lang} />}</p>
-        <p><a href={`https://t.me/${SUPPORT.slice(1)}`}>{SUPPORT}</a> · {SITE}</p>
+        <div className="site-w">
+          <nav>{LEGAL_NAV.map((l) => <Link key={l.path} href={href(l.path, lang)}>{l[lang]}</Link>)}<a href="https://t.me/darajamock">{lang === "ru" ? "Telegram-канал" : "Telegram kanal"}</a></nav>
+          <p>{COMPANY.name ?? <Missing lang={lang} />} · {lang === "ru" ? "Свидетельство" : "Guvohnoma"}: {COMPANY.registration ?? <Missing lang={lang} />}</p>
+          <p>{COMPANY.phone} · {COMPANY.email} · <a href={`https://t.me/${SUPPORT.slice(1)}`}>{SUPPORT}</a></p>
+        </div>
       </footer>
     </div>
   );
